@@ -15,6 +15,29 @@ let dsh;
 let documentWindows;
 let documentWindowNotifications=Promise.resolve();
 let uiLanguage=localization.normalize(process.env.STG_UI_LANGUAGE);
+let appThemeMode='light';
+let appThemePalette='warm';
+const THEME_CHROME={
+  warm:{light:{bg:'#f4f3ef',symbolColor:'#5d5950'},dark:{bg:'#0f0f0e',symbolColor:'#c9c5bc'}},
+  classic:{light:{bg:'#f1f2f4',symbolColor:'#58616e'},dark:{bg:'#171d26',symbolColor:'#c9d2df'}},
+};
+const normalizeThemeMode=value=>value==='dark'?'dark':'light';
+const normalizeThemePalette=value=>value==='classic'?'classic':'warm';
+const currentThemeChrome=()=>THEME_CHROME[appThemePalette][appThemeMode];
+function applyWindowThemeChrome(target){
+  if(!target||target.isDestroyed()||!target.webContents)return;
+  const url=target.webContents.getURL();
+  if(url){try{if(new URL(url).searchParams.has('dsh'))return;}catch{}}
+  const chrome=currentThemeChrome();
+  target.setBackgroundColor(chrome.bg);
+  target.setTitleBarOverlay?.({color:chrome.bg,symbolColor:chrome.symbolColor,height:34});
+}
+async function loadAppTheme(){
+  const current=await settings();
+  appThemeMode=normalizeThemeMode(current.themeMode);
+  appThemePalette=normalizeThemePalette(current.themePalette);
+  return {mode:appThemeMode,palette:appThemePalette};
+}
 const dev=process.env.STG_DEV_URL;
 const smokeTest=process.argv.includes('--smoke-test');
 if(smokeTest) app.setPath('userData',path.join(app.getPath('temp'),'stg-desktop-smoke-profile-'+process.pid));
@@ -75,18 +98,41 @@ function handle(name,fn) {
 }
 app.whenReady().then(async()=>{
   await loadUiLanguage();
-  ipcMain.handle('app-theme',(event,theme)=>{
+  await loadAppTheme();
+  ipcMain.handle('app-theme',async(event,payload)=>{
     const owner=BrowserWindow.fromWebContents(event.sender);
-    if(!owner||owner.isDestroyed()||event.senderFrame!==owner.webContents.mainFrame||!['dark','light'].includes(theme))throw new Error(tr('error.illegalTheme'));
-    const dark=theme==='dark';
-    // Keep the floating DSH window's rounded transparent edges intact.
-    if(!new URL(event.sender.getURL()).searchParams.has('dsh')){
-      owner.setBackgroundColor(dark?'#171d26':'#f1f2f4');
-      owner.setTitleBarOverlay({color:dark?'#171d26':'#f1f2f4',symbolColor:dark?'#c9d2df':'#58616e',height:34});
+    if(!owner||owner.isDestroyed()||event.senderFrame!==owner.webContents.mainFrame)throw new Error(tr('error.illegalTheme'));
+    if(payload===undefined||payload===null)return {mode:appThemeMode,palette:appThemePalette};
+    let nextMode=appThemeMode,nextPalette=appThemePalette;
+    if(typeof payload==='string'){
+      if(!['dark','light'].includes(payload))throw new Error(tr('error.illegalTheme'));
+      nextMode=payload;
+    }else if(payload&&typeof payload==='object'){
+      if(payload.mode!==undefined){
+        if(!['dark','light'].includes(payload.mode))throw new Error(tr('error.illegalTheme'));
+        nextMode=payload.mode;
+      }
+      if(payload.palette!==undefined){
+        if(!['warm','classic'].includes(payload.palette))throw new Error(tr('error.illegalTheme'));
+        nextPalette=payload.palette;
+      }
+    }else{
+      throw new Error(tr('error.illegalTheme'));
     }
+    const changed=nextMode!==appThemeMode||nextPalette!==appThemePalette;
+    appThemeMode=nextMode;appThemePalette=nextPalette;
+    const state={mode:appThemeMode,palette:appThemePalette};
+    const targets=[window,documentWindows?.eachWindow?.(),dsh?.floatingWindow].flat().filter(Boolean);
+    for(const target of targets){
+      if(target?.isDestroyed?.()||!target.webContents)continue;
+      applyWindowThemeChrome(target);
+      if(changed&&target.webContents!==event.sender)target.webContents.send('app-theme-changed',state);
+    }
+    if(changed)await updateSettings(settingsPath(),current=>({...current,themeMode:appThemeMode,themePalette:appThemePalette})).catch(()=>{});
+    return state;
   });
   drafts=new DraftStore(path.join(app.getPath('userData'),'drafts'));
-  documentWindows=require('./document-windows.cjs').createDocumentWindows({app,BrowserWindow,workspace,drafts,dev,smokeTest,translate:(key,params)=>tr(key,params),onStateChange:state=>{
+  documentWindows=require('./document-windows.cjs').createDocumentWindows({app,BrowserWindow,workspace,drafts,dev,smokeTest,getThemeChrome:currentThemeChrome,translate:(key,params)=>tr(key,params),onStateChange:state=>{
     documentWindowNotifications=documentWindowNotifications.catch(()=>{}).then(async()=>{
       try{if(state.type==='closed'){
         const namespace=require('node:crypto').createHash('sha256').update(state.root+'\0'+state.path).digest('hex');
@@ -178,7 +224,8 @@ app.whenReady().then(async()=>{
     if(!result.canceled) {await fs.writeFile(result.filePath,content,'utf8');return true;} return false;
   });
   const available=screen.getPrimaryDisplay().workAreaSize;
-  window=new BrowserWindow({width:Math.min(1460,available.width),height:Math.min(960,available.height),minWidth:Math.min(1050,available.width),minHeight:Math.min(720,available.height),icon:appIcon(app),title:tr('app.title'),titleBarStyle:'hidden',titleBarOverlay:{color:'#f1f2f4',symbolColor:'#58616e',height:34},autoHideMenuBar:true,backgroundColor:'#f1f2f4',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:!smokeTest}});
+  const chrome=currentThemeChrome();
+  window=new BrowserWindow({width:Math.min(1460,available.width),height:Math.min(960,available.height),minWidth:Math.min(1050,available.width),minHeight:Math.min(720,available.height),icon:appIcon(app),title:tr('app.title'),titleBarStyle:'hidden',titleBarOverlay:{color:chrome.bg,symbolColor:chrome.symbolColor,height:34},autoHideMenuBar:true,backgroundColor:chrome.bg,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:!smokeTest}});
   Menu.setApplicationMenu(null);
   window.webContents.on('before-input-event',(event,input)=>{
     if(input.type!=='keyDown')return;

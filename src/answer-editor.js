@@ -15,6 +15,11 @@ export function mountAnswerEditor(input, { context = '', language = 'auto', onLa
   mirror.setAttribute('aria-hidden', 'true');
   shell.prepend(mirror);
   const tools = input.closest('.question-card').querySelector('.answer-input-tools');
+  const well = document.createElement('div');
+  well.className = 'answer-well';
+  shell.before(well);
+  well.append(shell);
+  if (tools) well.append(tools);
   const picker = document.createElement('select');
   picker.className = 'answer-code-language';
   picker.setAttribute('aria-label', t('editor.answerLanguageAria'));
@@ -63,7 +68,7 @@ export function mountAnswerEditor(input, { context = '', language = 'auto', onLa
   input.addEventListener('scroll', sync);
   const resize = new ResizeObserver(sync); resize.observe(input);
   const preferences = new MutationObserver(sync);
-  preferences.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-app-theme'] });
+  preferences.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-app-theme', 'data-app-palette'] });
   // Switching questions toggles `.hidden` on the card. A ResizeObserver only
   // reports after that frame paints, so the mirror would briefly keep the 0px
   // size it took while hidden and the text under the caret would disappear for

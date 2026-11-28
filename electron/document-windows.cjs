@@ -9,7 +9,7 @@ const {readSettings,updateSettings,clampPreferences}=require('../lib/settings-st
 const {appIcon}=require('./app-icon.cjs');
 const localization=require('./localization.cjs');
 
-function createDocumentWindows({app,BrowserWindow,workspace,drafts,dev,smokeTest,onStateChange,translate}){
+function createDocumentWindows({app,BrowserWindow,workspace,drafts,dev,smokeTest,onStateChange,translate,getThemeChrome}){
   const contexts=new Map(),opened=new Map(),records=new Map();
   const tr=(key,params)=>translate?translate(key,params):localization.translate('zh-CN',key,params);
   function handles(event){return contexts.has(event.sender.id);}
@@ -33,7 +33,8 @@ function createDocumentWindows({app,BrowserWindow,workspace,drafts,dev,smokeTest
     const localDrafts=new DraftStore(path.join(app.getPath('userData'),'document-drafts',namespace));
     if(!await localDrafts.get(root,relative)){const previous=await drafts.get(root,relative);if(previous)await localDrafts.put(root,relative,previous);}
     const available=screen.getPrimaryDisplay().workAreaSize;
-    const w=new BrowserWindow({width:Math.min(kind==='answer'?760:960,available.width),height:Math.min(900,available.height),minWidth:Math.min(550,available.width),minHeight:Math.min(600,available.height),icon:appIcon(app),title:tr('app.documentWindowTitle',{kind:tr(kind==='answer'?'app.documentKindAnswer':'app.documentKindGuide'),name:path.basename(relative)}),titleBarStyle:'hidden',titleBarOverlay:{color:'#f1f2f4',symbolColor:'#58616e',height:34},autoHideMenuBar:true,backgroundColor:'#f1f2f4',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:!smokeTest}});
+    const chrome=typeof getThemeChrome==='function'?getThemeChrome():{bg:'#f4f3ef',symbolColor:'#5d5950'};
+    const w=new BrowserWindow({width:Math.min(kind==='answer'?760:960,available.width),height:Math.min(900,available.height),minWidth:Math.min(550,available.width),minHeight:Math.min(600,available.height),icon:appIcon(app),title:tr('app.documentWindowTitle',{kind:tr(kind==='answer'?'app.documentKindAnswer':'app.documentKindGuide'),name:path.basename(relative)}),titleBarStyle:'hidden',titleBarOverlay:{color:chrome.bg,symbolColor:chrome.symbolColor,height:34},autoHideMenuBar:true,backgroundColor:chrome.bg,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:!smokeTest}});
     const contentsId=w.webContents.id,assetHost='document-'+contentsId;
     const c={window:w,workspace:own,drafts:localDrafts,root,path:relative,kind,assetHost,closing:false,closeRequested:false,dirty:false,ready:false,failed:false};
     contexts.set(w.webContents.id,c);opened.set(key,c);records.set(key,c);

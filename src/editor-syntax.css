@@ -156,3 +156,108 @@ html[data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-
 html[data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-link {
   text-decoration: underline !important
 }
+
+/* Warm Paper Editorial Syntax Harmony (Light & Dark)
+   Applies uniformly to document editor, preview, and answer code mirror so
+   syntax colors always stay in exact parity across surfaces. */
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-comment,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-quote {
+  color: #8a8376 !important;
+  font-style: italic !important
+}
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-doctag,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-keyword,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-formula {
+  color: #8f3a65 !important
+}
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-section,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-name,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-tag,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-deletion,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-subst {
+  color: #b84a31 !important
+}
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-literal {
+  color: #216f85 !important
+}
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-string,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-regexp,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-addition,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-attribute,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-meta .hljs-string {
+  color: #3d6e44 !important
+}
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-attr,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-variable,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-template-variable,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-type,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-class,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-attr,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-pseudo,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-number {
+  color: #995c16 !important
+}
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-symbol,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-bullet,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-link,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-meta,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-id,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-title {
+  color: #2f5f94 !important
+}
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-built_in,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-title.class_,
+html[data-app-palette=warm]:not([data-app-theme=dark]) :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-class .hljs-title {
+  color: #a66912 !important
+}
+
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-comment,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-quote {
+  color: #7f7a70 !important;
+  font-style: italic !important
+}
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-doctag,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-keyword,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-formula {
+  color: #d69fd1 !important
+}
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-section,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-name,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-tag,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-deletion,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-subst {
+  color: #e48573 !important
+}
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-literal {
+  color: #77c0c8 !important
+}
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-string,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-regexp,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-addition,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-attribute,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-meta .hljs-string {
+  color: #9dc98b !important
+}
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-attr,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-variable,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-template-variable,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-type,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-class,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-attr,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-pseudo,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-number {
+  color: #dfb074 !important
+}
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-symbol,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-bullet,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-link,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-meta,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-selector-id,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-title {
+  color: #8ab8e3 !important
+}
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-built_in,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-title.class_,
+html[data-app-palette=warm][data-app-theme=dark] :is(#editor,#preview,#answer-document-preview,.answer-input-highlight) .hljs-class .hljs-title {
+  color: #e6c47e !important
+}

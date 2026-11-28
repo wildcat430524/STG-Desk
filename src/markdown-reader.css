@@ -1,0 +1,563 @@
+/* ==========================================================================
+   STG Desk — Publication-Grade Markdown Reader & Visual Editor Styles
+   Covers #editor .visual-document (Tiptap WYSIWYG), #preview,
+   #answer-document-preview, .answer-record .markdown-body,
+   .question-prompt.markdown-body, and .progress-page .markdown-body.
+
+   Contract preserved:
+   - User reading preferences (--reading-font, --reading-line, --reading-width)
+     remain the single source of truth for body size, line-height, and measure.
+   - #editor pre code and .answer-input-highlight share exact font-family
+     ("Cascadia Code", Consolas, monospace) and 0.9x reading font ratio so
+     document code and answer-box syntax highlighting stay pixel-identical.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Reading Surface & Subtle Scroll-Edge Feathering
+   -------------------------------------------------------------------------- */
+
+html :is(#content-area, #editor, #preview) {
+  background: var(--editor-paper) !important;
+}
+
+#content-area {
+  position: relative;
+}
+
+#content-area::before,
+#content-area::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 10px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#content-area::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--editor-paper) 0%, transparent 100%);
+}
+
+#content-area::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--editor-paper) 0%, transparent 100%);
+}
+
+#document > .doc-body .visual-host {
+  max-width: calc(var(--reading-width, 820px) + 84px);
+  padding: 34px 42px 72px;
+}
+
+@media (max-width: 1100px) {
+  #document > .doc-body .visual-host {
+    padding: 26px 26px 56px;
+  }
+}
+
+@media (max-width: 700px) {
+  #document > .doc-body .visual-host {
+    padding: 20px 18px 48px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Editorial Typography & Optical Dark-Mode Compensation
+   -------------------------------------------------------------------------- */
+
+html #editor .visual-document,
+html :is(#preview, #answer-document-preview, .progress-page .markdown-body) {
+  font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  color: var(--editor-ink) !important;
+  caret-color: var(--accent-bg);
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1;
+}
+
+html #editor .visual-document {
+  line-height: var(--reading-line, 1.9);
+  padding-inline: 10px;
+}
+
+html[data-app-theme="dark"] #editor .visual-document,
+html[data-app-theme="dark"] :is(#preview, #answer-document-preview, .progress-page .markdown-body) {
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Balanced Headings & Vertical Rhythm (More Space Above Than Below) */
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body) :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--editor-heading) !important;
+  font-weight: 600 !important;
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h1 {
+  font-size: 1.88em;
+  font-weight: 650 !important;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.85em;
+  padding-bottom: 0.42em;
+  border-bottom: 1px solid var(--hair) !important;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h2 {
+  font-size: 1.38em;
+  margin: 1.85em 0 0.65em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--hair) !important;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h3 {
+  font-size: 1.15em;
+  margin: 1.45em 0 0.5em;
+  border-bottom: 0 !important;
+  padding-bottom: 0;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h4 {
+  font-size: 1.04em;
+  margin: 1.2em 0 0.42em;
+  border-bottom: 0 !important;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) :is(h5, h6) {
+  font-size: 0.94em;
+  color: var(--ink-muted) !important;
+  margin: 1.05em 0 0.35em;
+  border-bottom: 0 !important;
+}
+
+/* Keep heading gutter markers whisper-quiet until hovered */
+.visual-document :is(h1, h2, h3)::before {
+  right: calc(100% + 14px);
+  top: 0.58em;
+  font: 600 10px/1 "Cascadia Code", Consolas, monospace !important;
+  color: var(--ink-faint);
+  opacity: 0.28;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.visual-document h1::before {
+  top: 0.68em;
+}
+
+.visual-document :is(h1, h2, h3):hover::before {
+  opacity: 0.82;
+  color: var(--accent-text);
+}
+
+/* Paragraphs, Emphasis & Lists */
+.visual-document p,
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) p {
+  margin: 0.72em 0;
+  text-wrap: pretty;
+}
+
+:is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) strong {
+  font-weight: 600;
+  color: var(--editor-heading);
+}
+
+:is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) em {
+  font-style: italic;
+  color: color-mix(in srgb, var(--editor-ink) 88%, var(--ink-muted));
+}
+
+:is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) :is(del, s) {
+  color: var(--ink-faint);
+  text-decoration-thickness: 1px;
+}
+
+.visual-document :is(ul, ol):not([data-type="taskList"]),
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) :is(ul, ol):not(.contains-task-list) {
+  padding-left: 1.55em;
+  margin: 0.72em 0 0.95em;
+}
+
+.visual-document li,
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) li {
+  margin: 0.32em 0;
+  text-wrap: pretty;
+}
+
+.visual-document li > p {
+  margin: 0.22em 0;
+}
+
+.visual-document li::marker,
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) li::marker {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   3. Refined Task Checklists (Custom Tactile Checkboxes)
+   -------------------------------------------------------------------------- */
+
+.visual-document ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.15em;
+  margin: 0.8em 0 1em;
+}
+
+.visual-document ul[data-type="taskList"] > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0.44em 0;
+}
+
+.visual-document ul[data-type="taskList"] > li > label {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.34em;
+}
+
+.visual-document ul[data-type="taskList"] > li input[type="checkbox"],
+.markdown-body .task-list-item-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px !important;
+  height: 17px !important;
+  margin: 0;
+  border-radius: 5px;
+  border: 1.5px solid var(--hair-strong) !important;
+  background: var(--s-elev) !important;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.visual-document ul[data-type="taskList"] > li input[type="checkbox"]:hover {
+  border-color: var(--accent-bg) !important;
+}
+
+.visual-document ul[data-type="taskList"] > li input[type="checkbox"]:checked,
+.markdown-body .task-list-item-checkbox:checked {
+  background: var(--ok) !important;
+  border-color: var(--ok) !important;
+}
+
+.visual-document ul[data-type="taskList"] > li input[type="checkbox"]:checked::after,
+.markdown-body .task-list-item-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 4.5px;
+  height: 8.5px;
+  border: solid #ffffff;
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(42deg);
+}
+
+.visual-document li[data-checked="true"] > div > p {
+  color: var(--ink-faint) !important;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--ink-faint) 55%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   4. Editorial Quiet Blockquotes (No Loud Blue Accent Stripe)
+   -------------------------------------------------------------------------- */
+
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body, .answer-record .markdown-body, .question-prompt.markdown-body) blockquote {
+  border: 1px solid var(--hair) !important;
+  border-left: 1px solid var(--hair) !important;
+  box-shadow: inset 3px 0 0 var(--editor-quote-border);
+  background: var(--editor-quote-bg) !important;
+  color: var(--editor-quote) !important;
+  border-radius: 10px !important;
+  padding: 11px 16px 11px 18px !important;
+  margin: 1.15em 0 !important;
+  font-size: 0.96em;
+  line-height: 1.8;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) blockquote strong {
+  color: var(--editor-heading) !important;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview) blockquote > :first-child {
+  margin-top: 0;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview) blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Links, Inline Code & Unified Fenced Code Block Cards
+   -------------------------------------------------------------------------- */
+
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body) a {
+  color: var(--editor-link) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--editor-link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-bottom: 0 !important;
+  transition: text-decoration-color 140ms ease, color 140ms ease;
+}
+
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body) a:hover {
+  text-decoration-color: var(--editor-link);
+}
+
+/* Inline Code Pill (including DSH messages) */
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body, .answer-record .markdown-body, .question-prompt.markdown-body, .dsh-message .markdown-body) code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  color: var(--editor-inline-code-ink) !important;
+  background: var(--editor-inline-code-bg) !important;
+  border: 1px solid var(--editor-code-line);
+  padding: 0.1em 0.42em;
+  border-radius: 5px;
+  font-size: 0.875em;
+}
+
+/* Unified Code Block Header (.edh-code-tools) bonded seamlessly to <pre> */
+#editor .edh-code-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1.2em;
+  margin-bottom: 0;
+  padding: 6px 12px !important;
+  background: var(--editor-code-header) !important;
+  border: 1px solid var(--editor-code-line) !important;
+  border-bottom: 0 !important;
+  border-radius: 11px 11px 0 0 !important;
+  color: var(--ink-muted) !important;
+  font-size: 12px !important;
+}
+
+#editor .edh-code-tools:first-child {
+  margin-top: 0;
+}
+
+html #editor .edh-code-tools :is(select, button) {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  padding: 3px 8px !important;
+  min-height: 24px;
+}
+
+html #editor .edh-code-tools select {
+  width: auto;
+  max-width: 118px;
+  padding-right: 4px !important;
+}
+
+html #editor .edh-code-tools :is(select, button):hover {
+  color: var(--ink-heading) !important;
+  background: var(--s-elev) !important;
+  border-color: var(--hair) !important;
+}
+
+html #editor .edh-code-copy[data-state="copied"] {
+  color: var(--ok) !important;
+}
+
+/* Fenced Code Block Body (font-size 0.9em matches answer-editor.css 0.9x parity!) */
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body, .answer-record .markdown-body, .question-prompt.markdown-body) pre {
+  background: var(--editor-code-bg) !important;
+  border: 1px solid var(--editor-code-line) !important;
+  border-radius: 11px;
+  padding: 15px 18px;
+  margin: 1.15em 0;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
+  line-height: 1.7;
+  tab-size: 4;
+  overflow-x: auto;
+  box-shadow: none;
+}
+
+#editor .edh-code-tools + pre {
+  margin-top: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-top: 1px solid var(--editor-code-line) !important;
+}
+
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body, .answer-record .markdown-body, .question-prompt.markdown-body, .dsh-message .markdown-body) pre code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: inherit;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0;
+  color: var(--editor-ink) !important;
+}
+
+/* Keep answer-editor code parity locked to the exact same font-family and 0.9x ratio */
+html .answers-panel .answer-editor.answer-code > textarea {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: calc(var(--reading-font, 16px) * 0.9);
+  line-height: 1.7;
+}
+
+/* --------------------------------------------------------------------------
+   6. Publication-Grade Tables
+   -------------------------------------------------------------------------- */
+
+.visual-document .tableWrapper {
+  margin: 1.25em 0;
+  border: 1px solid var(--editor-code-line);
+  border-radius: 10px;
+  overflow-x: auto;
+  background: var(--editor-paper);
+}
+
+.visual-host .visual-document table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.visual-document .tableWrapper th,
+.visual-document .tableWrapper td {
+  border: 0 !important;
+  border-right: 1px solid var(--hair) !important;
+  border-bottom: 1px solid var(--hair) !important;
+  padding: 10px 14px !important;
+}
+
+.visual-document .tableWrapper :is(th, td):last-child {
+  border-right: 0 !important;
+}
+
+.visual-document .tableWrapper tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) th {
+  background: var(--editor-code-bg) !important;
+  color: var(--editor-heading) !important;
+  font-weight: 600;
+  font-size: 0.92em;
+  text-align: left;
+  border-bottom: 1px solid var(--editor-code-line) !important;
+}
+
+.visual-document tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--s2) 45%, transparent);
+}
+
+.visual-document tbody tr:hover td {
+  background: color-mix(in srgb, var(--s2) 85%, transparent);
+}
+
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--editor-code-line);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1.15em 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) :is(th, td) {
+  border: 0 !important;
+  border-right: 1px solid var(--hair) !important;
+  border-bottom: 1px solid var(--hair) !important;
+  padding: 9px 13px !important;
+}
+
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) :is(th, td):last-child {
+  border-right: 0 !important;
+}
+
+:is(#preview, #answer-document-preview, .progress-page .markdown-body) tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Editorial Dividers, Images & KaTeX Math Formulas
+   -------------------------------------------------------------------------- */
+
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body) hr {
+  border: 0 !important;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hair-strong) 82%, var(--ink-faint)) 14%, color-mix(in srgb, var(--hair-strong) 82%, var(--ink-faint)) 86%, transparent);
+  margin: 2.1em 0;
+}
+
+.visual-document img,
+:is(#preview, #answer-document-preview) img {
+  border-radius: 10px;
+  border: 1px solid var(--hair);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  margin: 0.9em 0;
+}
+
+.visual-math {
+  color: var(--editor-ink);
+  padding: 0.06em 0.24em;
+  border-radius: 5px;
+  transition: background-color 140ms ease, outline-color 140ms ease;
+}
+
+.visual-math:hover {
+  background: var(--editor-code-bg);
+  outline: 1px solid var(--editor-code-line);
+}
+
+#editor .visual-math-block {
+  padding: 14px 18px;
+  margin: 1.15em 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--editor-code-bg) 52%, transparent);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+#editor .visual-math-block:hover {
+  border-color: var(--editor-code-line);
+  background: var(--editor-code-bg);
+  outline: none;
+}
+
+.visual-document .katex-display {
+  margin: 0;
+  padding: 2px 0;
+}
+
+.formula-preview {
+  background: var(--editor-code-bg) !important;
+  border: 1px solid var(--editor-code-line) !important;
+  border-radius: 10px !important;
+  color: var(--editor-heading) !important;
+}
+
+#formula-source,
+#formula-display {
+  border-color: var(--hair-strong) !important;
+  border-radius: 9px !important;
+  background: var(--s-elev) !important;
+  color: var(--ink) !important;
+}
+
+.visual-document .ProseMirror-selectednode {
+  outline: 2px solid var(--accent-bg);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.visual-document .selectedCell::after {
+  background: var(--accent-soft);
+}

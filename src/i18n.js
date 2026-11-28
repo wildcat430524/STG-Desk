@@ -26,6 +26,11 @@ export const MESSAGES = {
   'theme.night': { zh: '夜间', en: 'Night' },
   'theme.day': { zh: '日间', en: 'Day' },
   'theme.toggleAria': { zh: '切换全局夜间模式', en: 'Toggle dark mode' },
+  'theme.paletteLabel': { zh: '界面配色主题', en: 'Color theme' },
+  'theme.paletteWarm': { zh: '暖纸', en: 'Warm' },
+  'theme.paletteClassic': { zh: '经典', en: 'Classic' },
+  'theme.paletteWarmTitle': { zh: '切换到暖纸配色主题', en: 'Switch to Warm paper theme' },
+  'theme.paletteClassicTitle': { zh: '切换到原本经典配色主题', en: 'Switch to Classic original theme' },
 
   'common.cancel': { zh: '取消', en: 'Cancel' },
   'common.close': { zh: '关闭', en: 'Close' },
@@ -246,6 +251,7 @@ export const MESSAGES = {
   'round.index': { zh: '教学总入口', en: 'Lesson index' },
   'round.item': { zh: '第 {n} 轮', en: 'Round {n}' },
   'round.group': { zh: '已留存轮次', en: 'Saved rounds' },
+  'round.quickAria': { zh: '快捷切换教学轮次', en: 'Quick switch teaching round' },
   'round.inWindow': { zh: '窗口中', en: 'In window' },
 
   'progress.unrecorded': { zh: '尚未记录', en: 'Not recorded yet' },

@@ -30,7 +30,7 @@ export function mountPaneLayout(){
     dsh.style.width=`${Math.round(dshWidth)}px`;
     const width=row.clientWidth,narrow=width<800,has=hasAnswer();
     panel.dataset.paneNarrow=String(narrow);panel.dataset.hasAnswer=String(has);panel.dataset.paneView=view;
-    const desired=preferences.answerRatio?width*preferences.answerRatio:document.body.classList.contains('dsh-open')?360:420;
+    const desired=preferences.answerRatio?width*preferences.answerRatio:document.body.classList.contains('dsh-open')?360:440;
     const answerWidth=clamp(desired,300,width-420-8);
     row.style.setProperty('--answer-pane-width',`${Math.round(answerWidth)}px`);
     switcher.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.pane===view)));

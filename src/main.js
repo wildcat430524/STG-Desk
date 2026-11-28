@@ -103,6 +103,8 @@ import './answer-editor.css';
 import './ui-system.css';
 import './language-control.css';
 import './workspace-header.css';
+import './theme-studio.css';
+import './markdown-reader.css';
 import {mountPaneLayout} from './pane-layout';
 import {mountEditorIcons} from './editor-icons';
 const dshOnly=new URLSearchParams(location.search).has('dsh');

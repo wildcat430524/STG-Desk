@@ -4,12 +4,23 @@ import {i18n} from './i18n.js';
 
 export function mountRoundNavigation({escape,icon,onSelect}){
   const trigger=document.querySelector('#round-switch'),menu=document.querySelector('#round-menu');
+  const titleWrap=trigger?.closest('.document-title-wrap');
+  const quickPills=document.createElement('div');
+  quickPills.className='round-quick-pills hidden';
+  quickPills.setAttribute('role','group');
+  titleWrap?.after(quickPills);
   const check=icon('<path d="m5 12 4 4L19 6"/>',15);
   const book=icon('<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4Z"/><path d="M13 7a3 3 0 0 1 3-3h4v15h-4a4 4 0 0 0-3 2"/>',17);
   const items=()=>[...menu.querySelectorAll('[role=menuitemradio]:not(:disabled)')];
   const isOpen=()=>menu.matches(':popover-open');
   const t=(key,params)=>i18n.t(key,params);
   let initialEdge,last={rounds:[],index:null,activePath:'',isDetached:()=>false};
+  quickPills.addEventListener('click',event=>{
+    const pill=event.target.closest('[data-quick-round]');
+    if(!pill||pill.disabled)return;
+    close();
+    onSelect(pill.dataset.quickRound);
+  });
   function close(restoreFocus=false){if(isOpen())menu.hidePopover();if(restoreFocus)trigger.focus({preventScroll:true});}
   onEscape(isOpen,()=>close(true),500);
   function placeAndFocus(edge){
@@ -49,6 +60,14 @@ export function mountRoundNavigation({escape,icon,onSelect}){
       return `<button type="button" role="menuitemradio" aria-checked="${selected}" tabindex="-1" data-round-file="${escape(file.path)}" ${detached?'disabled':''}><span class="round-menu-mark" aria-hidden="true">${mark}</span><span class="round-menu-label">${label}</span>${detached?`<span class="round-menu-status">${t('round.inWindow')}</span>`:selected?`<span class="round-menu-check" aria-hidden="true">${check}</span>`:''}</button>`;
     };
     menu.innerHTML=`${index?row(index,t('round.index'),book)+'<div class="round-menu-divider" role="separator"></div>':''}<div class="round-menu-rounds" role="group" aria-label="${t('round.group')}">${rounds.map(file=>row(file,t('round.item',{n:file.number}),String(file.number).padStart(2,'0'))).join('')}</div>`;
+    const showQuick=rounds.length>1;
+    quickPills.classList.toggle('hidden',!showQuick);
+    quickPills.setAttribute('aria-label',t('round.quickAria'));
+    quickPills.innerHTML=showQuick?rounds.map(file=>{
+      const selected=file.path===activePath,detached=isDetached(file.path);
+      const label=t('round.item',{n:file.number});
+      return `<button type="button" class="round-quick-pill" data-quick-round="${escape(file.path)}" aria-pressed="${selected}" ${detached?'disabled':''} title="${escape(detached?t('round.inWindow'):label)}">R${file.number}</button>`;
+    }).join(''):'';
   }
   function update(next){
     if(next)last={...last,...next};

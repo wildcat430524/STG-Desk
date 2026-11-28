@@ -2,6 +2,7 @@ const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const call=name=>(...args)=>ipcRenderer.invoke(name,...args);
 contextBridge.exposeInMainWorld('stg',{
   applyTheme:call('app-theme'),
+  onAppTheme:fn=>ipcRenderer.on('app-theme-changed',(_e,theme)=>fn(theme)),
   openDialog:call('open-dialog'),openRoot:call('open-root'),openDemo:call('open-demo'),tree:call('tree'),read:call('read'),save:call('save'),
   companion:call('companion'),submit:call('submit'),saveCurrent:call('save-current'),composeAnswers:call('compose-answers'),lastRoot:call('last-root'),dirty:call('dirty'),confirmLeave:call('confirm-leave'),
   external:call('external'),reveal:call('reveal'),exportDraft:call('export-draft'),
