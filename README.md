@@ -171,7 +171,7 @@ StepsToGreat/
   </tr>
 </table>
 
-> 模型目录、账号与额度完全由本机 DSH 管理，STG Desk 不复制任何密钥或凭据；连接 DSH 也不要求额外安装 `dsh-stg-learning` 插件。
+> 模型目录、账号与额度完全由本机 DSH 管理，STG Desk 不复制任何密钥或凭据；连接 DSH 也不要求额外安装 `dsh-stg` 插件。
 
 <details>
 <summary><strong>DSH 多版本自动发现与自定义环境变量（0.1.x / 0.2.0 / 0.2.1 / 0.2.2+）</strong></summary>
@@ -225,7 +225,7 @@ $env:DSH_HOME = 'C:\你的DSH配置目录'
 | [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) | 开放教学协议与文件夹框架 | 用任意 AI 工具（Codex / Claude / Cursor 等）打开目录即学 |
 | [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | Agent Skill (`npx skills add`) | 一行命令装入常用 AI 客户端，支持轻量目录或导出独立项目 |
 | **STG Desk**（本仓库） | Windows 独立桌面工作台 | 偏爱暖纸精排阅读、公式、逐题专注作答与历史版本备份 |
-| [dsh-stg-learning](https://github.com/wildcat430524/dsh-stg-learning) | DeepSeek Harness 原生插件 | 直接在 DSH 内部同屏完成阅读、划词提问、作答与会话管理 |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | DeepSeek Harness 原生插件 | 直接在 DSH 内部同屏完成阅读、划词提问、作答与会话管理 |
 
 ---
 

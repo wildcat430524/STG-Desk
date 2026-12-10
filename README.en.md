@@ -171,7 +171,7 @@ When you want AI evaluation or discussion, launch **DeepSeek Harness Desktop** (
   </tr>
 </table>
 
-> Your local DSH manages all accounts, quotas, and model catalogs—STG Desk never copies keys or credentials, and does not require installing `dsh-stg-learning`.
+> Your local DSH manages all accounts, quotas, and model catalogs—STG Desk never copies keys or credentials, and does not require installing `dsh-stg`.
 
 <details>
 <summary><strong>Multi-version DSH auto-discovery & environment overrides (0.1.x / 0.2.0 / 0.2.1 / 0.2.2+)</strong></summary>
@@ -225,7 +225,7 @@ Only localhost HTTP addresses are accepted, and authorization stays inside the E
 | [StepsToGreat](https://github.com/wildcat430524/StepsToGreat/blob/main/README.en.md) | Open protocol & portable folder | Opening a local study folder in Codex, Claude, Cursor, etc. |
 | [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill/blob/main/README.en.md) | Agent Skill (`npx skills add`) | One-command setup in Agent Skills clients or standalone export |
 | **STG Desk** (this repo) | Windows desktop workbench | Warm Paper WYSIWYG reading, KaTeX math, focused answering & backups |
-| [dsh-stg-learning](https://github.com/wildcat430524/dsh-stg-learning) | DeepSeek Harness plugin | Native 3-pane workspace with highlight-to-ask tutor inside DSH |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg/blob/main/README.en.md) | DeepSeek Harness plugin | Native 3-pane workspace with highlight-to-ask tutor inside DSH |
 
 ---
 
