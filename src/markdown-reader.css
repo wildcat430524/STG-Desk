@@ -98,19 +98,19 @@ html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-doc
 
 html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h1 {
   font-size: 1.88em;
-  font-weight: 650 !important;
   line-height: 1.3;
-  letter-spacing: -0.025em;
-  margin: 0 0 0.85em;
-  padding-bottom: 0.42em;
-  border-bottom: 1px solid var(--hair) !important;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.75em;
+  padding-bottom: 0;
+  border-bottom: 0 !important;
 }
 
 html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h2 {
   font-size: 1.38em;
-  margin: 1.85em 0 0.65em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--hair) !important;
+  letter-spacing: -0.01em;
+  margin: 1.9em 0 0.6em;
+  padding-bottom: 0;
+  border-bottom: 0 !important;
 }
 
 html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h3 {
@@ -265,17 +265,17 @@ html :is(#editor .visual-document, #preview, #answer-document-preview, .progress
 }
 
 /* --------------------------------------------------------------------------
-   4. Editorial Quiet Blockquotes (No Loud Blue Accent Stripe)
+   4. Editorial Quiet Blockquotes (one quiet rule, no frame around it)
    -------------------------------------------------------------------------- */
 
 html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body, .answer-record .markdown-body, .question-prompt.markdown-body) blockquote {
-  border: 1px solid var(--hair) !important;
-  border-left: 1px solid var(--hair) !important;
-  box-shadow: inset 3px 0 0 var(--editor-quote-border);
+  border: 0 !important;
+  border-left: 3px solid var(--editor-quote-border) !important;
+  box-shadow: none;
   background: var(--editor-quote-bg) !important;
   color: var(--editor-quote) !important;
-  border-radius: 10px !important;
-  padding: 11px 16px 11px 18px !important;
+  border-radius: 0 10px 10px 0 !important;
+  padding: 0.7em 1.1em !important;
   margin: 1.15em 0 !important;
   font-size: 0.96em;
   line-height: 1.8;
@@ -316,8 +316,8 @@ html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-doc
   font-family: "Cascadia Code", Consolas, monospace;
   color: var(--editor-inline-code-ink) !important;
   background: var(--editor-inline-code-bg) !important;
-  border: 1px solid var(--editor-code-line);
-  padding: 0.1em 0.42em;
+  border: 0;
+  padding: 0.12em 0.42em;
   border-radius: 5px;
   font-size: 0.875em;
 }
@@ -333,7 +333,7 @@ html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-doc
   background: var(--editor-code-header) !important;
   border: 1px solid var(--editor-code-line) !important;
   border-bottom: 0 !important;
-  border-radius: 11px 11px 0 0 !important;
+  border-radius: var(--r-card) var(--r-card) 0 0 !important;
   color: var(--ink-muted) !important;
   font-size: 12px !important;
 }
@@ -373,7 +373,7 @@ html #editor .edh-code-copy[data-state="copied"] {
 html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body, .answer-record .markdown-body, .question-prompt.markdown-body) pre {
   background: var(--editor-code-bg) !important;
   border: 1px solid var(--editor-code-line) !important;
-  border-radius: 11px;
+  border-radius: var(--r-card);
   padding: 15px 18px;
   margin: 1.15em 0;
   font-family: "Cascadia Code", Consolas, monospace;
@@ -413,7 +413,8 @@ html .answers-panel .answer-editor.answer-code > textarea {
 
 .visual-document .tableWrapper {
   margin: 1.25em 0;
-  border: 1px solid var(--editor-code-line);
+  border: 0;
+  box-shadow: 0 0 0 1px var(--hair);
   border-radius: 10px;
   overflow-x: auto;
   background: var(--editor-paper);
@@ -429,13 +430,8 @@ html .answers-panel .answer-editor.answer-code > textarea {
 .visual-document .tableWrapper th,
 .visual-document .tableWrapper td {
   border: 0 !important;
-  border-right: 1px solid var(--hair) !important;
-  border-bottom: 1px solid var(--hair) !important;
+  border-bottom: 1px solid var(--hair-subtle) !important;
   padding: 10px 14px !important;
-}
-
-.visual-document .tableWrapper :is(th, td):last-child {
-  border-right: 0 !important;
 }
 
 .visual-document .tableWrapper tr:last-child td {
@@ -443,16 +439,12 @@ html .answers-panel .answer-editor.answer-code > textarea {
 }
 
 html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) th {
-  background: var(--editor-code-bg) !important;
+  background: var(--s2) !important;
   color: var(--editor-heading) !important;
   font-weight: 600;
   font-size: 0.92em;
   text-align: left;
-  border-bottom: 1px solid var(--editor-code-line) !important;
-}
-
-.visual-document tr:nth-child(even) td {
-  background: color-mix(in srgb, var(--s2) 45%, transparent);
+  border-bottom: 1px solid var(--hair) !important;
 }
 
 .visual-document tbody tr:hover td {
@@ -464,7 +456,8 @@ html :is(#editor .visual-document, #preview, #answer-document-preview, .progress
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  border: 1px solid var(--editor-code-line);
+  border: 0;
+  box-shadow: 0 0 0 1px var(--hair);
   border-radius: 10px;
   overflow: hidden;
   margin: 1.15em 0;
@@ -473,13 +466,8 @@ html :is(#editor .visual-document, #preview, #answer-document-preview, .progress
 
 :is(#preview, #answer-document-preview, .progress-page .markdown-body) :is(th, td) {
   border: 0 !important;
-  border-right: 1px solid var(--hair) !important;
-  border-bottom: 1px solid var(--hair) !important;
+  border-bottom: 1px solid var(--hair-subtle) !important;
   padding: 9px 13px !important;
-}
-
-:is(#preview, #answer-document-preview, .progress-page .markdown-body) :is(th, td):last-child {
-  border-right: 0 !important;
 }
 
 :is(#preview, #answer-document-preview, .progress-page .markdown-body) tr:last-child td {
@@ -493,15 +481,15 @@ html :is(#editor .visual-document, #preview, #answer-document-preview, .progress
 html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body) hr {
   border: 0 !important;
   height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hair-strong) 82%, var(--ink-faint)) 14%, color-mix(in srgb, var(--hair-strong) 82%, var(--ink-faint)) 86%, transparent);
+  background: var(--hair);
   margin: 2.1em 0;
 }
 
 .visual-document img,
 :is(#preview, #answer-document-preview) img {
   border-radius: 10px;
-  border: 1px solid var(--hair);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  border: 0;
+  box-shadow: 0 0 0 1px var(--hair-subtle);
   margin: 0.9em 0;
 }
 
