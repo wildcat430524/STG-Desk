@@ -1,0 +1,804 @@
+/* ==========================================================================
+   STG Desk · Studio layer (loaded last)
+
+   Ports the structure and motion language of dsh-stg's studio pass onto
+   STG Desk. It does NOT change the palettes: every colour below is one of the
+   Warm Paper / Classic tokens defined in theme-studio.css.
+
+   Principles
+   - Chrome sits on the canvas (--s0); content sits on one paper sheet (--s1).
+   - One edge per surface: hairlines are drawn as inset/ring shadows, never as
+     a border plus a ring. Controls are borderless until hovered.
+   - One outlined action in the header; everything else is quiet text.
+   - Navigation uses an underline indicator; option groups use a segmented
+     track; small choices use pill chips.
+   - Motion: 120 / 180 / 240 ms, one ease-out curve, only opacity and small
+     translations. Nothing lifts on hover. Everything is off under
+     prefers-reduced-motion.
+
+   Selectors start with html[data-app-palette][data-app-theme] so this layer
+   outranks the night-mode control reset in app-theme.css, whose :is() list
+   carries the specificity of input:not(...):not(...).
+   ========================================================================== */
+
+/* 1. Tokens --------------------------------------------------------------- */
+:root {
+  --m-fast: 120ms;
+  --m-base: 180ms;
+  --m-slow: 240ms;
+  --m-ease: cubic-bezier(0.2, 0, 0, 1);
+  --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --studio-ring-strong: inset 0 0 0 1px var(--hair-strong);
+  --studio-sheet-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgba(25, 24, 22, 0.04), 0 12px 32px -12px rgba(25, 24, 22, 0.10);
+}
+
+html[data-app-theme="dark"] {
+  --studio-sheet-shadow: 0 0 0 1px var(--hair), 0 16px 40px -16px rgba(0, 0, 0, 0.55);
+}
+
+/* Warm apricot selection (Warm Paper only; Classic keeps its blue). */
+:root,
+html[data-app-palette="warm"] {
+  --selection-bg: rgba(242, 168, 104, 0.34);
+}
+
+html[data-app-palette="warm"][data-app-theme="dark"] {
+  --selection-bg: rgba(228, 150, 98, 0.30);
+}
+
+/* 2. Night optical compensation ------------------------------------------ */
+html[data-app-theme="dark"] #editor .visual-document,
+html[data-app-theme="dark"] :is(#preview, #answer-document-preview, .progress-page .markdown-body) {
+  font-weight: 380;
+}
+
+html[data-app-theme="dark"] :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body) :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 560 !important;
+}
+
+html[data-app-theme="dark"] :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) :is(strong, b, th) {
+  font-weight: 560;
+}
+
+/* 3. Top chrome ---------------------------------------------------------- */
+html[data-app-palette][data-app-theme] body .workspace-header {
+  min-height: 48px;
+  padding: 2px 20px 4px;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .brand-mark {
+  border: 0 !important;
+  background: var(--accent-soft) !important;
+  box-shadow: none !important;
+  color: var(--accent-text) !important;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-card {
+  border-left: 0;
+  box-shadow: inset 1px 0 0 var(--hair);
+}
+
+/* Header actions: quiet text buttons, one outlined action (DSH). */
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions {
+  gap: 2px;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions > button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions :is(#continue-learning, #import) {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions #continue-learning {
+  color: var(--ink-heading) !important;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions :is(#continue-learning, #import):hover {
+  background: var(--s3) !important;
+  color: var(--ink-heading) !important;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions #import kbd {
+  display: none;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions #open-dsh {
+  margin-left: 6px;
+  border: 0 !important;
+  background: var(--s-elev) !important;
+  box-shadow: var(--studio-ring-strong), 0 1px 2px rgba(25, 24, 22, 0.05) !important;
+  color: var(--ink-heading) !important;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions #open-dsh:hover,
+html[data-app-palette][data-app-theme] body.dsh-open .workspace-header .workspace-actions #open-dsh {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--accent-border) !important;
+  color: var(--accent-text) !important;
+}
+
+/* Language: a quiet segmented track, no outline. */
+html[data-app-palette][data-app-theme] body .workspace-actions .language-switch {
+  height: 30px;
+  margin-right: 8px;
+  border: 0 !important;
+  border-radius: 999px;
+  background: var(--track-bg) !important;
+}
+
+html[data-app-palette][data-app-theme] body .workspace-actions .language-switch .language-option {
+  height: 26px;
+  border-radius: 999px;
+  padding: 0 10px;
+}
+
+/* Page strip: text tabs with an accent underline, aligned to the sheet. */
+html[data-app-palette][data-app-theme] body .document-access {
+  min-height: 38px;
+  padding: 0 20px;
+  align-items: stretch;
+}
+
+html[data-app-palette][data-app-theme] body .document-access-label {
+  align-self: center;
+}
+
+html[data-app-palette][data-app-theme] body .document-access-label button,
+html[data-app-palette][data-app-theme="dark"] body .document-access-label button {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-app-palette][data-app-theme] body .document-access-label button:hover {
+  background: var(--s3) !important;
+}
+
+html[data-app-palette][data-app-theme] body .document-tabs,
+html[data-app-palette][data-app-theme="dark"] body .document-tabs {
+  gap: 2px;
+  align-items: stretch;
+}
+
+html[data-app-palette][data-app-theme] body .document-access .document-tabs .file,
+html[data-app-palette][data-app-theme="dark"] body .document-access .document-tabs .file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-app-palette][data-app-theme] body .document-access .document-tabs .file::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent-bg);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity var(--m-base) var(--m-ease), transform var(--m-slow) var(--m-ease-out);
+}
+
+html[data-app-palette][data-app-theme] body .document-access .document-tabs .file:hover:not(:disabled),
+html[data-app-palette][data-app-theme="dark"] body .document-access .document-tabs .file:hover:not(:disabled) {
+  background: transparent !important;
+  color: var(--ink-heading) !important;
+}
+
+html[data-app-palette][data-app-theme] body .document-access .document-tabs .file.selected,
+html[data-app-palette][data-app-theme="dark"] body .document-access .document-tabs .file.selected {
+  color: var(--ink-heading) !important;
+  font-weight: 600;
+}
+
+html[data-app-palette][data-app-theme] body .document-access .document-tabs .file.selected::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* 4. Paper sheet and document heading ----------------------------------- */
+html[data-app-palette][data-app-theme] body .application-body {
+  padding: 0 12px 12px;
+}
+
+html[data-app-palette][data-app-theme] body .application-body > .main {
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: var(--studio-sheet-shadow) !important;
+}
+
+html[data-app-palette][data-app-theme] body #document > .document-heading {
+  min-height: 48px;
+  padding: 8px 16px 8px 24px;
+  border-bottom: 0 !important;
+  box-shadow: inset 0 -1px 0 var(--hair-subtle);
+}
+
+html[data-app-palette][data-app-theme] body #document .document-heading #document-kind {
+  padding: 0;
+  background: transparent !important;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) #document .document-heading .doc-actions #save {
+  border: 0 !important;
+  box-shadow: var(--studio-ring-strong) !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) #document .document-heading .doc-actions:has(#save-status.unsaved) #save {
+  box-shadow: none !important;
+}
+
+html[data-app-palette][data-app-theme] body #document .document-heading .document-pane-switch {
+  border: 0;
+  border-radius: 999px;
+  background: var(--track-bg) !important;
+}
+
+html[data-app-palette][data-app-theme] body #document .document-heading .document-pane-switch button {
+  border-radius: 999px;
+}
+
+/* The separator already draws the edge between document and answers. */
+html[data-app-palette][data-app-theme] body #editor,
+html[data-app-palette][data-app-theme="dark"] body #editor {
+  border-right: 0 !important;
+}
+
+/* 5. Document content (editor and reader share one typography) ---------- */
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h1 {
+  font-size: 2em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin: 0.2em 0 0.9em;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h2 {
+  font-size: 1.4em;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+  margin: 2em 0 0.7em;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body) h3 {
+  font-weight: 620;
+}
+
+/* Quote: a tinted note with a single rule, no frame. */
+html :is(#editor .visual-document, #editor .markdown-body, #preview, #answer-document-preview, .progress-page .markdown-body, .answer-record .markdown-body, .question-prompt.markdown-body) blockquote {
+  border: 0 !important;
+  box-shadow: inset 3px 0 0 var(--accent-border) !important;
+  background: var(--s2) !important;
+  border-radius: 0 10px 10px 0 !important;
+  padding: 12px 18px !important;
+  margin: 1.2em 0 !important;
+  color: var(--editor-quote) !important;
+}
+
+/* Code: one surface, toolbar merged into it. */
+html[data-app-palette][data-app-theme] body #editor .edh-code-tools {
+  border: 0 !important;
+  border-radius: 12px 12px 0 0 !important;
+  background: var(--editor-code-bg) !important;
+  box-shadow: inset 0 1px 0 var(--hair-subtle), inset 1px 0 0 var(--hair-subtle), inset -1px 0 0 var(--hair-subtle) !important;
+  padding: 4px 10px 4px 14px !important;
+}
+
+html[data-app-palette][data-app-theme] body #editor .edh-code-tools + pre {
+  border: 0 !important;
+  border-radius: 0 0 12px 12px !important;
+  background: var(--editor-code-bg) !important;
+  box-shadow: inset 1px 0 0 var(--hair-subtle), inset -1px 0 0 var(--hair-subtle), inset 0 -1px 0 var(--hair-subtle) !important;
+}
+
+html :is(#preview, #answer-document-preview) pre {
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 0 1px var(--hair-subtle) !important;
+}
+
+html :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page .markdown-body, .question-prompt.markdown-body, .answer-record .markdown-body) :not(pre) > code {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--editor-inline-code-bg) !important;
+  border-radius: 5px !important;
+  padding: 0.1em 0.38em !important;
+}
+
+/* Tables: a ring, row hairlines, a quiet header. */
+html[data-app-palette][data-app-theme] body :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page) table {
+  border: 0 !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 0 1px var(--hair) !important;
+  overflow: hidden;
+  background: var(--s1) !important;
+}
+
+html[data-app-palette][data-app-theme] body :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page) :is(th, td) {
+  border: 0 !important;
+  box-shadow: inset 0 -1px 0 var(--hair-subtle) !important;
+  padding: 10px 14px !important;
+  background: transparent !important;
+}
+
+html[data-app-palette][data-app-theme] body :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page) tr:last-child > :is(th, td) {
+  box-shadow: none !important;
+}
+
+html[data-app-palette][data-app-theme] body :is(#editor .visual-document, #preview, #answer-document-preview, .progress-page) th {
+  background: var(--s2) !important;
+  color: var(--ink-muted) !important;
+  font-size: 0.88em;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 -1px 0 var(--hair) !important;
+}
+
+/* 6. Answers panel ------------------------------------------------------ */
+html[data-app-palette][data-app-theme] body .answers-panel {
+  box-shadow: inset 1px 0 0 var(--hair-subtle);
+}
+
+html[data-app-palette][data-app-theme] body .answer-heading #answer-focus {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 999px;
+}
+
+html[data-app-palette][data-app-theme] body .answer-heading #answer-focus:hover {
+  background: var(--s3) !important;
+}
+
+html[data-app-palette][data-app-theme] body .answer-tabs,
+html[data-app-palette][data-app-theme="dark"] body .answer-tabs {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--track-bg) !important;
+}
+
+html[data-app-palette][data-app-theme] body .answer-tabs button,
+html[data-app-palette][data-app-theme="dark"] body .answer-tabs button {
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: var(--ink-muted) !important;
+}
+
+html[data-app-palette][data-app-theme] body .answer-tabs button[aria-pressed="true"],
+html[data-app-palette][data-app-theme="dark"] body .answer-tabs button[aria-pressed="true"] {
+  background: var(--tab-active-bg) !important;
+  color: var(--ink-heading) !important;
+  box-shadow: var(--tab-shadow) !important;
+}
+
+html[data-app-palette][data-app-theme] body .answer-question-nav button,
+html[data-app-palette][data-app-theme="dark"] body .answer-question-nav button {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+}
+
+html[data-app-palette][data-app-theme] body .answer-question-nav button:hover,
+html[data-app-palette][data-app-theme="dark"] body .answer-question-nav button:hover {
+  background: var(--s3) !important;
+  color: var(--ink-heading) !important;
+}
+
+html[data-app-palette][data-app-theme] body .answer-question-nav button[aria-pressed="true"],
+html[data-app-palette][data-app-theme="dark"] body .answer-question-nav button[aria-pressed="true"] {
+  background: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-prompt,
+html[data-app-palette][data-app-theme="dark"] body:not(.dsh-only) .main .answers-panel .answer-prompt {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--s1) !important;
+  box-shadow: inset 0 0 0 1px var(--hair-subtle) !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-well,
+html[data-app-palette][data-app-theme="dark"] body:not(.dsh-only) .main .answers-panel .answer-well {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--s-elev) !important;
+  box-shadow: inset 0 0 0 1px var(--hair), 0 1px 2px rgba(25, 24, 22, 0.03) !important;
+  transition: box-shadow var(--m-base) var(--m-ease);
+}
+
+html[data-app-palette][data-app-theme="dark"] body:not(.dsh-only) .main .answers-panel .answer-well {
+  background: var(--s1) !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-well:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent-border), 0 0 0 3px var(--accent-soft) !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-well :is(textarea, .answer-editor),
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-well textarea:is(:focus, :focus-visible) {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-input-tools {
+  border-top: 0 !important;
+  box-shadow: inset 0 1px 0 var(--hair-subtle);
+  background: transparent !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-input-tools :is(button, select) {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-input-tools :is(button, select):hover {
+  background: var(--s3) !important;
+}
+
+html[data-app-palette][data-app-theme] body #answer-footer {
+  border-top: 0 !important;
+  box-shadow: inset 0 1px 0 var(--hair-subtle);
+}
+
+/* 7. Welcome ------------------------------------------------------------ */
+html[data-app-palette][data-app-theme] body .welcome .drop-card {
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: var(--s2) !important;
+  box-shadow: inset 0 0 0 1px var(--hair-subtle) !important;
+  transition: box-shadow var(--m-base) var(--m-ease);
+}
+
+html[data-app-palette][data-app-theme] body .welcome .drop-card:hover {
+  box-shadow: inset 0 0 0 1px var(--hair) !important;
+}
+
+html[data-app-palette][data-app-theme] body .welcome .folder-illustration {
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--accent-soft) !important;
+  box-shadow: none !important;
+  color: var(--accent-text) !important;
+}
+
+html[data-app-palette][data-app-theme] body .welcome .feature-grid > div {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-app-palette][data-app-theme] body .welcome > h1 span:first-child {
+  color: var(--ink-heading) !important;
+}
+
+/* 8. Progress page ------------------------------------------------------ */
+html[data-app-palette][data-app-theme] body .progress-page .progress-card {
+  border: 0 !important;
+  border-radius: 16px;
+  background: var(--s2) !important;
+  box-shadow: inset 0 0 0 1px var(--hair-subtle);
+}
+
+html[data-app-palette][data-app-theme] body .progress-page .progress-card__track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--s3) !important;
+}
+
+html[data-app-palette][data-app-theme="dark"] body .progress-page .progress-card__track {
+  background: var(--hair) !important;
+}
+
+html[data-app-palette][data-app-theme] body .progress-page .progress-card__bar {
+  border-radius: 999px;
+  background: var(--accent-bg) !important;
+  transition: width var(--m-slow) var(--m-ease-out);
+}
+
+html[data-app-palette][data-app-theme] body .progress-page .progress-card__percent {
+  border: 0 !important;
+  border-radius: 999px;
+}
+
+/* 9. Modal, popovers ----------------------------------------------------- */
+html[data-app-palette][data-app-theme] body .modal-overlay {
+  background: rgba(25, 24, 22, 0.24) !important;
+  backdrop-filter: blur(2px) !important;
+}
+
+html[data-app-palette][data-app-theme="dark"] body .modal-overlay {
+  background: rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card {
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--s-elev) !important;
+  box-shadow: var(--popover-shadow) !important;
+}
+
+html[data-app-palette][data-app-theme="dark"] body .modal-card {
+  background: var(--s1) !important;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card:has(.preferences-form) {
+  width: min(560px, calc(100vw - 48px)) !important;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card:has(.preferences-form) .preferences-form {
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card > header,
+html[data-app-palette][data-app-theme] body .modal-card > footer {
+  border: 0 !important;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card > footer {
+  box-shadow: inset 0 1px 0 var(--hair-subtle);
+}
+
+html[data-app-palette][data-app-theme] body .modal-card #modal-close {
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+  font-size: 18px;
+  line-height: 1;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card #modal-close:focus-visible {
+  outline: 2px solid var(--accent-border) !important;
+  outline-offset: 1px !important;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card #modal-close:hover {
+  background: var(--s3) !important;
+  color: var(--ink-heading) !important;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card :is(input[type="number"], input[type="text"], select, textarea) {
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 0 0 1px var(--hair) !important;
+}
+
+html[data-app-palette][data-app-theme] body .modal-card :is(input[type="number"], input[type="text"], select, textarea):focus {
+  box-shadow: inset 0 0 0 1px var(--accent-border), 0 0 0 3px var(--accent-soft) !important;
+  outline: none !important;
+}
+
+html .round-menu,
+html[data-app-theme="dark"] .round-menu,
+html[data-app-palette][data-app-theme] body .dsh-more-menu,
+html[data-app-palette][data-app-theme] body #dsh-jump-latest,
+html[data-app-palette][data-app-theme] body .model-picker {
+  border-color: transparent !important;
+}
+
+/* 9b. DSH tutor panel (docked inside the desk; the DSH-only window keeps its own look) */
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .dsh-host {
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: var(--studio-sheet-shadow) !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .dsh-header {
+  border-bottom: 0 !important;
+  box-shadow: inset 0 -1px 0 var(--hair-subtle);
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) #dsh-workspace {
+  border-bottom: 0 !important;
+  box-shadow: inset 0 -1px 0 var(--hair-subtle);
+}
+
+html[data-app-palette][data-app-theme] body .dsh-window-actions button,
+html[data-app-palette][data-app-theme="dark"] body .dsh-window-actions button {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+
+html[data-app-palette][data-app-theme] body .dsh-window-actions button:hover,
+html[data-app-palette][data-app-theme="dark"] body .dsh-window-actions button:hover {
+  background: var(--s3) !important;
+  transform: none !important;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) #dsh-context.dsh-context {
+  display: inline-flex;
+  border: 0 !important;
+  border-radius: 999px;
+  background: var(--s2) !important;
+  padding: 3px 10px;
+}
+
+html[data-app-palette][data-app-theme] body .dsh-empty > span {
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--accent-soft) !important;
+  box-shadow: none !important;
+  color: var(--accent-text) !important;
+}
+
+html[data-app-palette][data-app-theme] body .dsh-empty h3 {
+  color: var(--ink-heading) !important;
+}
+
+html[data-app-palette][data-app-theme] body .dsh-empty p {
+  color: var(--ink-muted) !important;
+}
+
+html[data-app-palette][data-app-theme] body .dsh-connect-bar {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--hair-subtle);
+}
+
+html[data-app-palette][data-app-theme] body .dsh-connect-bar button {
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+
+/* 10. Footer bar --------------------------------------------------------- */
+html[data-app-palette][data-app-theme] body .topbar .palette-switch {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--track-bg) !important;
+}
+
+html[data-app-palette][data-app-theme] body .topbar .palette-switch .palette-option {
+  border-radius: 999px !important;
+}
+
+html[data-app-palette][data-app-theme] body .topbar :is(.app-theme-toggle, .header-button) {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-app-palette][data-app-theme] body .topbar :is(.app-theme-toggle, .header-button):hover {
+  background: var(--s3) !important;
+}
+
+html[data-app-palette][data-app-theme] body .topbar .breadcrumb,
+html[data-app-palette][data-app-theme] body .topbar .breadcrumb * {
+  color: var(--ink-faint) !important;
+}
+
+/* Answer records: headings inside a record carry no underline. */
+html[data-app-palette][data-app-theme] body #answer-records .markdown-body :is(h1, h2, h3) {
+  border: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* 11. Motion ------------------------------------------------------------ */
+/* Nothing lifts or sinks on hover; press is a gentle scale on solid buttons. */
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .workspace-header :is(button, .continue-learning):is(:hover, :active),
+html[data-app-palette][data-app-theme] body:not(.dsh-only) :is(.document-access, .main, .modal-card) button:is(:hover, :active) {
+  transform: none;
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) :is(.main, .modal-card) button.primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .workspace-header button,
+html[data-app-palette][data-app-theme] body:not(.dsh-only) :is(.document-access, .main, .modal-card) button {
+  transition:
+    transform var(--m-fast) var(--m-ease),
+    background-color var(--m-base) var(--m-ease),
+    box-shadow var(--m-base) var(--m-ease),
+    color var(--m-fast) var(--m-ease);
+}
+
+@keyframes studio-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes studio-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes studio-drop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes studio-dialog {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Switching between the main views. */
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .main > :is(#welcome, #progress-page):not(.hidden),
+html[data-app-palette][data-app-theme] body:not(.dsh-only) #document:not(.hidden) .doc-body {
+  animation: studio-rise var(--m-slow) var(--m-ease-out);
+}
+
+/* Switching inside the answers panel. */
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .answers-panel :is(#answer-content, #answer-records, #answer-document):not(.hidden),
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .answers-panel .question-card:not(.hidden) {
+  animation: studio-fade var(--m-base) var(--m-ease);
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .modal-overlay:not(.hidden) {
+  animation: studio-fade var(--m-base) var(--m-ease);
+}
+
+html[data-app-palette][data-app-theme] body:not(.dsh-only) .modal-overlay:not(.hidden) .modal-card {
+  animation: studio-dialog var(--m-slow) var(--m-ease-out);
+}
+
+html .round-menu:popover-open,
+html[data-app-palette][data-app-theme] body .dsh-more-menu:not(.hidden) {
+  animation: studio-drop var(--m-base) var(--m-ease-out);
+}
+
+/* 12. Reduced motion ---------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-app-palette][data-app-theme] body .document-access .document-tabs .file::after,
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) .workspace-header button,
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) :is(.document-access, .main, .modal-card) button,
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) .main .answers-panel .answer-well,
+  html[data-app-palette][data-app-theme] body .welcome .drop-card,
+  html[data-app-palette][data-app-theme] body .progress-page .progress-card__bar {
+    transition: none !important;
+  }
+
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) .main > :is(#welcome, #progress-page):not(.hidden),
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) #document:not(.hidden) .doc-body,
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) .answers-panel :is(#answer-content, #answer-records, #answer-document):not(.hidden),
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) .answers-panel .question-card:not(.hidden),
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) .modal-overlay:not(.hidden),
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) .modal-overlay:not(.hidden) .modal-card,
+  html .round-menu:popover-open,
+  html[data-app-palette][data-app-theme] body .dsh-more-menu:not(.hidden) {
+    animation: none !important;
+  }
+
+  html[data-app-palette][data-app-theme] body:not(.dsh-only) :is(.main, .modal-card) button.primary:active:not(:disabled) {
+    transform: none;
+  }
+}
