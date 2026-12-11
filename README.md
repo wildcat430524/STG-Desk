@@ -15,8 +15,8 @@
 </p>
 
 <p>
-  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">下载 Windows 便携版 (v0.3.23)</a></strong> ·
-  <a href="#v0323-暖纸双主题与专注双联">双主题与新界面</a> ·
+  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">下载 Windows 便携版 (v0.3.24)</a></strong> ·
+  <a href="#v0324-纸面重构与温和动效">新版亮点与双主题</a> ·
   <a href="#界面功能全景">功能全景</a> ·
   <a href="#30-秒快速上手">快速开始</a> ·
   <a href="#dsh-原生协作">DSH 协作</a> ·
@@ -31,11 +31,11 @@
 
 STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面书房：直接打开本地 **StepsToGreat** 学习目录，从档案自动定位当前课程，在精排教学文档旁逐题专注作答、查看历轮反馈与总体进度；需要 AI 导师批改或追问时，按需连接本机 **DeepSeek Harness（DSH）**，继续同一段原生学习会话。
 
-> **本地优先、零锁定**：阅读、编辑、公式排版、逐题作答与版本备份全部可完全离线使用，直接原子写回原目录 Markdown。当前文档对应 [v0.3.23](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.23)（[查看全部发布说明](https://github.com/wildcat430524/STG-Desk/releases)）。
+> **本地优先、零锁定**：阅读、编辑、公式排版、逐题作答与版本备份全部可完全离线使用，直接原子写回原目录 Markdown。当前文档对应 [v0.3.24](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.24)（[查看全部发布说明](https://github.com/wildcat430524/STG-Desk/releases)）。
 
 ---
 
-## v0.3.23 暖纸双主题与专注双联
+## v0.3.24 纸面重构与温和动效
 
 <p align="center">
   <img src="docs/assets/themes-showcase-zh.png" alt="STG Desk 暖纸与经典双主题日夜四态展示">
@@ -44,16 +44,16 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
 <table>
   <tr>
     <td width="33%" valign="top">
-      <strong>暖纸 & 经典双配色（日/夜四态）</strong><br><br>
-      默认启用护眼 <strong>暖纸</strong> 配色（有机暖纸日间 + 暖炭低频闪夜间），完整保留原版 <strong>经典</strong> 配色（冷灰日间 + 青灰夜间）。底部一键切换，主窗口、独立文档窗、DSH 悬浮窗与原生标题栏实时同步。
+      <strong>Ink &amp; Paper 纸面单边层次</strong><br><br>
+      外框留在画布上、正文放在一张纸面上，每个表面只留一条边，消除双层边框。顶栏仅留「打开 DSH」一个带框按钮，文档标签改为下划线，语言与模式切换收束为胶囊轨道。
     </td>
     <td width="33%" valign="top">
-      <strong>专注双联 · Artifacts Studio</strong><br><br>
-      顶部精简一体、底部收束为 34px 轻盈状态栏，为阅读与作答多释放 ~100px 纵向视野。文档操作就近回归标题栏（含多轮 <code>R1/R2/R3</code> 快捷切换），右侧作答区去冗余套框，融合双环高光输入槽。
+      <strong>暖纸 &amp; 经典四态 × 夜间光学补偿</strong><br><br>
+      完整保留 <strong>暖纸</strong> 与 <strong>经典</strong> 双配色及日/夜四态全窗口同步；夜间模式采用正文 <code>380</code> / 标题 <code>560</code> 光学字重补偿与暖杏色选区，修复暗色分隔亮线与欢迎页标题对比度。
     </td>
     <td width="33%" valign="top">
-      <strong>出版级 Markdown 阅读器</strong><br><br>
-      中英混排上宽下紧呼吸节奏、悬停渐显 <code>H1/H2/H3</code> 边栏标记、柔和圆角引用块、自定义任务清单复选框、一体化代码块顶栏与双主题语法高亮、全宽圆角表格及 KaTeX 行内/块级公式卡片。
+      <strong>出版级阅读器 &amp; 统一温和动效</strong><br><br>
+      标题去下划线、左侧竖条引用块、一体化代码块与外环无竖线表格；统一 <code>120 / 180 / 240ms</code> 透明度与轻移动效，取消悬停上跳与回弹，尊重系统 <code>prefers-reduced-motion</code>。
     </td>
   </tr>
 </table>
@@ -121,7 +121,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
 
 ## 30 秒快速上手
 
-1. 前往 [最新发布页](https://github.com/wildcat430524/STG-Desk/releases/latest) 下载 `STG-Desk-0.3.23-Windows.exe`，双击直接运行（便携免安装，无需配置 Node.js 或 Electron）。
+1. 前往 [最新发布页](https://github.com/wildcat430524/STG-Desk/releases/latest) 下载 `STG-Desk-0.3.24-Windows.exe`，双击直接运行（便携免安装，无需配置 Node.js 或 Electron）。
 2. 点击 **「选择学习文件夹」** 或直接从资源管理器拖入你的 `StepsToGreat` 根目录。
 3. 点击 **「继续学习」** 直达当前课，多轮章节可直接在标题旁点击 `R1 / R2 / R3` 或下拉菜单切换。
 4. 在右侧作答工作区填写答案，按 `Ctrl+S` 或点 **「保存本轮作答 →」** 原子写回 Markdown；底部可随时切换 **暖纸 / 经典** 与 **日间 / 夜间**。
@@ -130,7 +130,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
   <img src="docs/screenshots/welcome.png" alt="欢迎页：导入学习文件夹或体验内置演示工作区" width="84%">
 </p>
 
-- **初次体验、尚无课程目录？** 欢迎页直接点击 **「先试用演示工作区 →」** 体验内置 [StepsToGreat 演示](demo/StepsToGreat)，或下载 [复杂内容演示 ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.23/STG-Desk-0.3.23-EditorShowcase.zip) 导入 `EditorShowcase`（含 Java 17+ / Python / TS / SQL 与 LaTeX 矩阵）。
+- **初次体验、尚无课程目录？** 欢迎页直接点击 **「先试用演示工作区 →」** 体验内置 [StepsToGreat 演示](demo/StepsToGreat)，或下载 [复杂内容演示 ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.24/STG-Desk-0.3.24-EditorShowcase.zip) 导入 `EditorShowcase`（含 Java 17+ / Python / TS / SQL 与 LaTeX 矩阵）。
 
 <details>
 <summary><strong>查看标准学习目录与文档配对约定</strong></summary>
@@ -181,7 +181,7 @@ StepsToGreat/
 ```powershell
 $env:STG_DSH_DESKTOP_URL = 'http://127.0.0.1:19387'
 $env:DSH_HOME = 'C:\你的DSH配置目录'
-& 'C:\你的软件目录\STG-Desk-0.3.23-Windows.exe'
+& 'C:\你的软件目录\STG-Desk-0.3.24-Windows.exe'
 ```
 
 仅允许连接本机 HTTP 地址，连接授权在 Electron 主进程读取。
