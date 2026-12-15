@@ -15,8 +15,8 @@
 </p>
 
 <p>
-  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">下载 Windows 便携版 (v0.3.25)</a></strong> ·
-  <a href="#v0325-学习与复习">新版亮点</a> ·
+  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">下载 Windows 便携版 (v0.3.26)</a></strong> ·
+  <a href="#v0326-学习与复习">新版亮点</a> ·
   <a href="#界面功能全景">功能全景</a> ·
   <a href="#30-秒快速上手">快速开始</a> ·
   <a href="#dsh-原生协作">DSH 协作</a> ·
@@ -33,14 +33,14 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
 
 > **本地优先**　阅读、编辑、公式排版、逐题作答与版本备份都可离线使用，直接写回原目录 Markdown。[查看公开发布说明](https://github.com/wildcat430524/STG-Desk/releases)
 
-## v0.3.25 学习与复习
+## v0.3.26 学习与复习
 
 - 在「课程与文档」搜索课程、文档和最近打开的文件夹。顶部按轮次切换，回看旧题时保留本轮草稿和阅读位置。
 - 选中文字可以追问或另开一条支线。作答时可请求提示，修改后保存会追加一次作答，保留原答和反馈。点击「请导师评估」后检查输入框，再自行发送。
 - 教学图支持分步演示、放大和收藏。进入「思维模型」回顾收藏，也可闭卷复述。导师菜单提供会话搜索、置顶、学习状态筛选、移出和恢复。
-- 暖纸主题保留橙色主按钮，日间用米白纸面搭配杏橙色，夜间调低橙色亮度，搭配暖炭灰背景。底栏仍可选择经典主题。
+- 暖纸主题的主按钮使用陶橙色（`#D97757`），配深棕色文字。日间使用米白纸面，夜间切换为暖炭灰。底栏仍可选择经典主题。
 
-详见 [0.3.25 功能与数据说明](docs/releases/v0.3.25.md)。
+详见 [0.3.26 功能与数据说明](docs/releases/v0.3.26.md)。
 
 [![暖纸日间的教学图与作答区](docs/screenshots/study-warm-day.png)](docs/screenshots/study-warm-day.png)
 
@@ -134,7 +134,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
 
 ## 30 秒快速上手
 
-1. 前往 [最新发布页](https://github.com/wildcat430524/STG-Desk/releases/latest) 下载 `STG-Desk-0.3.25-Windows.exe`，双击直接运行（便携免安装，无需配置 Node.js 或 Electron）。
+1. 前往 [最新发布页](https://github.com/wildcat430524/STG-Desk/releases/latest) 下载 `STG-Desk-0.3.26-Windows.exe`，双击直接运行（便携免安装，无需配置 Node.js 或 Electron）。
 2. 点击 **「选择学习文件夹」** 或直接从资源管理器拖入你的 `StepsToGreat` 根目录。
 3. 点击 **「继续学习」** 直达当前课，多轮章节可通过左上角的轮次菜单或 `R1 / R2 / R3` 切换。
 4. 在右侧作答工作区填写答案，按 `Ctrl+S` 或点 **「保存本轮作答」** 写回 Markdown。底部可随时切换 **暖纸 / 经典** 与 **日间 / 夜间**。
@@ -143,7 +143,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
   <img src="docs/screenshots/welcome.png" alt="欢迎页：导入学习文件夹或体验内置演示工作区" width="84%">
 </p>
 
-- **初次体验、尚无课程目录？** 欢迎页直接点击 **「先试用演示工作区 →」** 体验内置 [StepsToGreat 演示](demo/StepsToGreat)，或下载 [复杂内容演示 ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.25/STG-Desk-0.3.25-EditorShowcase.zip) 导入 `EditorShowcase`（含 Java 17+ / Python / TS / SQL 与 LaTeX 矩阵）。
+- **初次体验、尚无课程目录？** 欢迎页直接点击 **「先试用演示工作区 →」** 体验内置 [StepsToGreat 演示](demo/StepsToGreat)，或下载 [复杂内容演示 ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.26/STG-Desk-0.3.26-EditorShowcase.zip) 导入 `EditorShowcase`（含 Java 17+ / Python / TS / SQL 与 LaTeX 矩阵）。
 
 <details>
 <summary><strong>查看标准学习目录与文档配对约定</strong></summary>
@@ -194,7 +194,7 @@ StepsToGreat/
 ```powershell
 $env:STG_DSH_DESKTOP_URL = 'http://127.0.0.1:19387'
 $env:DSH_HOME = 'C:\你的DSH配置目录'
-& 'C:\你的软件目录\STG-Desk-0.3.25-Windows.exe'
+& 'C:\你的软件目录\STG-Desk-0.3.26-Windows.exe'
 ```
 
 仅允许连接本机 HTTP 地址，连接授权在 Electron 主进程读取。

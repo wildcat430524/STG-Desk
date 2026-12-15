@@ -27,19 +27,19 @@ html[data-app-palette="warm"] {
   --hair-strong: #d3d1c8;
   --hair-subtle: rgba(25, 24, 22, 0.06);
 
-  --accent-bg: #e89a66;
-  --accent-hover: #e18c52;
-  --accent-soft: rgba(206, 118, 62, 0.11);
-  --accent-border: rgba(206, 118, 62, 0.28);
-  --accent-text: #984b24;
-  --accent-on: #352014;
+  --accent-bg: #d97757;
+  --accent-hover: #d27151;
+  --accent-soft: rgba(217, 119, 87, 0.11);
+  --accent-border: rgba(217, 119, 87, 0.28);
+  --accent-text: #984b33;
+  --accent-on: #24140f;
 
   --ok: #357057;
   --ok-soft: rgba(53, 112, 87, 0.12);
   --warn-text: #a56422;
   --warn-bg: #faf4e8;
 
-  --selection-bg: rgba(206, 118, 62, 0.19);
+  --selection-bg: rgba(217, 119, 87, 0.19);
   --scrollbar-thumb: rgba(25, 24, 22, 0.16);
   --scrollbar-thumb-hover: rgba(25, 24, 22, 0.28);
 
@@ -47,7 +47,7 @@ html[data-app-palette="warm"] {
   --tab-shadow: 0 1px 2px rgba(25, 24, 22, 0.07), 0 0 0 0.5px rgba(25, 24, 22, 0.06);
   --composer-ring: 0 0 0 1px rgba(25, 24, 22, 0.10), 0 2px 6px rgba(25, 24, 22, 0.04), 0 8px 20px rgba(25, 24, 22, 0.03);
   --composer-ring-hover: 0 0 0 1px rgba(25, 24, 22, 0.17), 0 3px 10px rgba(25, 24, 22, 0.05);
-  --composer-ring-focus: 0 0 0 1px var(--ui-focus), 0 0 0 4px rgba(206, 118, 62, 0.13), 0 4px 16px rgba(25, 24, 22, 0.05);
+  --composer-ring-focus: 0 0 0 1px var(--ui-focus), 0 0 0 4px rgba(217, 119, 87, 0.13), 0 4px 16px rgba(25, 24, 22, 0.05);
   --popover-shadow: 0 0 0 1px rgba(25, 24, 22, 0.08), 0 12px 36px rgba(25, 24, 22, 0.13), 0 3px 10px rgba(25, 24, 22, 0.05);
   --toast-bg: #2a2723;
   --toast-ink: #faf8f4;
@@ -64,9 +64,9 @@ html[data-app-palette="warm"] {
   --editor-code-line: #e1dfd6;
   --editor-inline-code-bg: #efede5;
   --editor-inline-code-ink: #48463f;
-  --editor-link: #984b24;
-  --editor-link-underline: rgba(152, 78, 54, 0.34);
-  --editor-blue: #984b24;
+  --editor-link: #984b33;
+  --editor-link-underline: rgba(152, 75, 51, 0.34);
+  --editor-blue: #984b33;
 
   /* Sync shared legacy --ui-* tokens */
   --ui-canvas: var(--s0);
@@ -80,7 +80,7 @@ html[data-app-palette="warm"] {
   --ui-border-strong: var(--hair-strong);
   --ui-hover: var(--s3);
   --ui-selected: var(--s3);
-  --ui-focus: #bc642f;
+  --ui-focus: #c46747;
   --ui-primary: var(--accent-bg);
   --ui-on-primary: var(--accent-on);
   --ui-shadow: var(--card-shadow);
@@ -123,20 +123,20 @@ html[data-app-palette="warm"][data-app-theme="dark"] {
   --hair-strong: #585852;
   --hair-subtle: rgba(255, 250, 240, 0.06);
 
-  --ui-focus: #de9460;
-  --accent-bg: #df9360;
-  --accent-hover: #eaa372;
-  --accent-soft: rgba(224, 146, 92, 0.16);
-  --accent-border: rgba(224, 146, 92, 0.36);
-  --accent-text: #f0ad7a;
-  --accent-on: #2c1b10;
+  --ui-focus: #e58c6e;
+  --accent-bg: #d97757;
+  --accent-hover: #e18566;
+  --accent-soft: rgba(217, 119, 87, 0.16);
+  --accent-border: rgba(217, 119, 87, 0.36);
+  --accent-text: #eea48b;
+  --accent-on: #24140f;
 
   --ok: #79b89b;
   --ok-soft: rgba(121, 184, 155, 0.14);
   --warn-text: #e2b172;
   --warn-bg: #262016;
 
-  --selection-bg: rgba(224, 146, 92, 0.28);
+  --selection-bg: rgba(217, 119, 87, 0.28);
   --scrollbar-thumb: rgba(255, 250, 240, 0.14);
   --scrollbar-thumb-hover: rgba(255, 250, 240, 0.24);
 
@@ -144,7 +144,7 @@ html[data-app-palette="warm"][data-app-theme="dark"] {
   --tab-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.08), 0 1px 3px rgba(0, 0, 0, 0.24);
   --composer-ring: inset 0 0 0 1px rgba(255, 250, 240, 0.09), inset 0 1px 0 rgba(255, 250, 240, 0.06), 0 4px 16px rgba(0, 0, 0, 0.24);
   --composer-ring-hover: inset 0 0 0 1px rgba(255, 250, 240, 0.15), 0 4px 18px rgba(0, 0, 0, 0.28);
-  --composer-ring-focus: inset 0 0 0 1px var(--ui-focus), 0 0 0 3px rgba(224, 146, 92, 0.18), 0 6px 20px rgba(0, 0, 0, 0.30);
+  --composer-ring-focus: inset 0 0 0 1px var(--ui-focus), 0 0 0 3px rgba(217, 119, 87, 0.18), 0 6px 20px rgba(0, 0, 0, 0.30);
   --popover-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.09), 0 16px 46px rgba(0, 0, 0, 0.56);
   --toast-bg: #2a2723;
   --toast-ink: #f3f0ea;
@@ -160,9 +160,9 @@ html[data-app-palette="warm"][data-app-theme="dark"] {
   --editor-code-line: #41413e;
   --editor-inline-code-bg: #20201e;
   --editor-inline-code-ink: #e8e5da;
-  --editor-link: #f0ad7a;
-  --editor-link-underline: rgba(235, 167, 142, 0.36);
-  --editor-blue: #f0ad7a;
+  --editor-link: #eea48b;
+  --editor-link-underline: rgba(238, 164, 139, 0.36);
+  --editor-blue: #eea48b;
 }
 
 /* Classic Original Theme (Light) */
@@ -1060,7 +1060,7 @@ html[data-app-theme="dark"] #round-menu .round-menu-divider {
 }
 
 .palette-swatch-warm {
-  background: #d98550;
+  background: #d97757;
 }
 
 .palette-swatch-classic {
