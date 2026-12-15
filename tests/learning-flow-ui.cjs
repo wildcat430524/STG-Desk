@@ -24,7 +24,7 @@ const smoke=require.resolve('../electron/smoke.cjs');
 require.cache[smoke]={id:smoke,filename:smoke,loaded:true,exports:async win=>{
   const base=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'stg-flow-')));
   const root=path.join(base,'Python 入门');
-  const out=path.join(__dirname,'artifacts/desk-0326');
+  const out=path.join(__dirname,'artifacts/desk-0327');
   await fs.mkdir(out,{recursive:true});
   const dir='我的学习/学科/Python/01-认识变量/';
   const guide=dir+'01_教学引导.md',answer=dir+'01_学生回答.md';
@@ -85,11 +85,13 @@ require.cache[smoke]={id:smoke,filename:smoke,loaded:true,exports:async win=>{
       const style=await js(`(()=>{
         const btn=document.querySelector('#assess'),bar=document.querySelector('#answer-footer');
         const {x,y,width,height}=bar.getBoundingClientRect();
-        return {bg:getComputedStyle(btn).backgroundColor,ink:getComputedStyle(btn).color,
+        return {weight:getComputedStyle(btn).fontWeight,saveInk:getComputedStyle(document.querySelector('#submit')).color,bg:getComputedStyle(btn).backgroundColor,ink:getComputedStyle(btn).color,
           overflow:bar.scrollWidth-bar.clientWidth,bounds:{x:Math.floor(x),y:Math.floor(y),width:Math.floor(width),height:Math.floor(height)}};
       })()`);
       assert.equal(style.bg,'rgb(217, 119, 87)');
-      assert.equal(style.ink,'rgb(36, 20, 15)');
+      assert.equal(style.ink,'rgb(255, 255, 255)');
+      assert.equal(style.weight,'600');
+      assert.notEqual(style.saveInk,style.ink);
       assert.equal(style.overflow,0);
       await fs.writeFile(path.join(out,'footer-'+mode+'.png'),(await win.webContents.capturePage(style.bounds)).toPNG());
       await click('#app-theme-toggle');

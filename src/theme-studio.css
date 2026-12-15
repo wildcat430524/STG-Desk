@@ -28,11 +28,11 @@ html[data-app-palette="warm"] {
   --hair-subtle: rgba(25, 24, 22, 0.06);
 
   --accent-bg: #d97757;
-  --accent-hover: #d27151;
+  --accent-hover: #c66547;
   --accent-soft: rgba(217, 119, 87, 0.11);
   --accent-border: rgba(217, 119, 87, 0.28);
   --accent-text: #984b33;
-  --accent-on: #24140f;
+  --accent-on: #ffffff;
 
   --ok: #357057;
   --ok-soft: rgba(53, 112, 87, 0.12);
@@ -125,11 +125,11 @@ html[data-app-palette="warm"][data-app-theme="dark"] {
 
   --ui-focus: #e58c6e;
   --accent-bg: #d97757;
-  --accent-hover: #e18566;
+  --accent-hover: #c66547;
   --accent-soft: rgba(217, 119, 87, 0.16);
   --accent-border: rgba(217, 119, 87, 0.36);
   --accent-text: #eea48b;
-  --accent-on: #24140f;
+  --accent-on: #ffffff;
 
   --ok: #79b89b;
   --ok-soft: rgba(121, 184, 155, 0.14);
@@ -1424,6 +1424,21 @@ html body .answer-well .answer-input-tools button:hover {
 
 .answer-footer-status::before {
   background: var(--ok) !important;
+}
+
+/* Only filled actions use white type. The outlined Save action shares .primary. */
+html[data-app-palette="warm"] body :is(
+  #answer-footer > .primary:not(#submit),
+  #answer-footer:not(:has(#assess)) > #submit,
+  #welcome-import, #study-start button.primary, .modal-card button.primary,
+  .stgdesk-dialog-foot button.primary, .dshv-walk-nav .dshv-step-next,
+  .doc-actions:has(#save-status.unsaved) #save
+):enabled {
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(92, 34, 15, .36);
+}
+html[data-app-palette="warm"] body :is(#study-start, .stgdesk-dialog-foot) button.primary:enabled:hover {
+  background: var(--accent-hover) !important;
 }
 
 html body #answer-footer > .primary,

@@ -15,8 +15,8 @@
 </p>
 
 <p>
-  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">Download for Windows (v0.3.26)</a></strong> ·
-  <a href="#v0326-learning-and-review">New learning features</a> ·
+  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">Download for Windows (v0.3.27)</a></strong> ·
+  <a href="#v0327-learning-and-review">New learning features</a> ·
   <a href="#feature-gallery">Screenshots</a> ·
   <a href="#30-second-quick-start">Quick Start</a> ·
   <a href="#dsh-integration">DSH Chat</a> ·
@@ -33,12 +33,12 @@ STG Desk gives your Markdown-driven self-study workflow a calm, tactile desktop 
 
 > Reading, editing, math, answers and version recovery work offline with your original Markdown files. [Published releases](https://github.com/wildcat430524/STG-Desk/releases)
 
-## v0.3.26 Learning and review
+## v0.3.27 Learning and review
 
 - Find lessons, documents and recent folders in the course picker. Return to your reading position and current draft after reviewing an earlier round.
 - Ask about a selection, open a branch or request a hint. Saving a revision preserves earlier attempts and feedback. Review the assessment request in the tutor input before sending it.
 - Step through diagrams, zoom, bookmark and practice recall. The tutor menu adds session search, pins, study filters and reversible local hiding.
-- Warm Paper pairs terracotta orange buttons (`#D97757`) with dark brown labels. The page changes from ivory to a warm gray at night. Classic remains available.
+- Warm Paper pairs terracotta orange buttons (`#D97757`) with semibold white labels and a deeper orange on hover. The page changes from ivory to a warm gray at night. Classic remains available.
 
 [![Warm Paper lesson and answer panel](docs/screenshots/study-warm-day.png)](docs/screenshots/study-warm-day.png)
 
@@ -132,7 +132,7 @@ STG Desk gives your Markdown-driven self-study workflow a calm, tactile desktop 
 
 ## 30-Second Quick Start
 
-1. Download `STG-Desk-0.3.26-Windows.exe` from the [latest release](https://github.com/wildcat430524/STG-Desk/releases/latest) and run it directly (portable executable—no Node.js or Electron install needed).
+1. Download `STG-Desk-0.3.27-Windows.exe` from the [latest release](https://github.com/wildcat430524/STG-Desk/releases/latest) and run it directly (portable executable—no Node.js or Electron install needed).
 2. Click **Choose learning folder** or drag your `StepsToGreat` directory straight into the window.
 3. Click **Continue learning** to open the active lesson. Use the round menu or `R1 / R2 / R3` buttons at the top left to change rounds.
 4. Write answers in the right panel and press `Ctrl+S` or click **Save this round**. Choose **Warm / Classic** and **Day / Night** in the bottom bar.
@@ -141,7 +141,7 @@ STG Desk gives your Markdown-driven self-study workflow a calm, tactile desktop 
   <img src="docs/screenshots/welcome.png" alt="Welcome screen: import a study folder or try bundled demo lessons" width="84%">
 </p>
 
-- **No study folder yet?** Click **Try the demo workspace →** right on the welcome screen for [StepsToGreat](demo/StepsToGreat), or download the [EditorShowcase ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.26/STG-Desk-0.3.26-EditorShowcase.zip) (Java 17+, Python, TypeScript, SQL, and LaTeX matrices).
+- **No study folder yet?** Click **Try the demo workspace →** right on the welcome screen for [StepsToGreat](demo/StepsToGreat), or download the [EditorShowcase ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.27/STG-Desk-0.3.27-EditorShowcase.zip) (Java 17+, Python, TypeScript, SQL, and LaTeX matrices).
 
 <details>
 <summary><strong>Study directory layout & document pairing</strong></summary>
@@ -192,7 +192,7 @@ Automatically discovers **DSH 0.1.x, 0.2.0 (default port `19387`), 0.2.1 / 0.2.2
 ```powershell
 $env:STG_DSH_DESKTOP_URL = 'http://127.0.0.1:19387'
 $env:DSH_HOME = 'C:\YourDSHConfig'
-& 'C:\YourAppFolder\STG-Desk-0.3.26-Windows.exe'
+& 'C:\YourAppFolder\STG-Desk-0.3.27-Windows.exe'
 ```
 
 Only localhost HTTP addresses are accepted, and authorization stays inside the Electron main process.
