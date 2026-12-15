@@ -5,7 +5,8 @@ import {TableKit} from '@tiptap/extension-table';
 import Image from '@tiptap/extension-image';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
-import {TextSelection} from '@tiptap/pm/state';
+import {Plugin,TextSelection} from '@tiptap/pm/state';
+import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import MarkdownIt from 'markdown-it';
 import DOMPurify from 'dompurify';
 import katex from 'katex';
@@ -14,6 +15,8 @@ import {isDisplayMathBlock,renderFormula,formulaBody,normalizeFormula,replaceMat
 import {createRichPlugin,installRichStyles,richPluginKey} from './editor-rich.js';
 import {highlightCode,languageRegistry} from './editor-highlight.mjs';
 import {i18n,localizeFormulaError} from './i18n.js';
+import {extractVisualsFromText,createVisualCardElement,visualBookmarkPayload} from './teaching-visual-desk.js';
+import {documentFenceVisual} from './teaching-visual.js';
 import './live-editor.css';
 
 const parser=new MarkdownIt({html:true});
@@ -37,6 +40,39 @@ export function createVisualEditor(element,content,onChange,options={}){
   const ledger=new Map(),eol=content.includes('\r\n')?'\r\n':'\n';
   const renderEnv={path:options.path};options.renderer?.parse(content,renderEnv);
   const render=source=>options.renderer?options.renderer.render(source,{...renderEnv}):options.renderMD?options.renderMD(source,options.path):semanticParser.render(source);
+  const bookmarks=new Map();
+  const diagramCard=item=>{
+    const payload=visualBookmarkPayload(item);
+    const card=createVisualCardElement(item,{
+      saved:Boolean(payload&&options.isVisualSaved?.(payload)),
+      onBookmark:options.onBookmarkVisual||null,
+    });
+    if(payload)bookmarks.set(card,payload);
+    return card;
+  };
+  const destroyCard=card=>{bookmarks.delete(card);card._dshvCleanup?.();};
+  // A preview is a decoration, never part of the code or serialized Markdown.
+  // ProseMirror reuses unchanged nodes, so typing elsewhere needs no recompile.
+  const diagramPreviews=()=>{
+    const cache=new WeakMap();
+    let lastDoc,lastSet;
+    return new Plugin({props:{decorations({doc}){
+      if(doc===lastDoc)return lastSet;
+      const widgets=[];
+      doc.descendants((node,pos)=>{
+        if(node.type.name!=='codeBlock')return;
+        if(!cache.has(node))cache.set(node,documentFenceVisual(node.attrs.language,node.textContent));
+        const item=cache.get(node);
+        if(item)widgets.push(Decoration.widget(pos,()=>diagramCard(item),{
+          key:`diagram:${node.attrs.language}:${node.textContent}`,side:-2,
+          stopEvent:()=>true,ignoreSelection:true,destroy:destroyCard,
+        }));
+      });
+      lastDoc=doc;
+      lastSet=DecorationSet.create(doc,widgets);
+      return lastSet;
+    }}});
+  };
   installRichStyles();
   // `highlight`/`registry` default to the bundled highlight.js glue, so the
   // editor colours code out of the box; callers may still inject alternatives.
@@ -65,6 +101,31 @@ export function createVisualEditor(element,content,onChange,options={}){
     renderMarkdown(node){return node.attrs.source;},
     addNodeView(){return ({node})=>{
       const dom=document.createElement('div');dom.className='visual-preserved markdown-body';dom.contentEditable='false';dom.dataset.preservedBlock='';
+      const source=node.attrs.source||'';
+      const {visuals,cleanedText}=extractVisualsFromText(source);
+      const marker=/^ {0,3}<!--[ \t]*stg[-_ ]?visual\b/i.test(source);
+      if(marker&&!visuals.length)visuals.push({type:'fallback',title:'',summary:''});
+      // A fence that the Markdown serializer cannot round-trip is still readable.
+      if(!visuals.length&&/^ {0,3}(?:`{3,}|~{3,})/.test(source)){
+        const [token]=parser.parse(source,{});
+        if(token?.type==='fence'){
+          const item=documentFenceVisual(token.info.trim().split(/\s+/)[0],token.content);
+          if(item)visuals.push(item);
+        }
+      }
+      if(visuals.length){
+        const wrap=document.createElement('div');wrap.className='dsh-visuals';
+        const cards=visuals.map(diagramCard);
+        wrap.append(...cards);
+        dom.append(wrap);
+        if(cleanedText.trim()&&(!marker||cleanedText!==source)){
+          const rest=document.createElement('div');
+          rest.className='visual-preserved-preview';
+          rest.innerHTML=DOMPurify.sanitize(render(cleanedText),formulaSanitize);
+          dom.append(rest);
+        }
+        return {dom,stopEvent:event=>wrap.contains(event.target),ignoreMutation:()=>true,destroy:()=>cards.forEach(destroyCard)};
+      }
       const preview=document.createElement('div');preview.className='visual-preserved-preview';
       preview.innerHTML=DOMPurify.sanitize(node.attrs.preview,{ADD_TAGS:['annotation','semantics'],ADD_ATTR:['encoding'],ALLOW_UNKNOWN_PROTOCOLS:true});
       dom.append(preview);
@@ -110,7 +171,7 @@ export function createVisualEditor(element,content,onChange,options={}){
   const Origin=Extension.create({name:'sourceOrigins',addGlobalAttributes(){return [{types:['heading','paragraph','bulletList','orderedList','taskList','blockquote','codeBlock','table','horizontalRule','image','preservedBlock','mathBlock'],attributes:{sourceKey:{default:null,rendered:false}}}];}});
   const Rich=Extension.create({
     name:'richDecorations',
-    addProseMirrorPlugins(){return [createRichPlugin({
+    addProseMirrorPlugins(){return [diagramPreviews(),createRichPlugin({
       highlight,
       registry,
       labels:richLabels(),
@@ -125,7 +186,11 @@ export function createVisualEditor(element,content,onChange,options={}){
   const LocalImage=Image.extend({addNodeView(){return ({node})=>{
     const dom=document.createElement('img');dom.alt=node.attrs.alt||'';dom.title=node.attrs.title||'';
     const holder=document.createElement('div');
-    holder.innerHTML=DOMPurify.sanitize(render(`![${(node.attrs.alt||'').replace(/\]/g,'\\]')}](${String(node.attrs.src).replace(/[()\s]/g,c=>encodeURIComponent(c))})`),{ALLOW_UNKNOWN_PROTOCOLS:true});
+    // Resolve against the document path through the workspace image renderer,
+    // leaving node.attrs.src and the Markdown ledger unchanged.
+    const url=String(node.attrs.src||'').replace(/[()<>\s]/g,c=>c==='('? '%28':c===')'?'%29':encodeURIComponent(c));
+    const alt=dom.alt.replace(/[\\[\]]/g,'\\$&');
+    holder.innerHTML=DOMPurify.sanitize(render(`![${alt}](${url})`),{ALLOW_UNKNOWN_PROTOCOLS:true});
     const rendered=holder.querySelector('img'),src=rendered?.getAttribute('src');
     dom.alt=rendered?.getAttribute('alt')||dom.alt;
     if(src)dom.src=src;
@@ -198,6 +263,9 @@ export function createVisualEditor(element,content,onChange,options={}){
   initialJSON=JSON.stringify(visual.getJSON());
   for(const node of visual.getJSON().content||[]){const entry=ledger.get(node.attrs?.sourceKey);if(entry)entry.json=JSON.stringify(withoutOrigins(node));}
   visual.getSource=getSource;
+  visual.refreshBookmarks=()=>{
+    for(const [card,payload] of bookmarks)card._dshvSetSaved?.(Boolean(options.isVisualSaved?.(payload)));
+  };
   // Force a decoration rebuild after the decorations are first mounted, so the
   // code toolbar and colours exist without waiting for the first edit.
   visual.view.dispatch(visual.state.tr.setMeta(richPluginKey,{rebuild:true}));

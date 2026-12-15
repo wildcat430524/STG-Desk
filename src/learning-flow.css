@@ -1,0 +1,96 @@
+/* Match the Desk sheet and ink tokens in all four palettes. */
+html[data-app-palette] body .document-access #round-switch {
+  display:inline-flex; flex:none; align-items:center; gap:4px;
+  height:28px; padding:0 6px 0 10px; font-size:12px; font-weight:600;
+  background:var(--s1)!important; color:var(--ink-heading)!important;
+  border:0!important; border-radius:8px; box-shadow:var(--studio-ring-strong);
+}
+html[data-app-palette] body .document-access #round-switch.hidden {display:none}
+.document-access .round-quick-pills {order:0}
+html[data-app-palette][data-app-theme] body .document-access .round-quick-pill {
+  background:transparent!important; color:var(--ink-muted)!important; border-radius:6px!important;
+}
+html[data-app-palette][data-app-theme] body .document-access .round-quick-pill:hover:not(:disabled) {background:var(--s3)!important}
+html[data-app-palette][data-app-theme] body .document-access .round-quick-pill[aria-pressed=true] {
+  background:var(--tab-active-bg)!important; color:var(--accent-text)!important; box-shadow:var(--tab-shadow)!important;
+}
+.document-access:has(#round-switch:not(.hidden)) .document-access-label span {display:none}
+@media(max-width:1120px){ .document-access .round-quick-pills {display:none} }
+html[data-app-palette] body .document-access #round-menu {
+  background:var(--s-elev); border:1px solid var(--hair); color:var(--ink);
+}
+html[data-app-palette] body .document-access #round-menu button {color:var(--ink)!important}
+html[data-app-palette] body .document-access #round-menu button:is(:hover,:focus-visible) {background:var(--s2)!important}
+html[data-app-palette] body .document-access #round-menu button[aria-checked=true] {background:var(--accent-soft)!important;color:var(--accent-text)!important}
+html[data-app-palette] body #round-menu .round-menu-mark {color:var(--ink-muted);background:var(--s1);border-color:var(--hair)}
+html[data-app-palette] body .main .doc-actions #doc-history {display:inline-grid;place-items:center;min-width:28px;width:28px;padding:0}
+/* Keep confirmation messages above the actions, including wrapped English labels. */
+#answer-footer {anchor-name:--answer-actions}
+#toast {bottom:calc(anchor(--answer-actions top, 72px) + 12px)}
+html[data-app-palette] body .main #answer-footer:has(#assess) {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:9px 9px;
+}
+html[data-app-palette] body .main #answer-footer:has(#assess) #answer-draft-status {
+  grid-column:1/-1;line-height:1.4;font-size:12px;white-space:normal;
+}
+#answer-footer #answer-draft-status::before {
+  background:var(--ink-faint)!important; opacity:.75;
+}
+#answer-footer #answer-draft-status.unsaved::before {
+  background:var(--ui-focus)!important; opacity:1;
+}
+html[data-app-palette] body .main #answer-footer:has(#assess) #submit,
+html[data-app-palette] body .main #answer-footer > [data-stage="review"] {
+  background:transparent!important; color:var(--ink)!important; box-shadow:var(--studio-ring-strong)!important;
+  border-radius:9px!important; min-height:34px;
+}
+html[data-app-palette] body .main #answer-footer:has(#assess) #submit:hover,
+html[data-app-palette] body .main #answer-footer > [data-stage="review"]:hover {background:var(--s3)!important}
+html[data-app-palette] body .main #answer-footer:has(#assess) :is(#assess,#submit) {
+  padding:8px 6px!important; width:100%; font-size:13px!important; white-space:normal; line-height:1.45;
+  min-height:36px; height:100%; border-radius:10px!important;
+}
+html[data-app-palette] body .main #answer-footer #assess:disabled{
+  background:var(--s3)!important; color:var(--ink-muted)!important;box-shadow:none!important;opacity:1;
+}
+html[data-app-palette="warm"] body .main #answer-footer #assess {box-shadow:none!important}
+#answer-footer:has([data-stage="review"]) {justify-content:flex-end}
+#answer-footer #submit>span {display:none}
+html[data-app-palette] body .main .answer-input-tools {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+html[data-app-palette] body .main .answer-input-tools :is([data-revert],[data-hint]) {
+  width:auto; font-size:12px; padding:3px 5px; color:var(--accent-text)!important; background:none!important;
+  box-shadow:none!important; border:none!important;
+}
+.answer-input-tools [data-answer-count] {margin-left:auto}
+.study-quote {
+  position:fixed; z-index:1200; padding:4px; display:flex; align-items:center;
+  background:var(--s-elev); box-shadow:0 0 0 1px var(--hair),0 5px 24px #0002; border-radius:10px;
+}
+html[data-app-theme] body .study-quote [data-inquiry] {
+  font:500 13px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif; background:transparent!important;
+  border:0!important; border-radius:7px; color:var(--ink-heading)!important; padding:7px 12px;
+}
+html[data-app-theme] body .study-quote [data-inquiry]:hover {background:var(--accent-soft)!important;color:var(--accent-text)!important}
+#study-start {flex:1;display:grid;place-items:center;overflow:auto;min-height:0;padding:24px}
+#study-start>div {width:min(560px,100%)}
+#study-start span {font-size:13px;color:var(--accent-text);font-weight:550}
+#study-start h1 {font-size:clamp(22px,2.5vw,32px);color:var(--ink-heading);letter-spacing:-.035em;margin:10px 0 22px}
+#study-start #study-goal {
+  display:block; width:100%; resize:vertical; min-height:115px; padding:18px; border:1px solid var(--hair-strong)!important;
+  background:var(--s1)!important; color:var(--ink)!important; font:inherit; line-height:1.75; font-size:16px; border-radius:14px;
+}
+#study-start #study-goal:focus {outline:2px solid var(--accent-border)}
+#study-start .study-choices {display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin:14px 0}
+#study-start button {border-radius:9px; padding:9px 18px; font-size:14px}
+#study-start p {color:var(--ink-muted);font-size:13px;line-height:1.7}
+html[data-app-palette] #study-start button.primary:enabled {background:var(--accent-bg)!important;color:var(--accent-on)!important}
+.stgdesk-retell-note[role=alert] {color:var(--accent-text)}
+
+#lesson-search {
+  display:block; width:100%; padding:10px 12px; font:inherit; color:var(--ink);
+  border-radius:10px; border:1px solid var(--hair-strong); background:var(--s1);
+}
+#lesson-search:focus {outline:0; border-color:transparent; box-shadow:var(--composer-ring-focus)}
+#lesson-results {max-height:min(55vh,480px); overflow:auto; margin-top:10px; padding:0 4px 4px}
+#lesson-results h3 {margin:16px 0 8px; color:var(--ink-muted); font-size:12px; font-weight:500}
+#lesson-results .course-list small {overflow-wrap:anywhere; white-space:normal}

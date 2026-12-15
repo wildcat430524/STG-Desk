@@ -43,6 +43,22 @@ test('code answer slots end the prompt before placeholders and commented future 
   assert.equal(parsed.round,'第二轮');
   assert.equal(parsed.current[0].prompt,'请写出完整代码。');
 });
+test('an unfinished future-round comment cannot hide a newly saved answer',()=>{
+  const comment='<!-- 后续轮次\n## 第三轮\n### 问题 1\n未发布';
+  const text='## 第二轮 · 问题 1\n原题\n**我的回答**\n\n'+comment;
+  const [q]=parseQuestions(text).current;
+  const next=appendAnswers(text,{[q.id]:'新原答'});
+  assert.ok(next.endsWith(comment));
+  assert.equal(parseQuestions(next).current[0].answer.value,'新原答');
+});
+test('equivalent round headings group together while round mentions inside a question do not change it',()=>{
+  const text='## 第一轮\n### 问题 1\n旧题\n\n## 第 2 轮 · 问题 1\n比较。\n\n## 第二轮 · 问题 2：与第一轮有何不同\n概括。\n';
+  const parsed=parseQuestions(text);
+  assert.equal(parsed.round,'第二轮');
+  assert.deepEqual(parsed.current.map(q=>q.number),['1','2']);
+  const next=appendAnswers(text,Object.fromEntries(parsed.current.map(q=>[q.id,'第二轮第'+q.number+'题'])));
+  assert.deepEqual(parseQuestions(next).questions.map(q=>q.answer.value),['','第二轮第1题','第二轮第2题']);
+});
 test('append saves original answers, final assessment, and backups',async t=>{
   const {root,w}=await fixture(t);const before=await w.read(answer);const q=before.questions.current;assert.equal(q.length,2);
   const after=await w.submit(answer,{[q[0].id]:'price 是变量名，25 是值。',[q[1].id]:'age = 21\nprint(age)'},before.version);

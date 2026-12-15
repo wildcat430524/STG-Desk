@@ -16,7 +16,7 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
   const click=selector=>js(`document.querySelector(${JSON.stringify(selector)}).click()`);
   const key=async(name,modifiers=[])=>{page.webContents.sendInputEvent({type:'keyDown',keyCode:name,modifiers});if(name==='Enter')page.webContents.sendInputEvent({type:'char',keyCode:'\r',modifiers});page.webContents.sendInputEvent({type:'keyUp',keyCode:name,modifiers});await pause(70);};
   const shot=async name=>{await js("document.querySelector('#toast')?.classList.add('hidden')");await pause(200);await fs.writeFile(path.join(out,name),(await page.webContents.capturePage()).toPNG());};
-  const bounds=()=>js("(()=>{const r=document.querySelector('#dsh-model-picker').getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight,scroll:document.documentElement.scrollWidth}})()");
+  const bounds=()=>js("(()=>{const el=document.querySelector('#dsh-model-picker'),r=el.getBoundingClientRect(),css=getComputedStyle(el);return {style:el.style.cssText,computed:[css.position,css.left,css.margin,css.transform,css.transition,css.translate],parent:el.offsetParent?.id,viewport:visualViewport.width,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight,scroll:document.documentElement.scrollWidth}})()");
   const within=async()=>{const r=await bounds();assert.ok(r.left>=10&&r.top>=10&&r.right<=r.width-10&&r.bottom<=r.height-10,JSON.stringify(r));assert.ok(r.scroll<=r.width);};
   const models=[
     {id:'deepseek/flash',label:'DeepSeek-V4.1-Flash',provider:'DeepSeek Account'},
@@ -35,13 +35,18 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
     await wait("!!document.querySelector('#welcome-import')");
     await js(`document.querySelector('#recent').innerHTML='<button id="recent-open">打开验收工作区</button>';document.querySelector('#recent-open').dataset.root=${JSON.stringify(root)};document.querySelector('#recent-open').click()`);
     await wait("!!document.querySelector('.file.selected')&&!!document.querySelector('#editor h1')");await emit({});
+    win.focus();win.webContents.focus();
+    await wait("document.hasFocus()");
     assert.equal(await js("getComputedStyle(document.querySelector('#dsh-model')).display"),'none');
     await click('#dsh-model-trigger');await wait("document.activeElement.id==='dsh-model-search'");await within();
     assert.equal(await js("document.querySelectorAll('#dsh-model-list [role=group]').length"),4);
     assert.equal(await js("document.querySelector('[role=option][aria-selected=true]').dataset.modelId"),'buddy/3');
     assert.equal(await js("document.querySelector('[role=option][aria-selected=true] .model-option-price').textContent"),'x0.11');
     await shot('model-picker-light.png');
-    await page.webContents.insertText('CodeBuddy');await pause(70);
+    // Native insertText targets the focused window. A blur dismisses the picker.
+    await wait("document.hasFocus()&&!document.querySelector('#dsh-model-picker').hidden&&document.activeElement.id==='dsh-model-search'");
+    await page.webContents.insertText('CodeBuddy');
+    await wait("document.querySelector('#dsh-model-search').value==='CodeBuddy'");
     assert.equal(await js("document.querySelectorAll('#dsh-model-list [role=option]').length"),5);
     await shot('model-picker-search.png');
     await key('Home',['control']);await key('A',['control']);await page.webContents.insertText('GLM-5.3');await pause(70);

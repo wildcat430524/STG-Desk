@@ -12,6 +12,148 @@ class FakeWindow extends EventEmitter{
   isDestroyed(){return false;}async loadFile(){}show(){this.visible=true;}hide(){this.visible=false;}focus(){}setAlwaysOnTop(value){this.pinned=value;}destroy(){this.emit('closed');}
   minimize(){this.minimized=true;}isMinimized(){return !!this.minimized;}restore(){this.minimized=false;}
 }
+
+async function tutorFixture(t,legacyDraft){
+  const home=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'stg-tutor-')));
+  const storage=path.join(home,'dsh-conversations.json');
+  const first=path.join(home,'a'),second=path.join(home,'b');
+  await fs.mkdir(first);await fs.mkdir(second);
+  if(legacyDraft)await fs.writeFile(storage,JSON.stringify({[first]:{draft:legacyDraft}}));
+  const workspace=new Workspace();
+  const window=new FakeWindow(),handlers=new Map(),calls=[];
+  let controller,events;
+  const sessions=[{id:'s1',title:'第一轮'},{id:'s2',title:'支线'}];
+  const backend={
+    async getStatus(){calls.push('status');return {available:true};},
+    async getModels(){
+      calls.push('models');
+      return {sessionId:'s1',sessions:structuredClone(sessions),models:[{id:'m1'}]};
+    },
+    async selectSession({cwd,sessionId}){
+      calls.push('select');
+      events({type:'sync',cwd,sessionId,connected:true,messages:[{role:'assistant',text:sessionId}]});
+    },
+    async newSession({cwd}){
+      calls.push('new');
+      const id='s'+(sessions.length+1);
+      sessions.push({id,title:'新话题'});
+      events({type:'sync',cwd,sessionId:id,messages:[],connected:true});
+      return {sessionId:id,sessions:structuredClone(sessions)};
+    },
+    async dispose(){},
+  };
+  const start=()=>{
+    controller=attach({
+      app:{getPath:()=>home},
+      ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},BrowserWindow:FakeWindow,
+      workspace,getWindow:()=>window,
+      serviceFactory:({onEvent})=>{events=onEvent;return backend;},
+    });
+  };
+  const open=async root=>{await workspace.open(root);await controller.onWorkspaceOpened(workspace.root);};
+  const call=(name,...args)=>handlers.get(name)({sender:window.webContents,senderFrame:window.webContents.mainFrame},...args);
+  t.after(async()=>{await controller.dispose();await fs.rm(home,{recursive:true,force:true});});
+  start();
+  return {
+    call,first,second,storage,open,calls,backend,
+    emit:event=>events(event),
+    restart:async()=>{await controller.dispose();start();},
+    state:()=>controller.state,
+  };
+}
+
+test('Offline tutor requests replace only their unedited span, preserve surrounding user text and require an explicit connection',async t=>{
+  const {first,second,open,restart,call,calls,state}=await tutorFixture(t,'手写笔记');
+  await open(first);
+  assert.equal(state().draft,'手写笔记');
+  const prepare=text=>call('dsh-prepare',{text,root:first});
+  await assert.rejects(call('dsh-prepare',{text:'错目录',root:second}),/已切换/);
+  await assert.rejects(prepare('  '),/填写消息/);
+  assert.equal((await prepare('问题一')).draft,'手写笔记\n\n问题一');
+  assert.equal(state().visible,false);
+  await call('dsh-visible',true,{connect:false});
+  await call('dsh-draft','补充 '+state().draft);
+  await call('dsh-draft',state().draft+'\n保留尾注');
+  assert.equal((await prepare('问题二')).draft,'补充 手写笔记\n\n问题二\n保留尾注');
+  await restart();await open(first);
+  assert.equal((await prepare('问题三')).draft,'补充 手写笔记\n\n问题三\n保留尾注');
+  await call('dsh-draft',state().draft.replace('问题三','我改写的问题'));
+  assert.equal((await prepare('复述')).draft,'补充 手写笔记\n\n我改写的问题\n保留尾注\n\n复述');
+  await call('dsh-draft',state().draft+'时只提示我');
+  assert.match((await prepare('另一个问题')).draft,/复述时只提示我\n\n另一个问题$/);
+  await assert.rejects(call('dsh-new'),/连接/);
+  await assert.rejects(call('dsh-send',{text:'复述'}),/连接/);
+  assert.deepEqual(calls,[]);
+  await call('dsh-connect');
+  assert.equal(state().sessionId,'s1');
+  assert.match(state().draft,/我改写的问题/);
+  assert.deepEqual(calls,['status','models']);
+});
+
+test('Tutor drafts survive switching, creating, hiding, restoring, restarting and changing folders',async t=>{
+  const {first,second,storage,open,restart,call,calls,state,emit}=await tutorFixture(t);
+  await open(first);
+  await call('dsh-connect');
+  await call('dsh-prepare',{root:first,text:'第一轮草稿'});
+  await call('dsh-session','s2');
+  assert.equal(state().draft,'');
+  assert.equal(state().messages.at(-1).text,'s2');
+  await call('dsh-draft','支线草稿');
+  const created=await call('dsh-new');
+  assert.equal(created.sessionId,'s3');
+  assert.equal(created.draft,'');
+  assert.deepEqual(created.messages,[]);
+  await assert.rejects(call('dsh-draft','过期事件',{root:first,sessionId:'s2'}),/已切换/);
+  await assert.rejects(call('dsh-archive','s3'),/其他会话/);
+  await call('dsh-archive','s2');
+  assert.deepEqual(state().sessions.map(s=>s.id),['s1','s3']);
+  assert.deepEqual(state().archivedSessions.map(s=>s.id),['s2']);
+  await assert.rejects(call('dsh-session','s2'),/已切换/);
+  assert.deepEqual(calls,['status','models','select','new']);
+  await call('dsh-session','s1');
+  assert.equal(state().draft,'第一轮草稿');
+  await call('dsh-prepare',{root:first,text:'再问第一轮'});
+  assert.equal(state().draft,'再问第一轮');
+  await restart();await open(first);await call('dsh-connect');
+  assert.deepEqual(state().archivedSessions.map(s=>s.id),['s2']);
+  assert.equal(state().draft,'再问第一轮');
+  await open(second);await call('dsh-connect');
+  assert.equal(state().draft,'');
+  assert.deepEqual(state().archivedSessions,[]);
+  await call('dsh-draft','新空间');
+  emit({type:'sync',cwd:first,sessionId:'s2',messages:[{role:'assistant',text:'迟到的回答'}]});
+  assert.equal(state().sessionId,'s1');
+  assert.equal(state().draft,'新空间');
+  await open(first);await call('dsh-connect');
+  await call('dsh-restore','s2');
+  assert.equal(state().draft,'再问第一轮');
+  await call('dsh-session','s2');
+  assert.equal(state().draft,'支线草稿');
+  const data=JSON.parse(await fs.readFile(storage,'utf8'));
+  assert.equal(data[first].draft,'支线草稿');
+  assert.equal(data[second].draft,'新空间');
+  assert.equal(Object.hasOwn(data[first],'messages'),false);
+});
+
+test('An interrupted tutor switch leaves the draft usable and a stale selection cannot send',async t=>{
+  const {first,open,call,state,backend}=await tutorFixture(t);
+  await open(first);await call('dsh-connect');await call('dsh-draft','未发送');
+  let fail;
+  backend.selectSession=()=>new Promise((_,reject)=>{fail=reject;});
+  const selecting=call('dsh-session','s2');
+  await assert.rejects(call('dsh-new'),/切换会话/);
+  await assert.rejects(call('dsh-send',{text:'未发送'}),/正在回复/);
+  fail(new Error('切换中断'));
+  await assert.rejects(selecting,/切换中断/);
+  assert.equal(state().switching,false);
+  assert.equal(state().connected,false);
+  assert.equal(state().draft,'未发送');
+  await assert.rejects(call('dsh-send',{text:'未发送'}),/连接/);
+  await call('dsh-connect');
+  await assert.rejects(call('dsh-send',{text:'过期',target:{root:first,sessionId:'s2'}}),/已切换/);
+  await assert.rejects(call('dsh-send',{text:'草稿已变',target:{root:first,sessionId:'s1'}}),/已切换/);
+  assert.equal(state().draft,'未发送');
+});
 test('DSH native windows share the draft, hide without losing it, and reject iframe or unrelated IPC',async t=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'stg-dsh-controller-'));
   t.after(()=>fs.rm(root,{recursive:true,force:true}));

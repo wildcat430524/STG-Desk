@@ -40,6 +40,19 @@ function assertOrderedRounds(result) {
   }
 }
 
+test('同级分题标题与中阿数字混用仍按轮次复盘，评语止于下一道题', () => {
+  const first = '## 第 1 轮 · 问题 1\n题面 1\n\n**我的回答**\n原答 A\n\n### 导师点评\n请补充理由。\n\n';
+  const second = '## 第一轮 · 问题 2\n题面 2\n\n**我的回答**\n原答 B\n\n## 第 1 轮评估\n逐题维度评估。\n\n';
+  const source = first+second+'## 第二轮\n\n### 问题 3\n新题\n';
+  const result = analyzeAnswerRecords(source);
+  assert.deepEqual(result.rounds.map(r=>r.round),['第1轮','第二轮']);
+  assert.equal(result.rounds[0].content, first+second);
+  assert.equal(result.rounds[0].mentorSections[0].content,'### 导师点评\n请补充理由。\n\n');
+  assert.equal(result.rounds[0].mentorSections[1].content,'## 第 1 轮评估\n逐题维度评估。\n\n');
+  assertCleanDeck(source,result);
+  assertExactDeck(source,result.blocks);
+});
+
 test('注释中的预留轮次不生成记录，原文仍完整保留', () => {
   const hidden='<!-- 后续轮次\r\n## 第三轮 · 问题 5\r\n未发布题目\r\n-->';
   const source='# 学生回答\r\n\r\n## 第二轮 · 问题 3\r\n正式题目\r\n\r\n'+hidden+'\r\n\r\n## 最终复评结果\r\n待填写\r\n';

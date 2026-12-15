@@ -106,6 +106,7 @@ import './workspace-header.css';
 import './theme-studio.css';
 import './markdown-reader.css';
 import './desk-studio.css';
+import './learning-flow.css';
 import {mountPaneLayout} from './pane-layout';
 import {mountEditorIcons} from './editor-icons';
 const dshOnly=new URLSearchParams(location.search).has('dsh');

@@ -33,7 +33,7 @@ function createDocumentWindows({app,BrowserWindow,workspace,drafts,dev,smokeTest
     const localDrafts=new DraftStore(path.join(app.getPath('userData'),'document-drafts',namespace));
     if(!await localDrafts.get(root,relative)){const previous=await drafts.get(root,relative);if(previous)await localDrafts.put(root,relative,previous);}
     const available=screen.getPrimaryDisplay().workAreaSize;
-    const chrome=typeof getThemeChrome==='function'?getThemeChrome():{bg:'#f4f3ef',symbolColor:'#5d5950'};
+    const chrome=typeof getThemeChrome==='function'?getThemeChrome():{bg:'#f0eee6',symbolColor:'#66655f'};
     const w=new BrowserWindow({width:Math.min(kind==='answer'?760:960,available.width),height:Math.min(900,available.height),minWidth:Math.min(550,available.width),minHeight:Math.min(600,available.height),icon:appIcon(app),title:tr('app.documentWindowTitle',{kind:tr(kind==='answer'?'app.documentKindAnswer':'app.documentKindGuide'),name:path.basename(relative)}),titleBarStyle:'hidden',titleBarOverlay:{color:chrome.bg,symbolColor:chrome.symbolColor,height:34},autoHideMenuBar:true,backgroundColor:chrome.bg,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:!smokeTest}});
     const contentsId=w.webContents.id,assetHost='document-'+contentsId;
     const c={window:w,workspace:own,drafts:localDrafts,root,path:relative,kind,assetHost,closing:false,closeRequested:false,dirty:false,ready:false,failed:false};

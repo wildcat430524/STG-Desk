@@ -15,8 +15,8 @@
 </p>
 
 <p>
-  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">Download for Windows (v0.3.24)</a></strong> ·
-  <a href="#whats-new-in-v0324">Themes &amp; Studio Redesign</a> ·
+  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">Download for Windows (v0.3.25)</a></strong> ·
+  <a href="#v0325-learning-and-review">New learning features</a> ·
   <a href="#feature-gallery">Screenshots</a> ·
   <a href="#30-second-quick-start">Quick Start</a> ·
   <a href="#dsh-integration">DSH Chat</a> ·
@@ -31,11 +31,22 @@
 
 STG Desk gives your Markdown-driven self-study workflow a calm, tactile desktop studio: open any local **StepsToGreat** folder to jump straight to your active lesson, read publication-grade Markdown beside a focused question-by-question answer bay, track evaluations and overall mastery, and connect on-demand to **DeepSeek Harness (DSH)** for native AI tutoring.
 
-> **Local-first, zero lock-in**: reading, WYSIWYG editing, KaTeX math, answering, and backup recovery work completely offline and write straight back to your original Markdown directory. Covers [v0.3.24](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.24) ([all release notes](https://github.com/wildcat430524/STG-Desk/releases)).
+> Reading, editing, math, answers and version recovery work offline with your original Markdown files. [Published releases](https://github.com/wildcat430524/STG-Desk/releases)
+
+## v0.3.25 Learning and review
+
+- Find lessons, documents and recent folders in the course picker. Return to your reading position and current draft after reviewing an earlier round.
+- Ask about a selection, open a branch or request a hint. Saving a revision preserves earlier attempts and feedback. Review the assessment request in the tutor input before sending it.
+- Step through diagrams, zoom, bookmark and practice recall. The tutor menu adds session search, pins, study filters and reversible local hiding.
+- Warm paper now pairs an ivory page with apricot orange buttons. Night mode pairs a softer orange with warm grays. Classic remains available.
+
+[![Warm Paper lesson and answer panel](docs/screenshots/study-warm-day.png)](docs/screenshots/study-warm-day.png)
+
+[View the same lesson in night mode](docs/screenshots/study-warm-night.png)
 
 ---
 
-## What's New in v0.3.24
+## Studio layout and motion
 
 <p align="center">
   <img src="docs/assets/themes-showcase-en.png" alt="STG Desk Warm Paper and Classic Dual-Theme Showcase (Day and Night)">
@@ -121,16 +132,16 @@ STG Desk gives your Markdown-driven self-study workflow a calm, tactile desktop 
 
 ## 30-Second Quick Start
 
-1. Download `STG-Desk-0.3.24-Windows.exe` from the [latest release](https://github.com/wildcat430524/STG-Desk/releases/latest) and run it directly (portable executable—no Node.js or Electron install needed).
+1. Download `STG-Desk-0.3.25-Windows.exe` from the [latest release](https://github.com/wildcat430524/STG-Desk/releases/latest) and run it directly (portable executable—no Node.js or Electron install needed).
 2. Click **Choose learning folder** or drag your `StepsToGreat` directory straight into the window.
-3. Click **Continue learning** to open the active lesson; chapters with multiple rounds expose direct `R1 / R2 / R3` quick pills beside the title.
-4. Write answers in the right focus bay and press `Ctrl+S` or click **Save this round →**; switch **Warm / Classic** and **Day / Night** anytime in the bottom bar.
+3. Click **Continue learning** to open the active lesson. Use the round menu or `R1 / R2 / R3` buttons at the top left to change rounds.
+4. Write answers in the right panel and press `Ctrl+S` or click **Save this round**. Choose **Warm / Classic** and **Day / Night** in the bottom bar.
 
 <p align="center">
   <img src="docs/screenshots/welcome.png" alt="Welcome screen: import a study folder or try bundled demo lessons" width="84%">
 </p>
 
-- **No study folder yet?** Click **Try the demo workspace →** right on the welcome screen for [StepsToGreat](demo/StepsToGreat), or download the [EditorShowcase ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.24/STG-Desk-0.3.24-EditorShowcase.zip) (Java 17+, Python, TypeScript, SQL, and LaTeX matrices).
+- **No study folder yet?** Click **Try the demo workspace →** right on the welcome screen for [StepsToGreat](demo/StepsToGreat), or download the [EditorShowcase ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.25/STG-Desk-0.3.25-EditorShowcase.zip) (Java 17+, Python, TypeScript, SQL, and LaTeX matrices).
 
 <details>
 <summary><strong>Study directory layout & document pairing</strong></summary>
@@ -181,7 +192,7 @@ Automatically discovers **DSH 0.1.x, 0.2.0 (default port `19387`), 0.2.1 / 0.2.2
 ```powershell
 $env:STG_DSH_DESKTOP_URL = 'http://127.0.0.1:19387'
 $env:DSH_HOME = 'C:\YourDSHConfig'
-& 'C:\YourAppFolder\STG-Desk-0.3.24-Windows.exe'
+& 'C:\YourAppFolder\STG-Desk-0.3.25-Windows.exe'
 ```
 
 Only localhost HTTP addresses are accepted, and authorization stays inside the Electron main process.

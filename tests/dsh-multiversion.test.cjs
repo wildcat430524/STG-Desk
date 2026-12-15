@@ -89,13 +89,13 @@ test('DSH 0.2.2+ model badges, projections, and session titles normalize cleanly
   assert.equal(extractSessionTitle({}), 'DSH 会话');
 });
 
-test('DSH Desktop 0.2.1/0.2.2+ ephemeral port discovery, port rotation, and real HTTP+WS auth', async t => {
+test('DSH Desktop 0.2.1/0.2.2 and 0.3.0 catalog migration, port rotation and HTTP+WS sync', async t => {
   const { home, secret } = await makeTempHome(t, 11);
   const storagePath = path.join(home, 'sessions.json');
   const workspaceDir = path.join(home, 'course');
   await fs.mkdir(workspaceDir, { recursive: true });
 
-  const makeMockDshServer = async (sessionId, title) => {
+  const makeMockDshServer = async (sessionId, title, modern = false) => {
     let authority = '';
     const rpcLog = [];
     const server = http.createServer(async (req, res) => {
@@ -110,7 +110,17 @@ test('DSH Desktop 0.2.1/0.2.2+ ephemeral port discovery, port rotation, and real
       rpcLog.push(body);
       const method = body.method;
       let value;
-      if (method === 'session/modelCatalog') {
+      if (modern && method === 'session/modelCatalog') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({
+          type: 'server-response', rpcId: body.rpcId,
+          result: { ok: false, error: { code: 'gateway/invocation-unavailable', message: 'no active Remote method exports this endpoint' } },
+        }));
+        return;
+      }
+      if (method === (modern ? 'models/catalog' : 'session/modelCatalog')) {
+        assert.equal(req.url, '/api/' + method);
+        assert.deepEqual(body.payload.args, {});
         value = {
           default: { provider: 'deepseek', model: 'v4-pro', reasoningEffort: 'high' },
           groups: [{
@@ -220,6 +230,48 @@ test('DSH Desktop 0.2.1/0.2.2+ ephemeral port discovery, port rotation, and real
   assert.equal(sent.sessionId, 'sess-ephemeral-1');
   assert.equal(service.base, serverB.url);
   assert.ok(serverB.rpcLog.some(call => call.method === 'session/prompt'));
+
+  // 0.3.0-rc.2 exports models/catalog from its settings controller.
+  const serverC = await makeMockDshServer('sess-ephemeral-1', 'DSH 0.3.0 学习会话', true);
+  t.after(() => serverC.close());
+  await serverB.close();
+  activeEndpoints = [serverC.url];
+  const modern = await service.getModels({ cwd: workspaceDir });
+  assert.equal(modern.endpoint, serverC.url);
+  assert.equal(modern.models[0].label, 'DeepSeek V4 Pro · 旗舰');
+  assert.equal(updates.at(-1).title, 'DSH 0.3.0 学习会话');
+  assert.deepEqual(serverC.rpcLog.slice(0, 2).map(call => call.method), ['session/modelCatalog', 'models/catalog']);
+  assert.equal(serverC.rpcLog.some(call => call.method === 'session/create'), false);
+  assert.equal((await service.getStatus()).available, true);
+  assert.equal(serverC.rpcLog.filter(call => call.method === 'session/modelCatalog').length, 1);
+
+  // Explicit URLs go straight to RPC, bypassing discovery's catalog probe.
+  const direct = new DshDesktopService({ base: serverC.url, home });
+  t.after(() => direct.dispose());
+  assert.equal((await direct.getStatus()).available, true);
+  assert.deepEqual(serverC.rpcLog.slice(-2).map(call => call.method), ['session/modelCatalog', 'models/catalog']);
+});
+
+test('Catalog negotiation does not hide access errors or accept unrelated RPC responses', async t => {
+  const { home } = await makeTempHome(t);
+  for (const result of [
+    { ok: false, error: { code: 'gateway/interactions-forbidden', message: 'permission denied' } },
+    { ok: true, value: { accepted: true } },
+  ]) {
+    const calls = [];
+    const service = new DshDesktopService({
+      home,
+      fetch: async (_url, options) => {
+        calls.push(JSON.parse(options.body).method);
+        return { ok: true, json: async () => ({ result }) };
+      },
+    });
+    t.after(() => service.dispose());
+    const status = await service.getStatus();
+    assert.equal(status.available, false);
+    assert.match(status.message, /permission denied|目录格式/);
+    assert.deepEqual(calls, ['session/modelCatalog']);
+  }
 });
 
 test('DSH 0.2.2+ non-blank session attach skips session/create; 0.1.x falls back on list params, missing workspace/create, and cookie-less web', async t => {

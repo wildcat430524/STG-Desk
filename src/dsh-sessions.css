@@ -1,0 +1,86 @@
+#dsh-more-menu {
+  width:min(390px,calc(100% - 16px));
+  max-height: calc(100% - 70px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#dsh-session .session-stages:not([hidden]) {
+  display:flex;
+  margin-bottom:5px;
+  padding:3px;
+  background:var(--s2);
+  border-radius:8px;
+}
+#dsh-session .session-stages button {flex:1;min-width:0;padding:5px 1px;text-align:center;font-size:11px}
+#dsh-session .session-stages button[aria-pressed=true] {background:var(--s-elev)!important;color:var(--ink-heading)!important;box-shadow:0 1px 3px #0001}
+#dsh-session .session-pin {padding:4px;font-size:15px}
+#dsh-session .session-pin[aria-pressed=true] {color:var(--accent-text)!important}
+#dsh-session .session-phase {
+  flex:0 0 auto;
+  width:auto;
+  max-width:82px;
+  font-size:11px;
+  padding:3px;
+  color:var(--ink-muted)!important;
+  background:var(--s1)!important;
+  border:1px solid var(--hair)!important;
+  border-radius:6px;
+}
+#dsh-session {
+  border-bottom: 1px solid var(--hair);
+  padding: 3px 2px 7px;
+  margin-bottom: 5px;
+}
+#dsh-session .session-filter,
+#dsh-session .session-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+}
+#dsh-session .session-filter { margin-bottom: 6px; }
+#dsh-session-search {
+  min-width: 0;
+  flex: 1;
+  padding: 7px 9px;
+  background: var(--s2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+}
+#dsh-session-search:focus-visible { outline: 2px solid var(--accent-border); }
+#dsh-session .session-rows {
+  max-height: min(210px, 32vh);
+  overflow-y: auto;
+}
+#dsh-session button,
+#dsh-session span,
+#dsh-session small {
+  width: auto;
+  padding: 7px 8px;
+  line-height: 1.4;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#dsh-session .session-name {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#dsh-session .session-row[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+#dsh-session .session-action { color: var(--ink-muted) !important; }
+#dsh-session .session-action:hover,
+#dsh-archived[aria-pressed="true"] { color: var(--accent-text) !important; }
+#dsh-session p {
+  margin: 6px 8px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}

@@ -18,7 +18,9 @@ export function mountModelPicker({select,icon,onChange,onError}){
   function position(){
     if(!open)return;
     const anchor=trigger.getBoundingClientRect(),margin=12,width=Math.min(368,innerWidth-margin*2);
-    panel.style.width=width+'px';panel.style.left=Math.max(margin,Math.min(anchor.right-width,innerWidth-margin-width))+'px';
+    // Keep the menu inside the viewport while Chromium applies a zoom change.
+    panel.style.width=`min(${width}px, calc(100vw - ${2*margin}px))`;
+    panel.style.left=`clamp(${margin}px, ${anchor.right-width}px, calc(100vw - ${width+margin}px))`;
     const above=anchor.top-8-margin,below=innerHeight-anchor.bottom-8-margin,up=above>=Math.min(380,below);
     panel.style.maxHeight=Math.min(472,Math.max(120,up?above:below))+'px';
     panel.style.top=up?'auto':anchor.bottom+8+'px';panel.style.bottom=up?innerHeight-anchor.top+8+'px':'auto';

@@ -33,3 +33,24 @@ test('a saved teaching round keeps the chapter answer document beside it',async 
   const result=await relevantDocuments(ws,{currentPath:round});
   assert.deepEqual(result.documents.filter(d=>d.kind==='guide'||d.kind==='answer').map(d=>d.path),[round,answer]);
 });
+
+test('named rounds use the same cumulative Markdown companion for navigation, reading and saving',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'stg-named-round-'));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const guide='费曼诊断轮_教学引导.markdown',answer='01_学生回答.markdown';
+  const original='## 第一轮\n### 问题 1\n旧题\n**我的回答**\n原答 A\n\n## 导师评估\n反馈\n\n';
+  const current='## 费曼诊断轮\n**问题 1**：换个例子\n**你的回答**：原答 B\n**导师反馈**：补充说明\n';
+  await fs.writeFile(path.join(root,guide),'# 费曼诊断轮');
+  await fs.writeFile(path.join(root,answer),original+current);
+  const ws=new Workspace();await ws.open(root);
+  const doc=await ws.companion(guide);
+  assert.equal(doc.path,answer);
+  assert.equal(doc.questions.current.length,1);
+  assert.equal(doc.questions.current[0].answer.value,'原答 B');
+  assert.equal(doc.questions.current[0].prompt,'换个例子');
+  assert.equal((await relevantDocuments(ws,{currentPath:guide})).documents.find(d=>d.kind==='answer').path,answer);
+  const result=await ws.saveCurrent(answer,{content:doc.content,baseContent:doc.content,answers:[{...doc.questions.current[0],value:'补充例子'}]});
+  assert.ok(result.content.startsWith(original+current.split('**导师反馈**')[0]));
+  assert.ok(result.content.endsWith('**导师反馈**：补充说明\n'));
+  assert.equal((await ws.companion(guide)).questions.current[0].answer.value,'补充例子');
+});

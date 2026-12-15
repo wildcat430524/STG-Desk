@@ -37,6 +37,8 @@ const ZH={
   'error.modelBusy':'请等待当前回复结束后切换模型。',
   'error.modelUnavailable':'这个模型当前不可用。',
   'error.sessionBusy':'请等待当前回复结束后切换会话。',
+  'error.dshChanged':'学习文件夹或导师会话已切换，请重试。',
+  'error.dshCurrent':'请先切换到其他会话，再移出当前对话。',
   'error.dshMissing':'未找到 DSH 桌面应用，请先安装或手动打开 DSH。',
   'error.stopFirst':'请先停止当前回复。',
   'error.importFirst':'请先导入学习文件夹。',
@@ -63,7 +65,7 @@ const ZH={
   'dsh.error.credentialsHidden':'[已隐藏凭据]',
   'dsh.status.desktopRequired':'请先打开 DSH 桌面应用',
   'dsh.status.sendFailed':'发送失败，请重试。',
-  'dsh.reviewPrompt':'本轮作答已保存，请按教学规则评估我的回答。',
+  'dsh.reviewPrompt':'本轮作答已保存。请重新读取回答文档，一次评完本轮全部题目并追加评估；未全部通过就留在本轮。',
 };
 
 const EN={
@@ -96,6 +98,8 @@ const EN={
   'error.modelBusy':'Wait for the current reply to finish before switching models.',
   'error.modelUnavailable':'That model is not available.',
   'error.sessionBusy':'Wait for the current reply to finish before switching sessions.',
+  'error.dshChanged':'The learning folder or tutor session changed. Try again.',
+  'error.dshCurrent':'Switch to another conversation before hiding this one.',
   'error.dshMissing':'DSH desktop was not found. Install it or open it manually.',
   'error.stopFirst':'Stop the current reply first.',
   'error.importFirst':'Import a learning folder first.',
@@ -122,7 +126,7 @@ const EN={
   'dsh.error.credentialsHidden':'[credentials hidden]',
   'dsh.status.desktopRequired':'Open the DSH desktop app first',
   'dsh.status.sendFailed':'Sending failed; try again.',
-  'dsh.reviewPrompt':'My answer for this round is saved. Evaluate it using the teaching rules.',
+  'dsh.reviewPrompt':'My answer for this round is saved. Re-read the answer document, assess every question in this round at once and append the assessment; stay on this round until all pass.',
 };
 
 const TABLES={'zh-CN':ZH,en:EN};

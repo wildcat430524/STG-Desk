@@ -4,11 +4,13 @@ import {i18n} from './i18n.js';
 
 export function mountRoundNavigation({escape,icon,onSelect}){
   const trigger=document.querySelector('#round-switch'),menu=document.querySelector('#round-menu');
-  const titleWrap=trigger?.closest('.document-title-wrap');
+  const strip=document.querySelector('.document-access-label');
+  const caption=document.createElement('span');trigger.prepend(caption);
+  strip.after(trigger,menu);
   const quickPills=document.createElement('div');
   quickPills.className='round-quick-pills hidden';
   quickPills.setAttribute('role','group');
-  titleWrap?.after(quickPills);
+  menu.after(quickPills);
   const check=icon('<path d="m5 12 4 4L19 6"/>',15);
   const book=icon('<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4Z"/><path d="M13 7a3 3 0 0 1 3-3h4v15h-4a4 4 0 0 0-3 2"/>',17);
   const items=()=>[...menu.querySelectorAll('[role=menuitemradio]:not(:disabled)')];
@@ -19,7 +21,7 @@ export function mountRoundNavigation({escape,icon,onSelect}){
     const pill=event.target.closest('[data-quick-round]');
     if(!pill||pill.disabled)return;
     close();
-    onSelect(pill.dataset.quickRound);
+    onSelect(pill.dataset.quickRound,Number(pill.dataset.shared)||null);
   });
   function close(restoreFocus=false){if(isOpen())menu.hidePopover();if(restoreFocus)trigger.focus({preventScroll:true});}
   onEscape(isOpen,()=>close(true),500);
@@ -39,7 +41,7 @@ export function mountRoundNavigation({escape,icon,onSelect}){
     trigger.setAttribute('aria-expanded',String(event.newState==='open'));
     if(event.newState==='open'){placeAndFocus(initialEdge);initialEdge=undefined;}
   });
-  menu.addEventListener('click',event=>{const item=event.target.closest('[data-round-file]');if(!item||item.disabled)return;close(true);onSelect(item.dataset.roundFile);});
+  menu.addEventListener('click',event=>{const item=event.target.closest('[data-round-file]');if(!item||item.disabled)return;close(true);onSelect(item.dataset.roundFile,Number(item.dataset.shared)||null);});
   menu.addEventListener('keydown',event=>{
     if(isComposing(event))return;
     if(event.key==='Tab'){close();return;}
@@ -51,22 +53,25 @@ export function mountRoundNavigation({escape,icon,onSelect}){
   document.addEventListener('scroll',event=>{if(!menu.contains(event.target))close();},true);
   function render(){
     const {rounds,index,activePath,isDetached}=last;
+    const active=file=>file.path===activePath&&(!file.shared||file.number===last.activeNumber);
+    const selectedRound=rounds.find(active);
+    caption.textContent=selectedRound?t('round.item',{n:selectedRound.number}):index?.path===activePath?t('round.index'):t('round.group');
     trigger.classList.toggle('hidden',!rounds.length);
     trigger.setAttribute('aria-expanded',String(isOpen()));
     trigger.setAttribute('aria-label',t('round.switchAria',{title:last.title||''}));
     menu.setAttribute('aria-label',t('round.menuAria'));
     const row=(file,label,mark)=>{
-      const selected=file.path===activePath,detached=isDetached(file.path);
-      return `<button type="button" role="menuitemradio" aria-checked="${selected}" tabindex="-1" data-round-file="${escape(file.path)}" ${detached?'disabled':''}><span class="round-menu-mark" aria-hidden="true">${mark}</span><span class="round-menu-label">${label}</span>${detached?`<span class="round-menu-status">${t('round.inWindow')}</span>`:selected?`<span class="round-menu-check" aria-hidden="true">${check}</span>`:''}</button>`;
+      const selected=active(file),detached=isDetached(file.path);
+      return `<button data-shared="${file.shared?file.number:''}" type="button" role="menuitemradio" aria-checked="${selected}" tabindex="-1" data-round-file="${escape(file.path)}" ${detached?'disabled':''}><span class="round-menu-mark" aria-hidden="true">${mark}</span><span class="round-menu-label">${label}</span>${detached?`<span class="round-menu-status">${t('round.inWindow')}</span>`:selected?`<span class="round-menu-check" aria-hidden="true">${check}</span>`:''}</button>`;
     };
     menu.innerHTML=`${index?row(index,t('round.index'),book)+'<div class="round-menu-divider" role="separator"></div>':''}<div class="round-menu-rounds" role="group" aria-label="${t('round.group')}">${rounds.map(file=>row(file,t('round.item',{n:file.number}),String(file.number).padStart(2,'0'))).join('')}</div>`;
-    const showQuick=rounds.length>1;
+    const showQuick=rounds.length>1&&rounds.length<=5;
     quickPills.classList.toggle('hidden',!showQuick);
     quickPills.setAttribute('aria-label',t('round.quickAria'));
     quickPills.innerHTML=showQuick?rounds.map(file=>{
-      const selected=file.path===activePath,detached=isDetached(file.path);
+      const selected=active(file),detached=isDetached(file.path);
       const label=t('round.item',{n:file.number});
-      return `<button type="button" class="round-quick-pill" data-quick-round="${escape(file.path)}" aria-pressed="${selected}" ${detached?'disabled':''} title="${escape(detached?t('round.inWindow'):label)}">R${file.number}</button>`;
+      return `<button data-shared="${file.shared?file.number:''}" type="button" class="round-quick-pill" data-quick-round="${escape(file.path)}" aria-pressed="${selected}" ${detached?'disabled':''} title="${escape(detached?t('round.inWindow'):label)}">R${file.number}</button>`;
     }).join(''):'';
   }
   function update(next){

@@ -1,5 +1,6 @@
 import {copyText} from './editor-rich';
 import {i18n} from './i18n.js';
+import {extractVisualsFromText, createVisualCardElement, visualBookmarkPayload} from './teaching-visual-desk.js';
 
 // Keep existing text nodes and selections while the current reply changes.
 function patchChildren(target,source){
@@ -33,7 +34,7 @@ function restoreSelection(element,offsets){
   getSelection()?.setBaseAndExtent(...position(offsets[0]),...position(offsets[1]));
 }
 
-export function mountConversation({conversation,messages,renderMD,escape}){
+export function mountConversation({conversation,messages,renderMD,escape,api}){
   const t=(key,params)=>i18n.t(key,params);
   const jumpRow=document.createElement('div');jumpRow.className='dsh-jump-row';
   const jump=document.createElement('button');jump.id='dsh-jump-latest';jump.type='button';jump.className='hidden';jump.textContent=t('dsh.jump');jump.setAttribute('aria-label',t('dsh.jumpAria'));
@@ -87,10 +88,35 @@ export function mountConversation({conversation,messages,renderMD,escape}){
     return template.content;
   }
   const roleLabel=role=>role==='user'?t('dsh.roleYou'):role==='error'?t('dsh.roleError'):t('dsh.roleAssistant');
+  const clearVisuals=entry=>{
+    entry.bookmarks?.clear();
+    for(const fn of entry.visualCleanups){try{fn();}catch{}}
+    entry.visualCleanups=[];
+  };
+  let savedCatalog=new Map(),catalogRequest=0;
+  const catalogKey=payload=>payload?`${payload.kind}\0${payload.title.trim()}\0${payload.svg.trim()}`:'';
+  const syncBookmarks=()=>{
+    for(const entry of entries.values()){
+      for(const [card,key] of entry.bookmarks)card._dshvSetSaved?.(savedCatalog.has(key));
+    }
+  };
+  const refreshCatalog=async()=>{
+    const request=++catalogRequest;
+    if(!api?.mentalModelsList||!lastState?.root)return;
+    try{
+      const result=await api.mentalModelsList();
+      if(request!==catalogRequest)return;
+      const next=new Map();
+      for(const item of result?.items||[])next.set(catalogKey(item),item.id);
+      savedCatalog=next;
+      syncBookmarks();
+    }catch(error){console.warn('Unable to load model bookmarks',error);}
+  };
+  api?.onMentalModelsChange?.(()=>{void refreshCatalog();});
   return {show(state){
     lastState=state;
     const nextScope=JSON.stringify([state.root,state.sessionId]);
-    if(scope!==nextScope){scope=nextScope;entries=new Map();messages.replaceChildren();pinned=true;lastUserInput=-Infinity;}
+    if(scope!==nextScope){for(const entry of entries.values())clearVisuals(entry);scope=nextScope;entries=new Map();savedCatalog.clear();messages.replaceChildren();pinned=true;lastUserInput=-Infinity;void refreshCatalog();}
     const list=state.messages||[],alive=new Set();
     if(list.length)messages.querySelector('.dsh-empty')?.remove();
     let cursor=messages.firstChild;
@@ -99,23 +125,66 @@ export function mountConversation({conversation,messages,renderMD,escape}){
       let entry=entries.get(key);
       if(!entry){
         const node=document.createElement('section');node.className='dsh-message';node.dataset.messageKey=key;
-        const label=document.createElement('small'),body=document.createElement('div'),actions=document.createElement('div');body.className='dsh-message-text';actions.className='dsh-message-actions';
+        const label=document.createElement('small'),body=document.createElement('div'),visualsBox=document.createElement('div'),actions=document.createElement('div');
+        body.className='dsh-message-text';visualsBox.className='dsh-visuals hidden';actions.className='dsh-message-actions';
         const copy=document.createElement('button');copy.type='button';copy.dataset.copyMessage='';copy.textContent=t('dsh.copy');copy.setAttribute('aria-label',t('dsh.copyAria'));actions.append(copy);
-        node.append(label,body,actions);entry={node,label,body,actions};entries.set(key,entry);
+        node.append(label,body,visualsBox,actions);entry={node,label,body,visualsBox,visualKey:'',visualCleanups:[],bookmarks:new Map(),actions};entries.set(key,entry);
       }
       if(entry.node!==cursor)messages.insertBefore(entry.node,cursor);else cursor=cursor.nextSibling;
       const role=message.role==='user'?'user':message.role==='error'?'error':'assistant';
-      if(entry.text!==text||entry.role!==role||entry.path!==state.contextPath){
+      // The completion event may leave the exact same bytes as the final chunk.
+      const streaming=Boolean(role==='assistant'&&state.busy&&index===list.length-1);
+      if(entry.text!==text||entry.role!==role||entry.path!==state.contextPath||entry.streaming!==streaming){
         const offsets=selectedOffsets(entry.body),scroll=[...entry.body.querySelectorAll('pre')].map(pre=>pre.scrollLeft);
         entry.node.className=`dsh-message ${role}`;entry.label.textContent=roleLabel(role);entry.body.className=`dsh-message-text ${role==='user'?'':'markdown-body'}`;
         if(role==='user'){
           const template=document.createElement('template');template.innerHTML=escape(text).replace(/\n/g,'<br>');patchChildren(entry.body,template.content);
-        }else patchChildren(entry.body,markdown(text,state.contextPath||''));
-        entry.actions.hidden=role==='error';entry.text=text;entry.role=role;entry.path=state.contextPath;
+          if(entry.visualKey){clearVisuals(entry);entry.visualKey='';entry.visualsBox.replaceChildren();entry.visualsBox.classList.add('hidden');}
+        }else{
+          const parsed=role==='assistant'?extractVisualsFromText(text,{chat:true,final:!streaming,pendingText:t('visual.pending')}):{cleanedText:text,visuals:[]};
+          patchChildren(entry.body,markdown(parsed.cleanedText,state.contextPath||''));
+          const nextVisualKey=JSON.stringify(parsed.visuals);
+          if(entry.visualKey!==nextVisualKey){
+            clearVisuals(entry);
+            entry.visualKey=nextVisualKey;
+            entry.visualsBox.replaceChildren();
+            if(parsed.visuals.length){
+              parsed.visuals.forEach(item=>{
+                const payload=visualBookmarkPayload(item);
+                const cKey=catalogKey(payload);
+                const card=createVisualCardElement(item,{
+                  compact:true,
+                  saved:savedCatalog.has(cKey),
+                  onBookmark:state.root&&api?.mentalModelsSave?async(bmPayload,currentlySaved)=>{
+                    const existingId=savedCatalog.get(cKey);
+                    if(currentlySaved&&existingId&&api.mentalModelsDelete){
+                      await api.mentalModelsDelete(existingId);
+                      if(scope===nextScope){savedCatalog.delete(cKey);syncBookmarks();}
+                      return false;
+                    }
+                    const saved=await api.mentalModelsSave({
+                      ...bmPayload,
+                      ...(state.contextPath?{sourcePath:state.contextPath}:{}),
+                      ...(state.title?{courseTitle:state.title}:{}),
+                    });
+                    if(!saved?.item?.id)throw new Error(t('visual.saveFailed'));
+                    if(scope===nextScope){savedCatalog.set(cKey,saved.item.id);syncBookmarks();}
+                    return true;
+                  }:null,
+                });
+                if(payload)entry.bookmarks.set(card,cKey);
+                if(card._dshvCleanup)entry.visualCleanups.push(card._dshvCleanup);
+                entry.visualsBox.append(card);
+              });
+              entry.visualsBox.classList.remove('hidden');
+            }else entry.visualsBox.classList.add('hidden');
+          }
+        }
+        entry.actions.hidden=role==='error';entry.text=text;entry.role=role;entry.path=state.contextPath;entry.streaming=streaming;
         entry.body.querySelectorAll('pre').forEach((pre,i)=>{pre.scrollLeft=scroll[i]||0;});restoreSelection(entry.body,offsets);
       }
     });
-    for(const [key,entry] of entries)if(!alive.has(key)){entry.node.remove();entries.delete(key);}
+    for(const [key,entry] of entries)if(!alive.has(key)){clearVisuals(entry);entry.node.remove();entries.delete(key);}
     if(!list.length&&!messages.querySelector('.dsh-empty'))messages.innerHTML=`<div class="dsh-empty"><span>DSH</span><h3>${t('dsh.emptyTitle')}</h3><p>${state.root?t('dsh.emptyAsk'):t('dsh.emptyImport')}</p></div>`;
     follow();
   },

@@ -37,9 +37,9 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
     assert.equal(await js("!!document.querySelector('#round-select')"),false);
     assert.deepEqual(await js("[...document.querySelectorAll('#round-menu .round-menu-label')].map(o=>o.textContent)"),['教学总入口','第 1 轮','第 2 轮']);
     assert.equal(await js("document.querySelectorAll('#tree [data-file]').length"),2);
-    assert.deepEqual(await js("[...document.querySelectorAll('#tree button')].map(b=>b.textContent.trim())"),['教学引导','学生回答','当前章节进度','总体进度']);
-    assert.equal(await js("!!document.querySelector('.document-heading .document-title-wrap #round-switch')"),true);
-    assert.equal(await js("!!document.querySelector('.document-access #round-switch')"),false);
+    assert.deepEqual(await js("[...document.querySelectorAll('#tree button')].map(b=>b.textContent.trim())"),['教学引导','学生回答','当前章节进度','总体进度','思维模型']);
+    assert.equal(await js("!!document.querySelector('.document-heading .document-title-wrap #round-switch')"),false);
+    assert.equal(await js("!!document.querySelector('.document-access #round-switch')"),true);
     window.show();window.focus();
     await click('#round-switch');await wait("document.querySelector('#round-menu').matches(':popover-open')");
     await capture('menu-light.png');
@@ -59,7 +59,9 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
     await click(`[data-round-file="${first}"]`);
     await wait(`document.querySelector('#status-left').textContent===${JSON.stringify(first)}`);
     assert.ok(await js("document.querySelector('#editor').textContent.includes('旧轮完整讲解')"));
-    assert.deepEqual(await js("[...document.querySelectorAll('#tree button')].map(b=>b.textContent.trim())"),['教学引导','学生回答','当前章节进度','总体进度']);
+    assert.deepEqual(await js("[...document.querySelectorAll('#tree button')].map(b=>b.textContent.trim())"),['教学引导','学生回答','当前章节进度','总体进度','思维模型']);
+    assert.equal(await js("document.querySelector('[data-answer-tab=current]').disabled"),true);
+    assert.equal(await js("document.querySelector('#answer-edit-source').disabled"),true);
     assert.equal(await js("document.querySelector('[data-answer-tab=records]').getAttribute('aria-pressed')"),'true');
     assert.equal(await js("document.querySelector('#answer-document-name').textContent"),'01_学生回答.md');
     assert.ok(await js("[...document.querySelectorAll('#answer-records details')].some(d=>d.open&&d.textContent.includes('旧轮原答'))"));

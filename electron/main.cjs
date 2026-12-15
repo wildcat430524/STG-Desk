@@ -5,6 +5,7 @@ const fs=require('node:fs/promises');
 const chokidar=require('chokidar');
 const {Workspace}=require('../lib/workspace.cjs');
 const {DraftStore}=require('../lib/drafts.cjs');
+const {svgResponse}=require('../lib/svg-asset.cjs');
 const {readSettings,updateSettings,clampPreferences}=require('../lib/settings-store.cjs');
 const {appIcon}=require('./app-icon.cjs');
 const localization=require('./localization.cjs');
@@ -18,7 +19,7 @@ let uiLanguage=localization.normalize(process.env.STG_UI_LANGUAGE);
 let appThemeMode='light';
 let appThemePalette='warm';
 const THEME_CHROME={
-  warm:{light:{bg:'#f4f3ef',symbolColor:'#5d5950'},dark:{bg:'#0f0f0e',symbolColor:'#c9c5bc'}},
+  warm:{light:{bg:'#f0eee6',symbolColor:'#66655f'},dark:{bg:'#242422',symbolColor:'#e7e6df'}},
   classic:{light:{bg:'#f1f2f4',symbolColor:'#58616e'},dark:{bg:'#171d26',symbolColor:'#c9d2df'}},
 };
 const normalizeThemeMode=value=>value==='dark'?'dark':'light';
@@ -90,8 +91,8 @@ function handle(name,fn) {
       return documentWindows.invoke(event,name,args);
     }
     // The floating DSH window is its own window with a narrow bridge; the UI
-    // language is app-wide, so it may read and share the same preference.
-    if(name==='ui-language'&&dsh?.ownsWindow?.(event))return fn(...args);
+    // language and workspace mental-model bookmarks are shared across windows.
+    if((name==='ui-language'||name==='mental-models-list'||name==='mental-models-save'||name==='mental-models-delete')&&dsh?.ownsWindow?.(event))return fn(...args);
     if(event.sender!==window?.webContents || event.senderFrame!==window.webContents.mainFrame) throw new Error(tr('error.illegalRequest'));
     return fn(...args);
   });
@@ -154,7 +155,8 @@ app.whenReady().then(async()=>{
       const relative=decodeURIComponent(url.pathname.slice(1));
       if(!/\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i.test(relative)) return new Response('Unsupported',{status:403});
       const file=await assetWorkspace.resolve(relative);
-      // SVG is served only into image tags; scripts cannot access the app bridge.
+      if(path.extname(file).toLowerCase()!==path.extname(relative).toLowerCase())return new Response('Forbidden',{status:403});
+      if(/\.svg$/i.test(file))return await svgResponse(file);
       return net.fetch(pathToFileURL(file).toString());
     } catch {return new Response('Not found',{status:404});}
   });
@@ -219,6 +221,28 @@ app.whenReady().then(async()=>{
   });
   handle('external',async url=>{if(/^https?:\/\//i.test(url)) await shell.openExternal(url);});
   handle('reveal',async p=>shell.showItemInFolder(await workspace.resolve(p)));
+  const notifyMentalModels=()=>{
+    for(const target of [window,documentWindows?.eachWindow?.(),dsh?.floatingWindow].flat().filter(Boolean)){
+      if(target?.isDestroyed?.()||!target.webContents)continue;
+      target.webContents.send('mental-models-changed');
+    }
+  };
+  handle('mental-models-list',async()=>{
+    if(!workspace.root)return {items:[]};
+    return require('../lib/mental-models.cjs').readMentalModels(workspace.root);
+  });
+  handle('mental-models-save',async model=>{
+    if(!workspace.root)throw new Error(tr('error.importFirst'));
+    const result=await require('../lib/mental-models.cjs').saveMentalModel(workspace.root,model);
+    notifyMentalModels();
+    return result;
+  });
+  handle('mental-models-delete',async id=>{
+    if(!workspace.root)throw new Error(tr('error.importFirst'));
+    const result=await require('../lib/mental-models.cjs').deleteMentalModel(workspace.root,id);
+    notifyMentalModels();
+    return result;
+  });
   handle('export-draft',async content=>{
     const result=await dialog.showSaveDialog(window,{title:tr('dialog.exportDraftTitle'),defaultPath:tr('dialog.draftDefaultName'),filters:[{name:'Markdown',extensions:['md']}]});
     if(!result.canceled) {await fs.writeFile(result.filePath,content,'utf8');return true;} return false;

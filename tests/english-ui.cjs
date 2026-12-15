@@ -48,7 +48,7 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
     assert.equal(await text('#document-kind'),'Teaching · TEACHING GUIDE');
     assert.equal(await text('#save-status'),'Saved');
     assert.equal(await text('#answer-description'),'第一轮 · 2 questions','the round name is document content and stays verbatim');
-    assert.deepEqual(await js("[...document.querySelectorAll('#tree button')].map(b=>b.textContent.trim())"),['Teaching guide','Student answers','Current chapter progress','Overall progress']);
+    assert.deepEqual(await js("[...document.querySelectorAll('#tree button')].map(b=>b.textContent.trim())"),['Teaching guide','Student answers','Current chapter progress','Overall progress','Mental models']);
     assert.equal(await text('#answer-focus'),'Focus answers');
     assert.equal(await text('#submit'),'Save this round →');
     assert.equal(await js("document.querySelector('#answer-0').value"),'','a new answer starts empty');
@@ -217,6 +217,9 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
 
     // History previews contain user documents, not translatable placeholder text.
     await wait("!!document.querySelector('#answer-0')");
+    await js("document.querySelector('#save').click()");
+    await wait("document.querySelector('#save-status').textContent==='Saved'");
+    assert.ok((await fs.readFile(path.join(root,answer),'utf8')).includes(draft));
     await js("document.querySelector('[data-answer-tab=document]').click()");
     await wait("!document.querySelector('#answer-document').classList.contains('hidden')");
     await click('#answer-history');

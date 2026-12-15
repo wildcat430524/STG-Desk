@@ -2,6 +2,8 @@ import './dsh-panel.css';
 import {mountConversation} from './dsh-conversation';
 import {onEscape,isComposing} from './ui-interactions';
 import {mountModelPicker} from './model-picker';
+import {mountSessionMenu} from './dsh-sessions.js';
+import {openInquiryMap} from './inquiry-map.js';
 import {i18n, localizeRoleLabel} from './i18n.js';
 import './model-picker.css';
 
@@ -21,13 +23,11 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     minimize.onclick=()=>api.dshMinimize().catch(showError);
   }
   const modelIcon=document.createElement('span');modelIcon.className='dsh-model-icon';modelIcon.setAttribute('aria-hidden','true');modelIcon.innerHTML=icon('<path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5H4l1.8-4.2A8.5 8.5 0 1 1 21 11.5Z"/>',16);$('dsh-model').before(modelIcon);
-  const sessionSelect=document.createElement('select');sessionSelect.id='dsh-session';sessionSelect.setAttribute('aria-label',t('dsh.sessionAria'));sessionSelect.title=t('dsh.sessionTitle');
-  $('dsh-more-menu').prepend(sessionSelect);
   const workspaceLabel=document.createElement('div');workspaceLabel.id='dsh-workspace';workspaceLabel.className='dsh-context';host.querySelector('.dsh-header').after(workspaceLabel);
   const openDesktop=document.createElement('button');openDesktop.id='dsh-open-desktop';openDesktop.textContent=t('dsh.openDesktop');$('dsh-more-menu').prepend(openDesktop);
   const connectBar=document.createElement('div');connectBar.className='dsh-connect-bar';connectBar.innerHTML=`<span>${t('dsh.connectBar')}</span><button id="dsh-launch-desktop">${t('header.openDsh')}</button><button id="dsh-connect-now">${t('dsh.connectNow')}</button>`;host.querySelector('.dsh-composer').before(connectBar);
   const input=$('dsh-input'),select=$('dsh-model'),messages=$('dsh-messages'),conversation=$('dsh-conversation');
-  const feed=mountConversation({conversation,messages,renderMD,escape});
+  const feed=mountConversation({conversation,messages,renderMD,escape,api});
   $('dsh-status').setAttribute('role','status');
   $('dsh-more').setAttribute('aria-expanded','false');$('dsh-more').setAttribute('aria-controls','dsh-more-menu');
   let current={},lastModels='',composing=false,preparing=false;
@@ -35,8 +35,36 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
   const readableError=e=>String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');
   const showError=e=>{$('dsh-status').textContent=readableError(e);};
   const modelPicker=mountModelPicker({select,icon,onChange:model=>api.dshModel(model),onError:showError});
-  function controls(){const busy=current.busy||preparing,button=$('dsh-send');button.disabled=!busy&&(!input.value.trim()||!current.root||!current.connected);const key=String(!!busy);if(button.dataset.busy!==key){button.dataset.busy=key;button.innerHTML=busy?icon('<rect x="7" y="7" width="10" height="10" rx="2"/>',18):icon('<path d="M12 19V5m-6 6 6-6 6 6"/>',19);}button.title=busy?t('dsh.stop'):t('dsh.sendTitle');button.setAttribute('aria-label',button.title);host.dataset.busy=key;select.disabled=busy||!current.connected||!(current.models?.length);modelPicker.sync((current.root||'')+'\0'+(current.sessionId||''));input.disabled=preparing;sessionSelect.disabled=busy||!current.connected;connectBar.classList.toggle('hidden',!!current.connected);}
+  const menu=$('dsh-more-menu'),more=$('dsh-more');
+  const sessionMenu=mountSessionMenu({
+    menu,api,onError:showError,
+    onSelect:async id=>{
+      closeMenu(true);
+      try{await api.dshSession(id);input.focus({preventScroll:true});}catch(error){showError(error);}
+    },
+    onMap:async()=>{
+      closeMenu(true);
+      try{
+        await openInquiryMap({root:current.root,sessions:current.sessions,currentId:current.sessionId,onSelect:id=>api.dshSession(id),onError:showError});
+      }catch(error){showError(error);}
+    },
+  });
+  const draftTarget=()=>({root:current.root,sessionId:current.sessionId});
+  function controls(){
+    const busy=current.busy||preparing,button=$('dsh-send');
+    button.disabled=!!current.switching||!busy&&(!input.value.trim()||!current.root||!current.connected);
+    const key=String(!!busy);if(button.dataset.busy!==key){button.dataset.busy=key;button.innerHTML=busy?icon('<rect x="7" y="7" width="10" height="10" rx="2"/>',18):icon('<path d="M12 19V5m-6 6 6-6 6 6"/>',19);}
+    button.title=busy?t('dsh.stop'):t('dsh.sendTitle');button.setAttribute('aria-label',button.title);host.dataset.busy=key;
+    select.disabled=busy||current.switching||!current.connected||!(current.models?.length);
+    modelPicker.sync((current.root||'')+'\0'+(current.sessionId||''));
+    input.disabled=preparing||current.switching||!current.root;
+    $('dsh-new').disabled=busy||current.switching||!current.connected;
+    $('dsh-reconnect').disabled=busy||current.switching||!current.root;
+    connectBar.classList.toggle('hidden',!!current.connected);
+  }
   function show(state){
+    const changed=state.root!==current.root||state.sessionId!==current.sessionId||state.draftRevision!==current.draftRevision;
+    const opening=state.visible&&(!current.visible||state.mode!==current.mode);
     current=state;
     if(state.connected)clearLaunchRetries();
     workspaceLabel.textContent=state.root?t('dsh.workspace',{path:state.root}):t('dsh.noWorkspace');
@@ -48,13 +76,12 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     const title=state.title||t('dsh.title'),status=state.status||t('dsh.status.notConnected');
     $('dsh-title').textContent=title;$('dsh-status').textContent=status;
     $('dsh-title').title=title;$('dsh-status').title=status;
-    const sessions=state.sessions||[];const sessionsKey=JSON.stringify(sessions);
-    if(sessionSelect.dataset.key!==sessionsKey){sessionSelect.dataset.key=sessionsKey;sessionSelect.replaceChildren();for(const s of sessions){const o=document.createElement('option');o.value=s.id;o.textContent=s.title;sessionSelect.append(o);}if(!sessions.length){const o=document.createElement('option');o.textContent=t('dsh.sessionPlaceholder');o.value='';sessionSelect.append(o);}}
-    if(state.sessionId)sessionSelect.value=state.sessionId;
+    sessionMenu.update(state);
     $('dsh-detach').innerHTML=dshOnly?dockIcon:floatIcon;$('dsh-detach').title=dshOnly?t('dsh.dock'):t('dsh.detach');$('dsh-detach').setAttribute('aria-label',$('dsh-detach').title);
     $('dsh-pin').classList.toggle('active',!!state.pinned);
     $('dsh-pin').setAttribute('aria-pressed',String(!!state.pinned));
-    if(input.value!==(state.draft||'')&&(document.activeElement!==input||preparing)){input.value=state.draft||'';fitInput();}
+    if(input.value!==(state.draft||'')&&(changed||opening||document.activeElement!==input||preparing)){input.value=state.draft||'';fitInput();}
+    else if(opening)fitInput();
     const modelKey=JSON.stringify(state.models||[]);
     if(modelKey!==lastModels){lastModels=modelKey;select.innerHTML='';const groups=new Map();for(const model of state.models||[]){const provider=model.provider||'DSH';let group=groups.get(provider);if(!group){group=document.createElement('optgroup');group.label=provider;groups.set(provider,group);select.append(group);}const option=document.createElement('option');option.value=model.id;option.textContent=model.label||model.id;group.append(option);}if(!select.options.length){const option=document.createElement('option');option.textContent=t('dsh.modelPlaceholder');option.value='';select.append(option);}}
     if(state.model&&[...select.options].some(o=>o.value===state.model))select.value=state.model;
@@ -62,12 +89,19 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     feed.show(state);
     controls();
   }
-  async function send(){if(composing)return;if(current.busy){await api.dshCancel();return;}if(preparing||!input.value.trim()||!current.root)return;const text=input.value;preparing=true;controls();try{await api.dshDraft(text);await api.dshSend({text,model:select.value||null});}catch(e){showError(e);}finally{preparing=false;controls();}}
+  async function send(){
+    if(composing||current.switching)return;
+    if(current.busy){await api.dshCancel();return;}
+    if(preparing||!input.value.trim()||!current.root||!current.connected)return;
+    const text=input.value,target=draftTarget(),model=select.value||null;
+    preparing=true;controls();
+    try{await api.dshDraft(text,target);await api.dshSend({text,model,target});}
+    catch(e){showError(e);}finally{preparing=false;controls();}
+  }
   input.addEventListener('compositionstart',()=>composing=true);input.addEventListener('compositionend',()=>composing=false);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!composing){e.preventDefault();send().catch(showError);}});
-  input.addEventListener('input',()=>{controls();api?.dshDraft(input.value).catch(showError);fitInput();});
+  input.addEventListener('input',()=>{controls();api?.dshDraft(input.value,draftTarget()).catch(showError);fitInput();});
   $('dsh-send').onclick=()=>send().catch(showError);
-  sessionSelect.onchange=()=>api.dshSession(sessionSelect.value).catch(showError);
   let launchRetryTimers=[];
   const clearLaunchRetries=()=>{for(const id of launchRetryTimers)clearTimeout(id);launchRetryTimers=[];};
   const launchDesktop=()=>{
@@ -87,14 +121,15 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
   $('dsh-detach').onclick=()=>api.dshMode(dshOnly?'docked':'floating').catch(showError);
   $('dsh-close').onclick=()=>api.dshVisible(false).catch(showError);
   $('dsh-pin').onclick=()=>api.dshPin(!current.pinned).catch(showError);
-  const menu=$('dsh-more-menu'),more=$('dsh-more');
-  function closeMenu(restore=false){menu.classList.add('hidden');more.setAttribute('aria-expanded','false');if(restore)more.focus({preventScroll:true});}
-  more.onclick=()=>{const open=menu.classList.contains('hidden');menu.classList.toggle('hidden',!open);more.setAttribute('aria-expanded',String(open));if(open)menu.querySelector('button:not(:disabled),select:not(:disabled)')?.focus({preventScroll:true});};
+  function closeMenu(restore=false){menu.classList.add('hidden');more.setAttribute('aria-expanded','false');sessionMenu.reset();if(restore)more.focus({preventScroll:true});}
+  const menuItems=()=>[...menu.querySelectorAll('button:enabled,select:enabled,input:enabled')].filter(item=>item.getClientRects().length);
+  more.onclick=()=>{if(!menu.classList.contains('hidden'))return closeMenu(true);menu.classList.remove('hidden');more.setAttribute('aria-expanded','true');menu.scrollTop=0;menuItems()[0]?.focus({preventScroll:true});};
   more.addEventListener('keydown',event=>{if(event.key==='ArrowDown'&&!isComposing(event)){event.preventDefault();if(menu.classList.contains('hidden'))more.click();}});
   menu.addEventListener('keydown',event=>{
     if(isComposing(event)||event.target.tagName==='SELECT')return;
     if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
-    const items=[...menu.querySelectorAll('button:not(:disabled),select:not(:disabled)')],index=items.indexOf(document.activeElement);
+    if(event.target.tagName==='INPUT'&&['Home','End'].includes(event.key))return;
+    const items=menuItems(),index=items.indexOf(document.activeElement);
     event.preventDefault();items[event.key==='Home'?0:event.key==='End'?items.length-1:(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();
   });
   onEscape(()=>!menu.classList.contains('hidden'),()=>closeMenu(true),300);
@@ -122,8 +157,6 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     connectBar.querySelector('span').textContent=t('dsh.connectBar');
     $('dsh-launch-desktop').textContent=t('header.openDsh');
     $('dsh-connect-now').textContent=t('dsh.connectNow');
-    sessionSelect.setAttribute('aria-label',t('dsh.sessionAria'));sessionSelect.title=t('dsh.sessionTitle');
-    const emptySession=sessionSelect.querySelector('option[value=""]');if(emptySession)emptySession.textContent=t('dsh.sessionPlaceholder');
     $('dsh-model').setAttribute('aria-label',t('dsh.modelAria'));$('dsh-model').title=t('dsh.modelAria');
     if(current.root)workspaceLabel.textContent=t('dsh.workspace',{path:current.root});else workspaceLabel.textContent=t('dsh.noWorkspace');
     if(!current.title)$('dsh-title').textContent=t('dsh.title');

@@ -17,13 +17,14 @@ export function mountDocumentFooter(){
     // Draft feedback belongs with file metadata in the quiet bottom strip.
     const draft=actions.querySelector('#draft-status');
     if(draft)status.prepend(draft);
-    // Arrange proximity controls: status -> Formula -> Popout -> Focus -> Save.
+    // Arrange proximity controls: status -> Formula -> Blind retell -> Popout -> Focus -> Save.
     const saveStatus=actions.querySelector('#save-status');
     const formula=actions.querySelector('#insert-formula');
+    const retell=actions.querySelector('#blind-retell');
     const popout=actions.querySelector('#document-popout');
     const focus=actions.querySelector('#document-focus');
     const save=actions.querySelector('#save');
-    for(const node of [saveStatus,formula,popout,focus,save])if(node)actions.append(node);
+    for(const node of [saveStatus,formula,retell,popout,focus,save])if(node)actions.append(node);
     if(heading)heading.append(actions);
   }
   toolbar.classList.add('hidden');

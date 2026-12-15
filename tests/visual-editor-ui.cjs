@@ -71,8 +71,8 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
     // The per-code-block toolbar is decoration content anchored to a fence, not
     // a new application control row: its count matches the number of code blocks.
     assert.equal(await js("document.querySelectorAll('#editor .edh-code-tools').length"),await js("document.querySelectorAll('#editor .tiptap pre').length"));
-    const focusSelector='.document-toolbar button[aria-pressed]';
-    assert.equal(await js("!!document.querySelector('.document-footer #breadcrumb')&&!!document.querySelector('.document-footer #save')&&!!document.querySelector('.document-footer #app-theme-toggle')&&!!document.querySelector('.document-footer #preferences')&&!!document.querySelector('.document-footer #choose-course')"),true);
+    const focusSelector='#document > .document-heading .doc-actions button[aria-pressed]';
+    assert.equal(await js("!!document.querySelector('#document > .document-heading #save')&&!!document.querySelector('.document-footer #breadcrumb')&&!!document.querySelector('.document-footer #app-theme-toggle')&&!!document.querySelector('.document-footer #preferences')&&!!document.querySelector('.document-footer #choose-course')"),true);
     assert.equal(await js("(()=>{const f=document.querySelector('.document-footer').getBoundingClientRect(),d=document.querySelector('.doc-body').getBoundingClientRect();return f.top>=d.bottom-1&&f.bottom<=innerHeight})()"),true);
     assert.equal(await js(`document.querySelectorAll('${focusSelector}').length`),1);
     await js(`document.querySelector('${focusSelector}').click()`);
