@@ -29,6 +29,8 @@ export function tutorPrompt(intent,context={},locale='zh-CN'){
 }
 
 export function roundNumber(value){
+  const english=String(value||'').match(/^\s*Round\s+(\d+)\b/i);
+  if(english)return Number(english[1]);
   const token=String(value||'').replace(/\s+/g,'').match(/第([一二三四五六七八九十零\d]+)轮/)?.[1];
   if(!token)return null;
   if(/^\d+$/.test(token))return Number(token);

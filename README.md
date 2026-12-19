@@ -4,7 +4,7 @@
 
 <h1>STG Desk</h1>
 
-<p><strong>每一步，都更进一步。面向 <a href="https://github.com/wildcat430524/StepsToGreat">StepsToGreat</a> 学习目录的 Windows 本地桌面工作台。</strong></p>
+<p><strong>在 Windows 上打开 <a href="https://github.com/wildcat430524/StepsToGreat">StepsToGreat</a> 文件夹，左边读课，右边答题，离线也能继续学。</strong></p>
 
 <p>
   <a href="https://github.com/wildcat430524/STG-Desk/releases/latest"><img src="https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&label=release&color=C6613F" alt="最新发布版本"></a>
@@ -15,12 +15,13 @@
 </p>
 
 <p>
-  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">下载 Windows 便携版 (v0.3.27)</a></strong> ·
-  <a href="#v0327-学习与复习">新版亮点</a> ·
-  <a href="#界面功能全景">功能全景</a> ·
+  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">下载 Windows 便携版</a></strong> ·
   <a href="#30-秒快速上手">快速开始</a> ·
-  <a href="#dsh-原生协作">DSH 协作</a> ·
-  <a href="#本地优先架构">架构与安全</a>
+  <a href="#v0327-学习与复习">新版亮点</a> ·
+  <a href="#界面功能全景">界面截图</a> ·
+  <a href="#dsh-原生协作">连接导师</a> ·
+  <a href="#本地优先架构">数据保存</a> ·
+  <a href="#stepstogreat-开源生态">四种入口怎么选</a>
 </p>
 
 <p><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
@@ -29,18 +30,19 @@
 
 ---
 
-STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面书房：直接打开本地 **StepsToGreat** 学习目录，从档案自动定位当前课程，在精排教学文档旁逐题专注作答、查看历轮反馈与总体进度；需要 AI 导师批改或追问时，按需连接本机 **DeepSeek Harness（DSH）**，继续同一段原生学习会话。
+第一次用？在欢迎页点 **「先试用演示工作区」**，打开一课，试着答一道题。已有课程就拖入学习文件夹，点 **「继续学习」**，从上次停下的地方接着学。
 
-> **本地优先**　阅读、编辑、公式排版、逐题作答与版本备份都可离线使用，直接写回原目录 Markdown。[查看公开发布说明](https://github.com/wildcat430524/STG-Desk/releases)
+> 阅读、编辑、逐题保存和恢复旧版本都能离线完成。需要导师提示或评估时，再[连接本机 DeepSeek Harness（DSH）](#dsh-原生协作)，无需安装插件。
 
-## v0.3.27 学习与复习
+## v0.3.28 学习与复习
 
-- 在「课程与文档」搜索课程、文档和最近打开的文件夹。顶部按轮次切换，回看旧题时保留本轮草稿和阅读位置。
-- 选中文字可以追问或另开一条支线。作答时可请求提示，修改后保存会追加一次作答，保留原答和反馈。点击「请导师评估」后检查输入框，再自行发送。
-- 教学图支持分步演示、放大和收藏。进入「思维模型」回顾收藏，也可闭卷复述。导师菜单提供会话搜索、置顶、学习状态筛选、移出和恢复。
-- 暖纸主题的主按钮使用陶橙色（`#D97757`），搭配加粗白字，悬停时橙色加深。日间使用米白纸面，夜间切换为暖炭灰。底栏仍可选择经典主题。
+- **接着学英文课。** 打开原学习目录，Desk 会从英文交接表找到当前课和轮次。可回看在 dsh-stg 里保存的英文原答，在 Desk 追加修订后再换回去。切换前记得先保存。
+- **回看原答。** 在「课程与文档」里找到课程，切到上一轮对照反馈，再回到本轮的阅读位置和作答草稿。
+- **保留修改过程。** 在题目下改好答案再保存，新答案会追加到原答后面。要请导师批改，点「请导师评估」，检查输入框里的请求再发送。
+- **读懂图解。** 放大教学图，按步骤查看讲解。收藏到「思维模型」后，下次可以先闭卷复述，再对照原图。
+- **追问一句话。** 连接 DSH 后选中看不懂的段落，直接提问或另开支线。导师菜单支持搜索、置顶、按学习状态筛选和恢复已移出的会话。
 
-详见 [0.3.27 功能与数据说明](docs/releases/v0.3.27.md)。
+详见 [0.3.28 功能与数据说明](docs/releases/v0.3.28.md)。
 
 [![暖纸日间的教学图与作答区](docs/screenshots/study-warm-day.png)](docs/screenshots/study-warm-day.png)
 
@@ -54,22 +56,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
   <img src="docs/assets/themes-showcase-zh.png" alt="STG Desk 暖纸与经典双主题日夜四态展示">
 </p>
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <strong>Ink &amp; Paper 纸面单边层次</strong><br><br>
-      外框留在画布上、正文放在一张纸面上，每个表面只留一条边，消除双层边框。顶栏仅留「打开 DSH」一个带框按钮，文档标签改为下划线，语言与模式切换收束为胶囊轨道。
-    </td>
-    <td width="33%" valign="top">
-      <strong>暖纸 &amp; 经典四态 × 夜间光学补偿</strong><br><br>
-      完整保留 <strong>暖纸</strong> 与 <strong>经典</strong> 双配色及日/夜四态全窗口同步；夜间模式采用正文 <code>380</code> / 标题 <code>560</code> 光学字重补偿与暖杏色选区，修复暗色分隔亮线与欢迎页标题对比度。
-    </td>
-    <td width="33%" valign="top">
-      <strong>出版级阅读器 &amp; 统一温和动效</strong><br><br>
-      标题去下划线、左侧竖条引用块、一体化代码块与外环无竖线表格；统一 <code>120 / 180 / 240ms</code> 透明度与轻移动效，取消悬停上跳与回弹，尊重系统 <code>prefers-reduced-motion</code>。
-    </td>
-  </tr>
-</table>
+从底栏选择暖纸或经典主题，日间和夜间模式会同步到独立窗口。阅读时可调整字号、行距和正文宽度。开启系统的「减少动态效果」后，界面会减少切换动画。
 
 ---
 
@@ -99,7 +86,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
   <tr>
     <td width="50%" valign="top">
       <img src="docs/screenshots/answer-workspace.png" alt="双环高光作答输入槽与实时代码高亮"><br>
-      <sub><strong>右侧专注双联逐题作答。</strong>融合双环高光输入槽与底栏（自动识别代码语言、插入代码块、实时字数），代码作答与正文保持完全一致的等宽字体与语法配色；支持切题保草稿与「专注作答」。</sub>
+      <sub><strong>逐题作答。</strong>对照左边的例子，在右侧输入答案或插入代码块。切到下一题时保留当前草稿，也可以打开「专注作答」。</sub>
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/theme-warm-dark.png" alt="暖炭夜间模式与 DSH 导师同屏协作"><br>
@@ -113,13 +100,13 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/language-switch.png" alt="中英文界面实时切换"><br>
-      <sub><strong>中文 / English 实时切换。</strong>顶栏一键切换中英文界面，独立窗口与 DSH 小窗同步生效；不刷新页面，绝不丢失未保存草稿或改动课程原文。</sub>
+      <sub><strong>切换界面语言。</strong>在顶栏选择中文或 English，独立窗口与 DSH 小窗同步切换。课件原文和草稿保持不变。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/screenshots/overall-progress.png" alt="总体进度与掌握记录表"><br>
-      <sub><strong>学习进度有据可查。</strong>直接解析学习档案中的交接状态、课程路线与掌握记录表，导师更新档案后自动刷新展示，绝不自行捏造进度。</sub>
+      <sub><strong>查看学习进度。</strong>课程路线和掌握记录来自学习档案，导师更新档案后会自动刷新。保存答案后仍需等导师评估。</sub>
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/history.png" alt="自动备份与历史版本预览恢复"><br>
@@ -134,7 +121,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
 
 ## 30 秒快速上手
 
-1. 前往 [最新发布页](https://github.com/wildcat430524/STG-Desk/releases/latest) 下载 `STG-Desk-0.3.27-Windows.exe`，双击直接运行（便携免安装，无需配置 Node.js 或 Electron）。
+1. 前往 [0.3.28 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.28) 下载 `STG-Desk-0.3.28-Windows.exe`，双击直接运行（便携免安装，无需配置 Node.js 或 Electron）。
 2. 点击 **「选择学习文件夹」** 或直接从资源管理器拖入你的 `StepsToGreat` 根目录。
 3. 点击 **「继续学习」** 直达当前课，多轮章节可通过左上角的轮次菜单或 `R1 / R2 / R3` 切换。
 4. 在右侧作答工作区填写答案，按 `Ctrl+S` 或点 **「保存本轮作答」** 写回 Markdown。底部可随时切换 **暖纸 / 经典** 与 **日间 / 夜间**。
@@ -143,7 +130,7 @@ STG Desk 为纯 Markdown 驱动的自学工作流提供安静、顺手的桌面�
   <img src="docs/screenshots/welcome.png" alt="欢迎页：导入学习文件夹或体验内置演示工作区" width="84%">
 </p>
 
-- **初次体验、尚无课程目录？** 欢迎页直接点击 **「先试用演示工作区 →」** 体验内置 [StepsToGreat 演示](demo/StepsToGreat)，或下载 [复杂内容演示 ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.27/STG-Desk-0.3.27-EditorShowcase.zip) 导入 `EditorShowcase`（含 Java 17+ / Python / TS / SQL 与 LaTeX 矩阵）。
+- **初次体验、尚无课程目录？** 欢迎页直接点击 **「先试用演示工作区 →」** 体验内置 [StepsToGreat 演示](demo/StepsToGreat)，或下载 [复杂内容演示 ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.28/STG-Desk-0.3.28-EditorShowcase.zip) 导入 `EditorShowcase`（含 Java 17+ / Python / TS / SQL 与 LaTeX 矩阵）。
 
 <details>
 <summary><strong>查看标准学习目录与文档配对约定</strong></summary>
@@ -179,7 +166,7 @@ StepsToGreat/
     </td>
     <td width="50%" valign="top">
       <img src="docs/screenshots/model-picker.png" alt="按服务商分组的模型选择器"><br>
-      <sub><strong>服务商搜索与智能省 Token 上下文。</strong>支持键盘检索模型与价格标记；同一会话内未变更课程文档自动按 SHA-256 指纹折叠为单行索引，大幅降低多轮追问上下文占用。</sub>
+      <sub><strong>查找模型。</strong>按服务商浏览模型和价格，用键盘搜索切换。同一会话里，内容未变的课程文档用一行索引代替重复的正文。</sub>
     </td>
   </tr>
 </table>
@@ -194,7 +181,7 @@ StepsToGreat/
 ```powershell
 $env:STG_DSH_DESKTOP_URL = 'http://127.0.0.1:19387'
 $env:DSH_HOME = 'C:\你的DSH配置目录'
-& 'C:\你的软件目录\STG-Desk-0.3.27-Windows.exe'
+& 'C:\你的软件目录\STG-Desk-0.3.28-Windows.exe'
 ```
 
 仅允许连接本机 HTTP 地址，连接授权在 Electron 主进程读取。
@@ -225,6 +212,8 @@ $env:DSH_HOME = 'C:\你的DSH配置目录'
 
 ## StepsToGreat 开源生态
 
+**只用 Desk 就能读课和作答。** 如果你已经在 DSH 里学过一课，在 Desk 打开同一目录就能回看答案。两款工作台还能读取同一份图解收藏。
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ecosystem-zh-dark.png">
@@ -233,12 +222,16 @@ $env:DSH_HOME = 'C:\你的DSH配置目录'
   </picture>
 </p>
 
-| 项目 | 角色定位 | 适用场景 |
+| 入口 | 使用场景 | 第一步 |
 | :--- | :--- | :--- |
-| [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) | 开放教学协议与文件夹框架 | 用任意 AI 工具（Codex / Claude / Cursor 等）打开目录即学 |
-| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | Agent Skill (`npx skills add`) | 一行命令装入常用 AI 客户端，支持轻量目录或导出独立项目 |
-| **STG Desk**（本仓库） | Windows 独立桌面工作台 | 偏爱暖纸精排阅读、公式、逐题专注作答与历史版本备份 |
-| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | DeepSeek Harness 原生插件 | 直接在 DSH 内部同屏完成阅读、划词提问、作答与会话管理 |
+| [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) | 用能读写本地文件的 AI 直接开课 | [下载 ZIP](https://github.com/wildcat430524/StepsToGreat/archive/refs/heads/main.zip)，解压后用 AI 打开整个文件夹 |
+| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | 在支持 Agent Skills 的客户端里随时请教导师 | 在学习目录运行 `npx skills add wildcat430524/Steps2Great-skill` |
+| **[STG Desk](#30-秒快速上手)** | 在 Windows 上离线读课、做题和复习 | [下载便携版](https://github.com/wildcat430524/STG-Desk/releases/latest)，打开学习文件夹或先试用演示 |
+| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | 留在 DeepSeek Harness 里边读边问 | [下载插件包](https://github.com/wildcat430524/dsh-stg/releases/latest)，在 DSH 安装后进入「学习」 |
+
+**换工具前先保存。** 用另一款工具打开同一学习目录，就能接着看 Markdown 里的课程、作答和已写入的反馈。复制文件夹不会带走未保存的草稿或 DSH 对话。
+
+在 Desk 里选择包含「我的学习」的那一层，点「继续学习」。英文课件也沿用原来的中文路径名。若当前课不对，先检查 `我的学习/00-学习档案.md` 的交接状态里，教学文档和回答文档是否指向同一课。
 
 ---
 
@@ -254,7 +247,7 @@ $env:DSH_HOME = 'C:\你的DSH配置目录'
 <details>
 <summary><strong>支持哪些文件格式？</strong></summary>
 
-支持 UTF-8 Markdown / TXT（单文件上限 8 MB，兼容 BOM 与 CRLF），支持加载工作区内本地图片（远程图片默认禁用，原始 HTML 渲染关闭）。PDF / DOCX 不在解析范围，Mermaid 保留为代码块。
+支持 UTF-8 Markdown 和 TXT（单文件上限 8 MB），可显示工作区内的图片，默认禁用远程图片和原始 HTML。常见的 Mermaid 流程图和时序图可转为教学图，无法识别的图保留源码。PDF 和 DOCX 请先转换为 Markdown。
 
 </details>
 
