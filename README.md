@@ -56,7 +56,8 @@ STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https:/
 
 ### 对话、账号与隐私
 
-- 在 **更多** 中切换当前文件夹的会话或开新对话。侧栏可以弹成 **独立小窗**，回复过程中可以点 **停止回复**。已有消息的对话可选 **更多 → 在 Codex 中继续**，需要桌面端支持 [Codex 会话链接](https://learn.chatgpt.com/docs/reference/commands#deep-links)。回到 Desk 后点 **重新连接**。
+- 用 Codex 或 DSH 时，侧栏都可以弹成 **独立小窗**。点 **×** 关闭小窗后，再从主窗口打开导师，草稿会出现在右侧栏。想继续用小窗就点 **最小化**，下次打开时会恢复小窗。
+- 点 **更多** 切换会话或新建对话。要中断生成，点 **停止回复**。已有消息的对话可选 **更多 → 在 Codex 中继续**，需要桌面端支持 [Codex 会话链接](https://learn.chatgpt.com/docs/reference/commands#deep-links)。回到 Desk 后点 **重新连接**。
 - Desk 通过本机 [Codex App Server](https://developers.openai.com/codex/app-server/) 通信。**只读模式也会发送课程内容。** 点击发送后，Codex 会收到问题和本课相关的已保存文档，可能包括讲义、作答、学习档案和课程规则。请使用可信的学习文件夹，发送前移走不应分享的内容。
 - Codex 管理登录和对话。Desk 在本机单独保存会话标识、输入草稿和偏好，不保存 Codex 登录凭据。模型请求会计入当前账号用量。请使用自己的账号，遵守用量限制。
 - 根据 [OpenAI 的认证说明](https://learn.chatgpt.com/docs/app-server#auth-endpoints)，本地或开源应用可以继续使用这种认证，商业或托管服务不得使用。STG Desk 是独立开源项目。
@@ -67,6 +68,7 @@ STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https:/
 - 如果提示 **未找到 Codex**，安装 [Codex CLI](https://developers.openai.com/codex/cli/) 后重新打开 Desk。若使用自定义安装位置，将环境变量 `STG_CODEX_BIN` 设为 `codex.exe` 的绝对路径。
 - 如果**会话正在其他窗口使用**，可先查看记录，等原窗口释放会话后重新连接，或在当前文件夹开一个新会话。
 - **从 v0.3.x 升级**时可以直接沿用课程目录和 Markdown 文件。Codex 与 DSH 的会话和草稿分别保存。需要原导师时，完全退出 Desk，设置环境变量 `STG_TUTOR_PROVIDER=dsh` 后重新启动。移除该变量即可恢复 Codex。
+- 如果你用的是默认打开 DSH 的 v0.3.29，可查看 [该版操作说明](https://github.com/wildcat430524/STG-Desk/blob/v0.3.29/README.md) 或 [下载程序和示例课件](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29)。
 
 </details>
 
@@ -74,7 +76,9 @@ STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https:/
 
 | 操作 | 方法 |
 | --- | --- |
+| 回首页再继续 | 点左上角 **首页** 或按 `Alt+Home`。专注模式和独立文档窗口可点标题栏的 **首页**，导师小窗可选 **更多 → 首页**。点 **继续学习** 回到刚才的题目和草稿。 |
 | 找课程和笔记 | `Ctrl+K` 搜索，↑ ↓ 移动，Enter 打开。文档标题旁的 **目录** 可跳到小节。 |
+| 调整阅读排版 | 在 **阅读设置** 里预览字号、行距和正文宽度。按 `Esc` 可以放弃这次调整。 |
 | 切换题目 | 在作答区按 `Alt+←` 或 `Alt+→`。想只看一道题，点 **专注作答**，按 `Esc` 返回。 |
 | 回看思路 | 在 **作答记录** 对照原答与反馈。用轮次菜单复习旧题，回到本轮继续写。 |
 | 复习图解 | 放大图解，逐步查看。收藏到 **思维模型** 后，可以合上讲义先复述。 |

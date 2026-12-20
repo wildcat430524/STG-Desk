@@ -56,7 +56,8 @@ Open a lesson and select **Open Codex** in the top right. Desk looks for Codex o
 
 ### Chats, sign-in and privacy
 
-- Use **More** to switch chats in this folder or start a new one. You can move the sidebar to a **Floating window** and stop a reply in progress. After sending a message, use **More → Continue in Codex** to open it in a desktop app that handles [Codex chat links](https://learn.chatgpt.com/docs/reference/commands#deep-links). Select **Reconnect** when you return to Desk.
+- **Switch between the sidebar and a floating window.** Close the floating window with **×** and reopen Codex or DSH from the main window. Your draft will be in the right sidebar. To keep the floating window, **minimize** it. Opening the tutor again restores it.
+- **Manage chats.** Use **More** to switch chats in this folder or start a new one. You can stop a reply in progress. After sending a message, use **More → Continue in Codex** to open it in a desktop app that handles [Codex chat links](https://learn.chatgpt.com/docs/reference/commands#deep-links). Select **Reconnect** when you return to Desk.
 - Desk communicates with the local [Codex App Server](https://developers.openai.com/codex/app-server/). **Read-only requests still share lesson content.** When you send a message, Codex receives your question and relevant saved documents, which may include the guide, answers, profile and course rules. Use a trusted folder and remove anything you do not want to share.
 - Codex manages your sign-in and chat history. Desk stores conversation IDs, drafts and preferences locally. It does not store Codex credentials. Requests count toward your account usage. Use your own account and respect usage limits.
 - [OpenAI’s authentication guidance](https://learn.chatgpt.com/docs/app-server#auth-endpoints) allows local or open-source apps to continue using this method and prohibits its use for commercial or hosted services. STG Desk is an independent open-source project.
@@ -67,6 +68,7 @@ Open a lesson and select **Open Codex** in the top right. Desk looks for Codex o
 - If Desk cannot find Codex, install the [Codex CLI](https://developers.openai.com/codex/cli/) and reopen Desk. For a custom installation, set `STG_CODEX_BIN` to the absolute path of `codex.exe`.
 - If a chat is in use elsewhere, you can read it, reconnect after the other window releases it or start a new chat in this folder.
 - Keep your existing course folders and Markdown files. Codex and DSH have separate conversations and drafts. To use the previous tutor, fully quit Desk and set `STG_TUTOR_PROVIDER=dsh` before launching again. Unset it to return to Codex.
+- If you use v0.3.29, which opens DSH by default, see the [v0.3.29 guide](https://github.com/wildcat430524/STG-Desk/blob/v0.3.29/README.en.md) or [download the app and sample workspace](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29).
 
 </details>
 
@@ -74,7 +76,9 @@ Open a lesson and select **Open Codex** in the top right. Desk looks for Codex o
 
 | Action | How |
 | --- | --- |
+| Go Home and resume | Select **Home** at the top left or press `Alt+Home`. Use the title bar in focus mode or a separate document window, or choose **More → Home** in the floating tutor. Select **Continue learning** to return to your question and draft. |
 | Find a course or note | Press `Ctrl+K`, use ↑ ↓ and press Enter. Use **Contents** to jump to a heading. |
+| Adjust the layout | Preview font size, line spacing and text width in **Reading settings**. Press `Esc` to discard the changes. |
 | Switch questions | Press `Alt+←` or `Alt+→` in the answer pane. Choose **Focus answers** for a single question, then press `Esc` to return. |
 | Revisit an attempt | Compare your original work and feedback in **Answer history**. Review earlier rounds and return to the current one to keep writing. |
 | Review a diagram | Zoom in and step through the explanation. Save the diagram to **Mental models** and try explaining it from memory. |
