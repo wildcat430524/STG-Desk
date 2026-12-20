@@ -69,14 +69,30 @@ module.exports=async function smoke(window,app){
     assert.ok(await js("!document.querySelector('#tree').textContent.includes('学习档案')"));
     evidence.push('Four navigation pages: teaching, answer, current chapter progress, overall progress; popout is only inside documents');
     assert.equal(await js("document.querySelector('#dsh-host').classList.contains('hidden')"),true);
-    evidence.push('DSH panel stays closed at startup and only opens from the explicit entry');
+    evidence.push('Tutor panel stays closed at startup and only opens from the explicit entry');
     await js("document.querySelector('#open-dsh').click()");await wait("!document.querySelector('#dsh-host').classList.contains('hidden')");
-    assert.equal(await js("document.querySelector('#open-dsh').textContent.includes('连接 DSH')"),true);
+    const tutor=process.env.STG_TUTOR_PROVIDER==='dsh'?'DSH':'Codex';
+    assert.equal(await js("document.querySelector('#open-dsh').textContent.includes('连接 "+tutor+"')"),true);
+    if(tutor==='Codex'){
+      assert.equal(await js("document.querySelector('#codex-access').value"),'read');
+      assert.equal(await js("document.querySelector('#dsh-host').innerText.includes('DSH')"),false);
+      evidence.push('Codex is the default tutor and starts read-only');
+      if(process.env.STG_CODEX_SMOKE==='1'){
+        const tutorState=await js('window.stg.dshConnect()');
+        assert.ok(tutorState.connected,tutorState.status);
+        assert.ok(tutorState.sessionId&&tutorState.models.some(m=>m.id===tutorState.model));
+        assert.equal(tutorState.messages.length,0);
+        assert.equal(tutorState.write,false);
+        await wait("document.querySelector('#dsh-model').value!==''");
+        await screenshot('codex-connected.png');
+        evidence.push('Real Codex session connected without sending a message, '+tutorState.models.length+' models available');
+      }
+    }
     await js("document.querySelector('#dsh-input').value='保留会话草稿';document.querySelector('#dsh-input').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#dsh-detach').click()");
     await wait("document.querySelector('#dsh-host').classList.contains('hidden')");
     assert.equal((await js('window.stg.dshState()')).draft,'保留会话草稿');
     const floating=require('electron').BrowserWindow.getAllWindows().find(w=>w!==window);
-    assert.ok(floating,'DSH opens a separate native window');
+    assert.ok(floating,'Tutor opens a separate native window');
     assert.equal(await floating.webContents.executeJavaScript("document.body.classList.contains('dsh-only')"),true);
     assert.equal(await floating.webContents.executeJavaScript("document.querySelector('#dsh-input').value"),'保留会话草稿');
     assert.equal(await floating.webContents.executeJavaScript('typeof require'),'undefined');
@@ -120,7 +136,7 @@ module.exports=async function smoke(window,app){
     }
     evidence.push('Closing with X or native close reopens the sidebar from the main button, preserving the floating draft');
     assert.equal(await js("!!document.querySelector('#dsh-host aside,#dsh-host nav')"),false);
-    evidence.push('Top document navigation excludes old file sidebars; native DSH dock/float preserves draft');
+    evidence.push('Top document navigation excludes old file sidebars; native tutor dock/float preserves draft');
     await screenshot('theme-mono-lesson.png');
     await screenshot('lesson.png');
     await js(`const inputs=document.querySelectorAll('[data-answer-index]');inputs[0].value='price 是变量名，25 是变量值。';inputs[0].dispatchEvent(new Event('input',{bubbles:true}));inputs[1].value='age = 21\\nprint(age)';inputs[1].dispatchEvent(new Event('input',{bubbles:true}));`);

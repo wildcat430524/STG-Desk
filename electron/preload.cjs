@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('stg',{
   answerRecords:call('answer-records'),documentWindowOpen:call('document-window-open'),documentWindowInfo:call('document-window-info'),
   documentWindowList:call('document-window-list'),
   onDocumentWindowsChange:fn=>ipcRenderer.on('document-windows-changed',(_e,state)=>fn(state)),
+  tutorProvider:process.env.STG_TUTOR_PROVIDER==='dsh'?'dsh':'codex',
+  codexAccess:call('codex-access'),codexEffort:call('codex-effort'),codexSetup:call('codex-setup'),
   dshPrepareReview:call('dsh-review-prompt'),
   dshPrepare:call('dsh-prepare'),dshArchive:call('dsh-archive'),dshRestore:call('dsh-restore'),
   dshSession:call('dsh-session'),dshOpenDesktop:call('dsh-open-desktop'),

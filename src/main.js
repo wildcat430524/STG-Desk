@@ -54,7 +54,7 @@ document.querySelector('#app').innerHTML=`
   </button>
   <div class="workspace-actions">
     <button class="import primary" id="import"><span aria-hidden="true">＋</span><span class="import-label" data-i18n="header.import">导入学习文件夹</span><kbd>Ctrl O</kbd></button>
-    <button id="open-dsh" class="dsh-launch" data-i18n-title="header.openDshTitle" title="打开 DSH 对话"><span class="dsh-launch-label">打开 DSH</span><span aria-hidden="true">↗</span></button>
+    <button id="open-dsh" class="dsh-launch" data-i18n-title="header.openDshTitle" title="${i18n.t('header.openDshTitle')}"><span class="dsh-launch-label">${i18n.t('header.openDsh')}</span><span aria-hidden="true">↗</span></button>
   </div>
 </header>
 <section class="document-access"><div class="document-access-label"><span data-i18n="header.pages">学习页面</span><button id="refresh" data-i18n-title="header.refreshTitle" data-i18n-aria-label="header.refreshTitle" title="刷新当前文档和学习进度" aria-label="刷新当前文档和学习进度">↻</button></div><nav id="tree" class="document-tabs" data-i18n-aria-label="header.pagesAria" aria-label="教学、回答和进度页面"><span class="documents-empty" data-i18n="header.emptyDocs">导入后显示教学、回答和进度</span></nav></section>
@@ -125,6 +125,7 @@ import './markdown-reader.css';
 import './desk-studio.css';
 import './learning-flow.css';
 import './study-desk.css';
+import './codex-panel.css';
 import deskIllustration from './study-desk.svg?raw';
 import {mountPaneLayout} from './pane-layout';
 import {mountEditorIcons} from './editor-icons';

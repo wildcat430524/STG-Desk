@@ -79,7 +79,7 @@ export function mountModelPicker({select,icon,onChange,onError}){
     const label=selected?.textContent||t('picker.triggerFallback');
     trigger.querySelector('.model-trigger-label').textContent=label;trigger.title=label;trigger.setAttribute('aria-label',t('picker.triggerAria',{model:label}));
     const key=select.innerHTML+'\0'+select.value;
-    if(key!==lastKey){lastKey=key;models=[...select.options].filter(o=>o.value).map(o=>({id:o.value,label:o.textContent,provider:o.parentElement.label||'DSH'}));if(open)render();}
+    if(key!==lastKey){lastKey=key;models=[...select.options].filter(o=>o.value).map(o=>({id:o.value,label:o.textContent,provider:o.parentElement.label||t('dsh.roleAssistant')}));if(open)render();}
     if(select.disabled||!trigger.getClientRects().length)close();else if(open)position();
   }
   trigger.addEventListener('click',()=>open?close(true):show());

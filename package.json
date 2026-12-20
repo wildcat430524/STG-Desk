@@ -1,6 +1,6 @@
 {
   "name": "stg-desk",
-  "version": "0.3.29",
+  "version": "0.4.0",
   "private": true,
   "description": "StepsToGreat 本地学习文档工作台",
   "author": "STG Desk contributors",
@@ -10,6 +10,8 @@
     "start": "npm run build && electron .",
     "build": "vite build",
     "test": "node --test tests/*.test.cjs",
+    "test:codex": "npm run build && electron tests/codex-ui.cjs",
+    "test:codex:live": "npm run build && electron tests/codex-live-ui.cjs",
     "test:learning": "npm run build && electron tests/learning-flow-ui.cjs",
     "test:desktop": "npm run build && electron . --smoke-test",
     "pack": "node tools/collect-licenses.cjs && npm run build && electron-builder --win dir --config.electronDist=node_modules/electron/dist",

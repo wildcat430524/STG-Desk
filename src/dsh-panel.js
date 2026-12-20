@@ -10,10 +10,12 @@ import './model-picker.css';
 export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
   const host=document.querySelector('#dsh-host');
   if(!host)return;
+  const codex=api?.tutorProvider!=='dsh';
+  host.dataset.tutor=codex?'codex':'dsh';
   const t=(key,params)=>i18n.t(key,params);
   const dockIcon=icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/>',16);
   const floatIcon=icon('<rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 19h12V9"/>',16);
-  host.innerHTML=`<header class="dsh-header"><span class="dsh-logo">DS</span><div class="dsh-heading"><strong id="dsh-title">${t('dsh.title')}</strong><small id="dsh-status">${t('dsh.status.notConnected')}</small></div><div class="dsh-window-actions"><button id="dsh-detach" data-i18n-title="dsh.detach" data-i18n-aria-label="dsh.detach" title="${escape(t('dsh.detach'))}" aria-label="${escape(t('dsh.detach'))}">${floatIcon}</button><button id="dsh-pin" class="${dshOnly?'':'hidden'}" data-i18n-title="dsh.pin" data-i18n-aria-label="dsh.pin" title="${escape(t('dsh.pin'))}" aria-label="${escape(t('dsh.pin'))}">${icon('<path d="M9 3h6l-1 5 4 4H6l4-4ZM12 12v9"/>',16)}</button><button id="dsh-more" data-i18n-title="dsh.more" data-i18n-aria-label="dsh.more" title="${escape(t('dsh.more'))}" aria-label="${escape(t('dsh.more'))}">${icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',16)}</button><button id="dsh-close" data-i18n-title="dsh.close" data-i18n-aria-label="dsh.close" title="${escape(t('dsh.close'))}" aria-label="${escape(t('dsh.close'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>',16)}</button></div></header><div id="dsh-more-menu" class="dsh-more-menu hidden"><button id="dsh-reconnect" data-i18n="dsh.reconnect">${t('dsh.reconnect')}</button><button id="dsh-new" data-i18n="dsh.newSession">${t('dsh.newSession')}</button></div><div class="dsh-conversation" id="dsh-conversation" role="log" aria-label="${escape(t('dsh.currentSession'))}"><div id="dsh-context" class="dsh-context hidden"></div><div id="dsh-messages"></div></div><div class="dsh-composer"><div class="dsh-input-box"><textarea id="dsh-input" rows="2" placeholder="${escape(t(dshOnly?'dsh.placeholderFloating':'dsh.placeholderDocked'))}" aria-label="${escape(t('dsh.inputAria'))}"></textarea><div class="dsh-input-tools"><select id="dsh-model" aria-label="${escape(t('dsh.modelAria'))}" title="${escape(t('dsh.modelAria'))}"><option value="">${t('dsh.modelPlaceholder')}</option></select><button id="dsh-send" disabled>${t('dsh.send')} ${icon('<path d="M4 12h15m-6-6 6 6-6 6"/>',13)}</button></div></div></div>`;
+  host.innerHTML=`<header class="dsh-header"><span class="dsh-logo" aria-hidden="true">${codex?'&gt;_':'DS'}</span><div class="dsh-heading"><strong id="dsh-title">${t('dsh.title')}</strong><small id="dsh-status">${t('dsh.status.notConnected')}</small></div><div class="dsh-window-actions"><button id="dsh-detach" data-i18n-title="dsh.detach" data-i18n-aria-label="dsh.detach" title="${escape(t('dsh.detach'))}" aria-label="${escape(t('dsh.detach'))}">${floatIcon}</button><button id="dsh-pin" class="${dshOnly?'':'hidden'}" data-i18n-title="dsh.pin" data-i18n-aria-label="dsh.pin" title="${escape(t('dsh.pin'))}" aria-label="${escape(t('dsh.pin'))}">${icon('<path d="M9 3h6l-1 5 4 4H6l4-4ZM12 12v9"/>',16)}</button><button id="dsh-more" data-i18n-title="dsh.more" data-i18n-aria-label="dsh.more" title="${escape(t('dsh.more'))}" aria-label="${escape(t('dsh.more'))}">${icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',16)}</button><button id="dsh-close" data-i18n-title="dsh.close" data-i18n-aria-label="dsh.close" title="${escape(t('dsh.close'))}" aria-label="${escape(t('dsh.close'))}">${icon('<path d="m6 6 12 12M18 6 6 18"/>',16)}</button></div></header><div id="dsh-more-menu" class="dsh-more-menu hidden"><button id="dsh-reconnect" data-i18n="dsh.reconnect">${t('dsh.reconnect')}</button><button id="dsh-new" data-i18n="dsh.newSession">${t('dsh.newSession')}</button></div><div class="dsh-conversation" id="dsh-conversation" role="log" aria-label="${escape(t('dsh.currentSession'))}"><div id="dsh-context" class="dsh-context hidden"></div><div id="dsh-messages"></div></div><div class="dsh-composer"><div class="dsh-input-box"><textarea id="dsh-input" rows="2" placeholder="${escape(t(dshOnly?'dsh.placeholderFloating':'dsh.placeholderDocked'))}" aria-label="${escape(t('dsh.inputAria'))}"></textarea><div class="dsh-input-tools"><select id="dsh-model" aria-label="${escape(t('dsh.modelAria'))}" title="${escape(t('dsh.modelAria'))}"><option value="">${t('dsh.modelPlaceholder')}</option></select><button id="dsh-send" disabled>${t('dsh.send')} ${icon('<path d="M4 12h15m-6-6 6 6-6 6"/>',13)}</button></div></div></div>`;
   const $=id=>host.querySelector('#'+id);
   if(dshOnly){
     host.querySelector('.dsh-logo').remove();
@@ -27,13 +29,22 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
   const openDesktop=document.createElement('button');openDesktop.id='dsh-open-desktop';openDesktop.textContent=t('dsh.openDesktop');$('dsh-more-menu').prepend(openDesktop);
   const connectBar=document.createElement('div');connectBar.className='dsh-connect-bar';connectBar.innerHTML=`<span>${t('dsh.connectBar')}</span><button id="dsh-launch-desktop">${t('header.openDsh')}</button><button id="dsh-connect-now">${t('dsh.connectNow')}</button>`;host.querySelector('.dsh-composer').before(connectBar);
   const input=$('dsh-input'),select=$('dsh-model'),messages=$('dsh-messages'),conversation=$('dsh-conversation');
+  const options=document.createElement('div');
+  if(codex){
+    options.className='codex-options';
+    options.innerHTML=`<label>${icon('<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h5"/>',14)}
+      <select id="codex-access"><option value="read"></option><option value="write"></option></select></label>
+      <label hidden><span id="codex-effort-label"></span><select id="codex-effort"></select></label>`;
+    host.querySelector('.dsh-input-box').before(options);
+  }
+  const access=$('codex-access'),effort=$('codex-effort');
   const feed=mountConversation({conversation,messages,renderMD,escape,api});
   $('dsh-status').setAttribute('role','status');
   $('dsh-more').setAttribute('aria-expanded','false');$('dsh-more').setAttribute('aria-controls','dsh-more-menu');
   let current={},lastModels='',composing=false,preparing=false;
   const fitInput=()=>{input.style.height='auto';input.style.height=Math.min(148,input.scrollHeight)+'px';};
   const readableError=e=>String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');
-  const showError=e=>{$('dsh-status').textContent=readableError(e);};
+  const showError=e=>{$('dsh-status').title=$('dsh-status').textContent=readableError(e);};
   const modelPicker=mountModelPicker({select,icon,onChange:model=>api.dshModel(model),onError:showError});
   const menu=$('dsh-more-menu'),more=$('dsh-more');
   const sessionMenu=mountSessionMenu({
@@ -50,16 +61,51 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     },
   });
   const draftTarget=()=>({root:current.root,sessionId:current.sessionId});
+  if(codex){
+    access.onchange=()=>api.codexAccess(access.value==='write',draftTarget()).catch(e=>{controls();showError(e);});
+    effort.onchange=()=>api.codexEffort(effort.value,draftTarget()).catch(e=>{controls();showError(e);});
+  }
+  function syncCodex(busy){
+    const locked=busy||current.switching||current.connecting;
+    const write=current.busy?current.turnWrite:current.write;
+    access.disabled=locked||current.locked||!current.root;
+    access.value=write?'write':'read';
+    access.dataset.write=String(!!write);
+    access.title=t(write?'codex.writeHint':'codex.readHint');
+    access.setAttribute('aria-label',t('codex.access'));
+    access.options[0].textContent=t('codex.read');
+    access.options[1].textContent=t('codex.write');
+    const choices=current.models?.find(m=>m.id===current.model)?.efforts||[];
+    effort.parentElement.hidden=!choices.length||!current.connected;
+    effort.disabled=locked||current.locked||!current.connected;
+    $('codex-effort-label').textContent=effort.title=t('codex.effort');
+    effort.setAttribute('aria-label',effort.title);
+    if(effort.dataset.choices!==JSON.stringify(choices)){
+      effort.dataset.choices=JSON.stringify(choices);
+      effort.replaceChildren(...choices.map(id=>new Option(id[0].toUpperCase()+id.slice(1),id)));
+    }
+    if(current.effort)effort.value=current.effort;
+    const setup=$('dsh-launch-desktop'),connect=$('dsh-connect-now');
+    setup.hidden=!current.setup;
+    setup.textContent=t(current.setup==='login'?'codex.login':'codex.install');
+    connect.disabled=locked||!current.root;
+    connect.textContent=t(current.connecting?'codex.connecting':'dsh.connectNow');
+    connectBar.querySelector('span').textContent=current.setup?current.status:t('dsh.connectBar');
+    openDesktop.disabled=locked||!current.connected||!current.messages?.length;
+    openDesktop.title=t('codex.handoff');
+    $('dsh-context').title=t('codex.context');
+  }
   function controls(){
     const busy=current.busy||preparing,button=$('dsh-send');
-    button.disabled=!!current.switching||!busy&&(!input.value.trim()||!current.root||!current.connected);
+    button.disabled=!!current.locked||!!current.switching||!!current.connecting||!busy&&(!input.value.trim()||!current.root||!current.connected);
     const key=String(!!busy);if(button.dataset.busy!==key){button.dataset.busy=key;button.innerHTML=busy?icon('<rect x="7" y="7" width="10" height="10" rx="2"/>',18):icon('<path d="M12 19V5m-6 6 6-6 6 6"/>',19);}
     button.title=busy?t('dsh.stop'):t('dsh.sendTitle');button.setAttribute('aria-label',button.title);host.dataset.busy=key;
-    select.disabled=busy||current.switching||!current.connected||!(current.models?.length);
+    select.disabled=busy||current.locked||current.switching||current.connecting||!current.connected||!(current.models?.length);
     modelPicker.sync((current.root||'')+'\0'+(current.sessionId||''));
     input.disabled=preparing||current.switching||!current.root;
-    $('dsh-new').disabled=busy||current.switching||!current.connected;
-    $('dsh-reconnect').disabled=busy||current.switching||!current.root;
+    $('dsh-new').disabled=busy||current.switching||current.connecting||!current.connected;
+    $('dsh-reconnect').disabled=busy||current.switching||current.connecting||!current.root;
+    if(codex)syncCodex(busy);
     connectBar.classList.toggle('hidden',!!current.connected);
   }
   function show(state){
@@ -83,19 +129,19 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     if(input.value!==(state.draft||'')&&(changed||opening||document.activeElement!==input||preparing)){input.value=state.draft||'';fitInput();}
     else if(opening)fitInput();
     const modelKey=JSON.stringify(state.models||[]);
-    if(modelKey!==lastModels){lastModels=modelKey;select.innerHTML='';const groups=new Map();for(const model of state.models||[]){const provider=model.provider||'DSH';let group=groups.get(provider);if(!group){group=document.createElement('optgroup');group.label=provider;groups.set(provider,group);select.append(group);}const option=document.createElement('option');option.value=model.id;option.textContent=model.label||model.id;group.append(option);}if(!select.options.length){const option=document.createElement('option');option.textContent=t('dsh.modelPlaceholder');option.value='';select.append(option);}}
+    if(modelKey!==lastModels){lastModels=modelKey;select.innerHTML='';const groups=new Map();for(const model of state.models||[]){const provider=model.provider||t('dsh.roleAssistant');let group=groups.get(provider);if(!group){group=document.createElement('optgroup');group.label=provider;groups.set(provider,group);select.append(group);}const option=document.createElement('option');option.value=model.id;option.textContent=model.label||model.id;group.append(option);}if(!select.options.length){const option=document.createElement('option');option.textContent=t('dsh.modelPlaceholder');option.value='';select.append(option);}}
     if(state.model&&[...select.options].some(o=>o.value===state.model))select.value=state.model;
     const context=$('dsh-context');context.classList.toggle('hidden',!state.contextLabel);context.textContent=state.contextLabel?t('dsh.contextPrefix',{label:localizeRoleLabel(state.contextLabel,t)}):'';
     feed.show(state);
     controls();
   }
   async function send(){
-    if(composing||current.switching)return;
+    if(composing||current.locked||current.switching||current.connecting)return;
     if(current.busy){await api.dshCancel();return;}
     if(preparing||!input.value.trim()||!current.root||!current.connected)return;
-    const text=input.value,target=draftTarget(),model=select.value||null;
+    const text=input.value,target=draftTarget(),model=select.value||null,write=!!current.write;
     preparing=true;controls();
-    try{await api.dshDraft(text,target);await api.dshSend({text,model,target});}
+    try{await api.dshDraft(text,target);await api.dshSend({text,model,target,write});}
     catch(e){showError(e);}finally{preparing=false;controls();}
   }
   input.addEventListener('compositionstart',()=>composing=true);input.addEventListener('compositionend',()=>composing=false);
@@ -117,7 +163,9 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
       }
     }).catch(showError);
   };
-  openDesktop.onclick=launchDesktop;$('dsh-launch-desktop').onclick=launchDesktop;$('dsh-connect-now').onclick=()=>api.dshConnect().catch(showError);
+  openDesktop.onclick=codex?()=>{closeMenu();api.dshOpenDesktop(draftTarget()).catch(showError);}:launchDesktop;
+  $('dsh-launch-desktop').onclick=codex?()=>api.codexSetup().catch(showError):launchDesktop;
+  $('dsh-connect-now').onclick=()=>api.dshConnect().catch(showError);
   $('dsh-detach').onclick=()=>api.dshMode(dshOnly?'docked':'floating').catch(showError);
   $('dsh-close').onclick=()=>api.dshVisible(false).catch(showError);
   $('dsh-pin').onclick=()=>api.dshPin(!current.pinned).catch(showError);
@@ -153,6 +201,8 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     $('dsh-more').title=t('dsh.more');$('dsh-more').setAttribute('aria-label',t('dsh.more'));
     $('dsh-close').title=t('dsh.close');$('dsh-close').setAttribute('aria-label',t('dsh.close'));
     const minimize=host.querySelector('#dsh-minimize');if(minimize){minimize.title=t('dsh.minimize');minimize.setAttribute('aria-label',t('dsh.minimize'));}
+    conversation.setAttribute('aria-label',t('dsh.currentSession'));
+    if(!select.value&&select.options.length===1)select.options[0].textContent=t('dsh.modelPlaceholder');
     openDesktop.textContent=t('dsh.openDesktop');
     connectBar.querySelector('span').textContent=t('dsh.connectBar');
     $('dsh-launch-desktop').textContent=t('header.openDsh');

@@ -130,6 +130,42 @@ const EN={
 };
 
 const TABLES={'zh-CN':ZH,en:EN};
+
+// Provider-specific chrome only. Never substitute inside a document, title,
+// server error or any other user-supplied interpolation parameter.
+const CODEX={
+  'app.dshWindowTitle':['Codex · 当前会话','Codex · Current session'],
+  'error.busyWorkspace':['请先停止 Codex 回复，再切换工作区。','Stop the Codex reply before switching workspaces.'],
+  'error.illegalDsh':['非法导师请求。','Invalid tutor request.'],
+  'error.dshBusy':['Codex 正在回复，请稍后再发。','Wait for Codex to finish replying.'],
+  'error.connectFirst':['请先连接 Codex。','Connect to Codex first.'],
+  'dsh.title.default':['Codex 导师','Codex Tutor'],
+  'dsh.status.connecting':['正在连接 Codex…','Connecting to Codex…'],
+  'dsh.status.connected':['Codex 已连接','Codex connected'],
+  'dsh.status.closed':['Codex 已关闭，请重新连接','Codex closed. Reconnect to continue.'],
+  'dsh.status.disconnected':['Codex 已断开，请重新连接','Codex disconnected. Reconnect to continue.'],
+  'dsh.status.openDesktop':['连接本机 Codex 后即可发送','Connect to local Codex to send'],
+  'dsh.status.thinking':['Codex 正在思考','Codex is thinking'],
+  'dsh.status.replying':['Codex 正在回复','Codex is replying'],
+  'dsh.status.working':['Codex 正在处理','Codex is working'],
+  'dsh.status.stopped':['已停止回复','Reply stopped'],
+  'dsh.error.interrupted':['Codex 连接中断','Codex connection interrupted'],
+  'dsh.status.desktopRequired':['请安装并登录 Codex。','Install Codex and sign in.'],
+  'codex.lessonChanged':['当前课件已切换，请回到原课或重新点「请导师评估」。','The lesson changed. Return to the original lesson or request feedback again.'],
+  'codex.draft':['草稿 · {title}','Draft · {title}'],
+  'codex.locked':['此会话正由其他窗口使用。关闭那边的会话后再重连，或新开会话。','This chat is in use elsewhere. Close it there and reconnect, or start a new chat.'],
+  'codex.handoff':['在 Codex 中继续，返回时请重新连接。','Continue in Codex. Reconnect here when you return.'],
+  'codex.missing':['未找到 Codex。请安装 Codex CLI，或用 STG_CODEX_BIN 指定可执行文件。','Install Codex CLI or set STG_CODEX_BIN to its executable.'],
+  'codex.loginRequired':['请先登录 Codex。','Sign in to Codex first.'],
+  'codex.loginPending':['请在浏览器中完成登录。','Finish signing in through your browser.'],
+  'codex.loginFailed':['登录未完成，请重试或运行 codex login。','Sign-in failed. Try again or run codex login.'],
+  'codex.closed':['Codex 进程已退出，请重新连接。','Codex exited. Reconnect to continue.'],
+  'codex.protocol':['无法读取 Codex 响应，请更新 Codex 后重试。','Invalid response. Update Codex and retry.'],
+  'codex.timeout':['Codex 未响应 {method}，请重新连接。','Codex timed out on {method}. Reconnect to continue.'],
+  'codex.sandbox':['Codex 未启用所需的文件权限限制，请检查本机设置。','Codex could not enforce the requested file permissions. Check local settings.'],
+  'codex.retrying':['Codex 正在重试连接…','Codex is reconnecting…'],
+  'codex.effortUnavailable':['此模型不支持所选推理强度。','This model does not support that reasoning effort.'],
+};
 const STORAGE_KEY='stg-app-language';
 
 function normalize(locale){
@@ -141,7 +177,8 @@ function interpolate(template,params){
   return String(template).replace(/\{(\w+)\}/g,(all,name)=>Object.hasOwn(params,name)?String(params[name]):all);
 }
 
-function translate(locale,key,params){
+function translate(locale,key,params,provider='codex'){
+  if(provider==='codex'&&Object.hasOwn(CODEX,key))return interpolate(CODEX[key][normalize(locale)==='en'?1:0],params);
   const table=TABLES[normalize(locale)];
   const value=table[key]??ZH[key];
   return value==null?key:interpolate(value,params);

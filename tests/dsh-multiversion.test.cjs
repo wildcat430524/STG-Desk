@@ -419,7 +419,8 @@ test('DSH controller switches language cleanly in both directions and avoids dup
     getWindow: () => win,
     smokeTest: true,
     serviceFactory: () => backend,
-    translate: (key, params) => localization.translate(locale, key, params),
+    provider: 'dsh',
+    translate: (key, params) => localization.translate(locale, key, params, 'dsh'),
   });
   t.after(() => controller.dispose());
   const call = (name, ...args) => handlers.get(name)({ sender: win.webContents, senderFrame: win.webContents.mainFrame }, ...args);

@@ -1,0 +1,51 @@
+/* Match the existing warm/classic theme in the dock and the floating window. */
+#dsh-host .codex-options {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin:0 0 7px;
+  color:var(--ink-muted);
+  font-size:12px;
+}
+#dsh-host .codex-options label {
+  display:flex;
+  align-items:center;
+  gap:3px;
+  min-width:0;
+  white-space:nowrap;
+}
+#dsh-host .codex-options select {
+  font:inherit;
+  color:inherit;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:7px;
+  cursor:pointer;
+  padding:4px 2px;
+  max-width:100%;
+}
+#dsh-host .codex-options select:hover { background:var(--s2); }
+#dsh-host .codex-options select:focus-visible { outline:2px solid var(--accent-bg); }
+#dsh-host .codex-options select option { background:var(--s-elev); color:var(--ink); }
+#dsh-host .codex-options [data-write="true"] {
+  color:var(--accent-text);
+  background:var(--accent-soft);
+  border-color:var(--hair-strong);
+}
+#dsh-host .codex-options [hidden], #dsh-host .dsh-connect-bar button[hidden] { display:none!important; }
+#dsh-host .codex-options svg { flex:none; }
+#dsh-host .codex-options:has([data-write="true"]) #codex-effort-label { display:none; }
+#dsh-host .codex-options { container-type:inline-size; }
+@container (max-width:335px) {
+  #codex-effort-label { display:none; }
+}
+#dsh-host[data-tutor="codex"] .dsh-connect-bar span { flex:1 1 110px; overflow-wrap:anywhere; }
+#dsh-host[data-tutor="codex"] .dsh-empty > span {
+  width:max-content;
+  padding-inline:14px;
+  height:42px;
+  white-space:nowrap;
+  font:600 16px/1 "Segoe UI",sans-serif;
+}
+#dsh-host[data-tutor="codex"] .dsh-logo { font:600 13px/1 ui-monospace,monospace; }

@@ -10,14 +10,14 @@ const labels={
   zh:{
     title:'理解地图',root:'主线',branch:'支线',retell:'复述',current:'当前',untitled:'导师对话',
     colors:'标记颜色',clear:'取消标记',close:'关闭理解地图',
-    empty:'这个学习空间还没有对话。连接 DSH 后即可在这里查看导师对话。',
+    empty:'这个学习空间还没有对话。连接导师后即可在这里查看对话。',
     hint:'拖动画布查看各条支线，点击节点回到对应对话。',
     count:(n,b,r)=>`${n} 段对话 · ${b} 条支线 · ${r} 次复述`,
   },
   en:{
     title:'Inquiry map',root:'Main',branch:'Branch',retell:'Recall',current:'Current',untitled:'Tutor chat',
     colors:'Tag with a color',clear:'Clear color',close:'Close inquiry map',
-    empty:'No chats in this workspace yet. Connect to DSH to see your tutor chats here.',
+    empty:'No chats in this workspace yet. Connect to your tutor to see chats here.',
     hint:'Drag to pan. Select a card to return to that chat.',
     count:(n,b,r)=>`${n} chat${n===1?'':'s'} · ${b} branch${b===1?'':'es'} · ${r} recall${r===1?'':'s'}`,
   },

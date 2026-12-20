@@ -28,6 +28,19 @@ test('branch links and colors are local to the normalized workspace and never st
   assert.equal(readSessionTree(root,storage).main,undefined);
 });
 
+test('restoring an unsent Codex draft preserves its color, parent and child links',async()=>{
+  const {moveInquiry,recordInquiry,markInquiry,readSessionTree}=await tree,storage=memory();
+  recordInquiry({root,sessionId:'step',parentId:'main',kind:'branch'},storage);
+  recordInquiry({root,sessionId:'recall',parentId:'step',kind:'retell'},storage);
+  markInquiry(root,'step','rose',storage);
+  moveInquiry(root,'step','restored',storage);
+  const result=readSessionTree(root,storage);
+  assert.equal(result.step,undefined);
+  assert.equal(result.restored.color,'rose');
+  assert.equal(result.restored.parentId,'main');
+  assert.equal(result.recall.parentId,'restored');
+});
+
 test('layout uses visible DSH sessions only, restores hidden ancestry and does not overlap cards',async()=>{
   const {layoutInquiryMap}=await tree;
   const links={

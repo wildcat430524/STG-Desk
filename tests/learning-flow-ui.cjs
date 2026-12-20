@@ -1,4 +1,4 @@
-// Real Electron renderer and file I/O. Only the external DSH transport is replaced.
+// Real Electron renderer and file I/O. Only the external Codex transport is replaced.
 const {app}=require('electron');
 const fs=require('node:fs/promises');
 const path=require('node:path');
@@ -19,12 +19,12 @@ class TestService{
   async send(){sends++;throw new Error('Unexpected automatic send');}
   async close(){}
 }
-require('../lib/dsh-desktop-service.cjs').DshDesktopService=TestService;
+require('../lib/codex-service.cjs').CodexService=TestService;
 const smoke=require.resolve('../electron/smoke.cjs');
 require.cache[smoke]={id:smoke,filename:smoke,loaded:true,exports:async win=>{
   const base=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'stg-flow-')));
   const root=path.join(base,'Python 入门');
-  const out=path.join(__dirname,'artifacts/desk-0327');
+  const out=process.env.STG_SMOKE_OUTPUT||path.join(__dirname,'artifacts/learning-flow');
   await fs.mkdir(out,{recursive:true});
   const dir='我的学习/学科/Python/01-认识变量/';
   const guide=dir+'01_教学引导.md',answer=dir+'01_学生回答.md';
@@ -123,6 +123,7 @@ require.cache[smoke]={id:smoke,filename:smoke,loaded:true,exports:async win=>{
     await input('#answer-0','这是我的新尝试。');await click('#assess');
     await wait(q('#dsh-input')+'.value.includes("正式评估")');
     const assessment=(await state()).draft;
+    assert.equal((await state()).write,true);
     assert.ok(assessment.includes(answer)&&assessment.includes(guide)&&assessment.startsWith('请用简单的例子。'));
     const saved=await fs.readFile(path.join(root,answer),'utf8');
     for(const msg of ['这是我的新尝试。','先用 x 的旧值计算 2 + 1，得到 3，再把 3 赋给 x。','试试看交换次序。'])assert.equal(saved.split(msg).length,2);
@@ -131,6 +132,7 @@ require.cache[smoke]={id:smoke,filename:smoke,loaded:true,exports:async win=>{
     assert.equal(await fs.readFile(path.join(root,answer),'utf8'),saved);
     await click('[data-hint="0"]');await wait(q('#dsh-input')+'.value.includes("提示")');
     assert.ok(!(await state()).draft.includes('正式评估'));
+    assert.equal((await state()).write,false);
     assert.equal(connections,0);
     await js('window.stg.dshConnect()');
     await selectQuote();await click('[data-inquiry="ask"]');

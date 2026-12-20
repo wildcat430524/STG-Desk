@@ -2,71 +2,88 @@
 
 # STG Desk
 
-**在 Windows 上，左边读课，右边答题。离开一会儿，回来接着写。**
+**左边读课，右边作答。卡在某一步，就选中那句话问 Codex。**
 
-[下载 Windows x64 便携版](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe) · [更新说明](docs/releases/v0.3.29.md) · [示例课件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip) · [English](README.en.md)
+[**下载 Windows x64 便携版**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [更新说明](docs/releases/v0.4.0.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [English](README.en.md)
 
-[![最新版本](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&label=Windows&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
+[![版本](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![构建状态](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-357057?style=flat-square)](LICENSE)
 
 </div>
 
-STG Desk 是一款本地学习工作台。打开 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 学习文件夹，就能对照讲义做题、查看以前的回答和导师反馈。普通 Markdown 笔记也能直接打开、搜索文件和编辑。阅读、作答和保存都能离线使用。
+STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 课程，就能对照讲义做题，翻看自己的原答和导师的反馈。普通 Markdown 笔记也能直接打开、搜索和编辑。**阅读、作答和保存都能离线完成。v0.4.0 默认用 Codex 提供可选的 AI 辅导。**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desk-zh-night.png">
-  <img alt="Python 变量课。左侧是讲义和示例代码，右侧已完成两题并保存本轮答案。" src="docs/screenshots/desk-zh-lesson.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/codex-zh-night.png">
+  <img src="docs/screenshots/codex-zh-day.png" width="100%" alt="Python 变量课。左侧按步骤演示赋值，中间写出预测结果，右侧向 Codex 追问等号的含义。">
 </picture>
+
+<sub>在同一页弄懂 <code>x = x + 1</code>。截图来自 v0.4.0 桌面程序，课件与导师对话均为演示内容。<a href="docs/screenshots/codex-zh-day.png">日间</a> · <a href="docs/screenshots/codex-zh-night.png">夜间</a></sub>
 
 ## 先试一节课
 
-1. 下载 [STG-Desk-0.3.29-Windows.exe](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe)，双击运行。无需安装 Node.js，也无需登录。
-2. 点 **试读一节示例课**，打开内置的 Python 变量课。已有课程就点 **选择学习文件夹**，或把包含 `我的学习` 的文件夹拖进窗口。
-3. 在右侧回答第一题，点 **下一题**。想看之前写过什么，切到 **作答记录**，再回到 **本轮作答**。
-4. 按 `Ctrl+S` 或点 **保存本轮作答**。看到「本轮作答已保存」后，打开 **学生回答** 就能读到写入的内容。
+1. 双击下载的 `STG-Desk-0.4.0-Windows.exe`。免安装，试读无需登录。
+2. 在首页点 **试读一节示例课**，打开内置的 Python 变量课。已有课程就点 **选择学习文件夹**，选中包含 `我的学习` 的那一层。
+3. 在右侧写下第一题的答案，切到下一题。按 `Ctrl+S` 或点 **保存本轮作答**，再打开 **学生回答**，就能看到刚写进 Markdown 的内容。
+4. 卡住时点 **给点提示**。想让导师看完本轮答案再点评，点 **请导师评估**。两种操作都会先生成草稿，检查后再发送。
 
-> **「草稿已保留」表示这台电脑记住了输入。** 如果接下来要换设备、换工具或请导师读文件，先按 `Ctrl+S` 把修改写进 Markdown。保存答案后，掌握进度仍以学习档案中的评估记录为准。
+> **准备换设备或换工具？** 先确认界面显示「本轮作答已保存」。草稿留在当前电脑，保存后的答案才会随学习文件夹一起移动。掌握进度以学习档案中的评估记录为准。
 
-## 中途离开，回来接着学
+## 用 Codex 辅导这一课
 
-| 想做什么 | 怎么操作 |
-| --- | --- |
-| 回首页 | 点左上角 **首页** 或按 `Alt+Home`。专注模式和独立文档窗口的标题栏也有入口。 |
-| 回到上一页 | 在首页点 **继续学习** 或按 `Esc`。刚才的题目、输入和阅读位置都会保留，查看进度时也能原路返回。 |
-| 找一节课或一份笔记 | 按 `Ctrl+K`，输入课程名或文件路径中的关键词。用 ↑ ↓ 选择，按 Enter 打开。 |
-| 跳到讲义中的某一节 | 点标题旁的 **目录**，选择小节。点 **跳到作答框** 可以直接开始输入。 |
-| 在题目之间移动 | 在作答区按 `Alt+←` 或 `Alt+→`。题号旁的勾表示已经填写。 |
-| 对照旧轮次 | 用轮次菜单打开之前的讲义和反馈。回到本轮后再继续作答。 |
-| 小屏幕上专心写 | 在 **教学** 和 **本轮作答** 间切换，或点 **专注作答**。按 `Esc` 退出专注。 |
+打开课程后点右上角 **打开 Codex**。Desk 会查找本机的 Codex 并使用它的登录状态。如果出现 **登录 Codex**，请在浏览器里完成登录。模型和推理强度取自当前账号可用的选项。
+
+| 你想做什么 | 在哪里操作 | 默认文件权限 |
+| --- | --- | --- |
+| 问清一段话 | 选中原文追问，或另开支线，回来继续主线 | 只读 |
+| 自己先做一遍 | 在题目下点 **给点提示**，或用 **闭卷复述** 检查理解 | 只读 |
+| 请导师批改 | 点 **保存并请导师评估**，已保存时点 **请导师评估**。发送后可在 **作答记录** 看写回的反馈 | 可写入学习目录 |
+| 从零开始学 | 打开空文件夹，写下学习目标。点 **帮我理清目标** 先聊一聊，或点 **直接开始** 准备第一课 | 理清目标只读，直接开始可写 |
+
+**发送前看一眼权限。** 「可写入学习目录」允许 Codex 在这一轮修改整个学习文件夹。只想在聊天里听解释，就切回「只读」。发送写入请求前，Desk 会备份当前关联的讲义、回答、学习档案和课程路线。其他文件请自行备份。
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/desk-zh-home.png" alt="首页可以继续上次的 Python 课或切换课程"></td>
-    <td width="50%"><img src="docs/screenshots/desk-zh-search.png" alt="搜索变量，同时找到教学引导与学生回答"></td>
+    <td width="50%"><a href="docs/screenshots/codex-zh-feedback.png"><img src="docs/screenshots/codex-zh-feedback.png" alt="输入框中待发送的评估请求，上方可切换文件权限"></a></td>
+    <td width="50%"><a href="docs/screenshots/codex-zh-home.png"><img src="docs/screenshots/codex-zh-home.png" alt="首页可继续 Python 课，或选择另一个学习文件夹"></a></td>
   </tr>
   <tr>
-    <td>首页保留刚才打开的课程和页面。</td>
-    <td>按 Ctrl+K，可以一起找课程、笔记和最近打开的文件夹。</td>
+    <td>评估请求先放进输入框。可以改要求、改权限，也可以暂时不发。</td>
+    <td>按 <code>Alt+Home</code> 回首页，再点「继续学习」回到刚才那道题。</td>
   </tr>
 </table>
 
-## 阅读、复习和备份
+### 对话、账号与隐私
 
-- **阅读设置** 可以预览字号、行距和正文宽度。点取消或按 `Esc` 恢复原来的排版。暖纸和经典两套主题都有日间、夜间模式。[查看设置](docs/screenshots/desk-zh-reading.png) · [查看夜间界面](docs/screenshots/desk-zh-night.png)
-- **闭卷复述** 让你先合上讲义，用自己的话解释一个概念。遇到值得回看的图解，可以收藏到 **思维模型**，按课程查找。
-- **历史版本** 可以先看原文，再确认恢复。回答文件的入口在 **完整文档 → 历史版本**。恢复前先保存当前修改。
-
-| 内容 | 保存位置 |
-| --- | --- |
-| 讲义、回答和学习档案 | 原学习文件夹里的 Markdown 文件。保存前会检查磁盘版本。 |
-| 历史版本 | 学习文件夹内的 `.stg-desk/backups/`。每份文档默认保留 20 个版本，可设为 5–100 个。 |
-| 未保存的输入和界面偏好 | 本机应用数据目录。只复制学习文件夹时，这些内容不会跟着移动。 |
+- 在 **更多** 中切换当前文件夹的会话或开新对话。侧栏可以弹成 **独立小窗**，回复过程中可以点 **停止回复**。已有消息的对话可选 **更多 → 在 Codex 中继续**，需要桌面端支持 [Codex 会话链接](https://learn.chatgpt.com/docs/reference/commands#deep-links)。回到 Desk 后点 **重新连接**。
+- Desk 通过本机 [Codex App Server](https://developers.openai.com/codex/app-server/) 通信。**只读模式也会发送课程内容。** 点击发送后，Codex 会收到问题和本课相关的已保存文档，可能包括讲义、作答、学习档案和课程规则。请使用可信的学习文件夹，发送前移走不应分享的内容。
+- Codex 管理登录和对话。Desk 在本机单独保存会话标识、输入草稿和偏好，不保存 Codex 登录凭据。模型请求会计入当前账号用量。请使用自己的账号，遵守用量限制。
+- 根据 [OpenAI 的认证说明](https://learn.chatgpt.com/docs/app-server#auth-endpoints)，本地或开源应用可以继续使用这种认证，商业或托管服务不得使用。STG Desk 是独立开源项目。
 
 <details>
-<summary><strong>为什么右侧没有作答区？</strong></summary>
+<summary><strong>找不到 Codex、会话被占用，或想继续用原来的 DSH？</strong></summary>
 
-普通 Markdown 文件可以直接阅读和编辑。要用分栏作答，打开配有学生回答文件的教学引导。一个最小的课程目录如下。
+- 如果提示 **未找到 Codex**，安装 [Codex CLI](https://developers.openai.com/codex/cli/) 后重新打开 Desk。若使用自定义安装位置，将环境变量 `STG_CODEX_BIN` 设为 `codex.exe` 的绝对路径。
+- 如果**会话正在其他窗口使用**，可先查看记录，等原窗口释放会话后重新连接，或在当前文件夹开一个新会话。
+- **从 v0.3.x 升级**时可以直接沿用课程目录和 Markdown 文件。Codex 与 DSH 的会话和草稿分别保存。需要原导师时，完全退出 Desk，设置环境变量 `STG_TUTOR_PROVIDER=dsh` 后重新启动。移除该变量即可恢复 Codex。
+
+</details>
+
+## 查找、复习与恢复
+
+| 操作 | 方法 |
+| --- | --- |
+| 找课程和笔记 | `Ctrl+K` 搜索，↑ ↓ 移动，Enter 打开。文档标题旁的 **目录** 可跳到小节。 |
+| 切换题目 | 在作答区按 `Alt+←` 或 `Alt+→`。想只看一道题，点 **专注作答**，按 `Esc` 返回。 |
+| 回看思路 | 在 **作答记录** 对照原答与反馈。用轮次菜单复习旧题，回到本轮继续写。 |
+| 复习图解 | 放大图解，逐步查看。收藏到 **思维模型** 后，可以合上讲义先复述。 |
+| 恢复旧版 | 在 **完整文档 → 历史版本** 预览答案再恢复。备份在 `.stg-desk/backups/`，每份文档默认保留 20 版，可调为 5–100 版。 |
+
+<details>
+<summary><strong>为什么打开笔记后没有作答区？</strong></summary>
+
+普通 Markdown 和 TXT 文件可以直接读写。分栏作答需要一份教学引导和配套的学生回答。中英文课程都沿用下面的文件名。
 
 ```text
 StepsToGreat/
@@ -77,37 +94,22 @@ StepsToGreat/
       └─ 01_学生回答.md
 ```
 
-同一课的两份文件放在一起，沿用配对文件名。英文课可以使用英文标题和交接内容，目录和文件名保持原样。参见 [内置示例](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以下载并解压 [EditorShowcase](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip)，再选择解压后的文件夹。
+参考 [内置示例课](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以解压 [EditorShowcase 示例包](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-EditorShowcase.zip)，再选择解压后的文件夹。
 
-</details>
-
-## 可选的 AI 导师
-
-v0.3.29 的导师入口连接本机 **DeepSeek Harness（DSH）**。需要反馈时，打开 DSH 桌面端，再点工作台右上角的 **打开 DSH**。点 **保存并请导师评估** 会先保存答案，再把请求放进输入框。检查内容后由你发送。使用导师服务时，相关课程内容会随请求提供给导师。
-
-- 点小窗的 **×** 关闭后，再打开 DSH 会回到右侧栏，未发送的文字仍在。只想暂时收起小窗就点 **最小化**，下次会恢复小窗。
-- 在小窗的 **更多 → 首页** 可以回到主窗口，小窗会最小化。
-- 如果平时使用 [dsh-stg](https://github.com/wildcat430524/dsh-stg)，先保存，再用另一端打开同一份学习文件夹。两端可接着读写课程文件，对话和本地草稿各自保留。
-
-<details>
-<summary><strong>连接设置与相关项目</strong></summary>
-
-Desk 会在本机查找 DSH 桌面服务。自定义环境可用 `STG_DSH_DESKTOP_URL` 指定本机服务地址，用 `DSH_HOME` 指定配置目录。模型和账号由 DSH 管理。
-
-想从一门新课开始，可以用 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 创建学习文件夹，也可以在支持 Agent Skills 的客户端使用 [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill)。
+还可以用 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 建课，在支持技能的客户端使用 [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill)，或在 DeepSeek Harness 中用 [dsh-stg](https://github.com/wildcat430524/dsh-stg) 继续学。换工具前先保存。
 
 </details>
 
 ## 下载校验与开发
 
-Windows 便携版未签名。可在 [发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29) 下载 [SHA256SUMS.txt](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/SHA256SUMS.txt)，在下载目录运行下面的命令，对照同名文件的 SHA-256 值。
+Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.0) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.3.29-Windows.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.0-Windows.exe
 ```
 
 <details>
-<summary><strong>从源码运行和测试</strong></summary>
+<summary><strong>从源码运行、测试和打包</strong></summary>
 
 推荐 Node.js 24，与 Windows CI 一致。
 
@@ -121,12 +123,16 @@ npm start
 | 命令 | 用途 |
 | --- | --- |
 | `npm test` | 运行单元测试 |
-| `npm run test:desktop` | 构建界面，用临时工作区测试导入、编辑、保存和多窗口操作 |
-| `npx electron tests/study-desk-ui.cjs` | 构建后验证首页往返、快捷键、草稿、排版和历史版本 |
-| `npm run dist` | 在 `release/` 下生成 Windows 便携版 |
+| `npm run test:desktop` | 在临时工作区测试导入、编辑、保存和多窗口操作 |
+| `npm run test:learning` | 用模拟导师验证作答、评估草稿、支线与复习 |
+| `npm run test:codex` | 模拟 Codex 接口，验证登录、模型、推理强度、停止回复、浮窗和会话接续 |
+| `npm run test:codex:live` | 用临时课件发送两次真实请求，验证答疑和评估写回。**会消耗额度** |
+| `npm run dist` | 在 `release/` 生成 Windows 便携版 |
 
-界面在 [src](src)，桌面窗口与文件访问在 [electron](electron)，课程解析与保存逻辑在 [lib](lib)。另见 [编辑器设计记录](docs/editor-research.md) 和 [渲染说明](docs/editor-rendering-handoff.md)。
+界面在 [src](src)，窗口和文件访问在 [electron](electron)，课程解析、备份和 Codex 通信在 [lib](lib)。另见 [编辑器设计](docs/editor-research.md) 和 [渲染说明](docs/editor-rendering-handoff.md)。
 
 </details>
 
-欢迎[反馈问题](https://github.com/wildcat430524/STG-Desk/issues)或提交 Pull Request。项目代码采用 [MIT 许可证](LICENSE)，第三方组件见 [许可声明](THIRD-PARTY-NOTICES.md)。
+欢迎[报告问题](https://github.com/wildcat430524/STG-Desk/issues)。请注明 Desk 版本与复现步骤，分享截图前遮掉账号、路径和课程隐私。
+
+[MIT 许可证](LICENSE) · [第三方组件声明](THIRD-PARTY-NOTICES.md)

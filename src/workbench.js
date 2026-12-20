@@ -232,7 +232,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
       profile:state.learning?.profilePath,
     };
   }
-  async function stageRequest(text,{branch,kind='branch',title,quote}={}){
+  async function stageRequest(text,{branch,kind='branch',title,quote,intent}={}){
     const root=state.workspace.root;
     let target=await api.dshState();
     if(target.root!==root)throw Error(t('study.sessionChanged'));
@@ -246,7 +246,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
       if(target.root!==root||!target.sessionId||target.sessionId===parentId)throw Error(t('study.sessionChanged'));
       recordInquiry({root,sessionId:target.sessionId,parentId,kind,title,quote});
     }
-    await api.dshPrepare({text,root,sessionId:target.sessionId});
+    await api.dshPrepare({text,root,sessionId:target.sessionId,intent});
     if(document.body.classList.contains('answer-focused'))setAnswerFocused(false);
     if($('#document-focus').getAttribute('aria-pressed')==='true')$('#document-focus').click();
     await api.dshVisible(true,{connect:false});
@@ -267,7 +267,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
       if(!context.question)throw Error(t('study.writeFirst'));
     }
     const prompt=tutorPrompt(intent,context,i18n.locale);
-    await stageRequest(prompt,{branch:intent==='branch',title:quote?.slice(0,64),quote});
+    await stageRequest(prompt,{intent,branch:intent==='branch',title:quote?.slice(0,64),quote});
   }
   if(!documentOnly&&api)mountQuoteActions({t,ask:(intent,quote,fromAnswer)=>guarded(()=>askTutor(intent,{quote,fromAnswer}))});
   function startBlindRetell(){

@@ -1,4 +1,4 @@
-// Desk only prepares a message. The DSH composer owns the decision to send.
+// Desk prepares a draft. The learner decides when to send it.
 const requests={
   start:['请从我的具体问题直接开始，先给一个能动手的小例子和第一步练习。','Start with my question. Give me a small worked example and a first exercise.'],
   clarify:['帮我理清学习目标。每次只问一个影响起点的必要问题，等我回答后再继续。','Help me clarify my goal. Ask one question at a time to find my starting point and wait for my reply.'],

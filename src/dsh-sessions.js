@@ -1,20 +1,21 @@
 import {i18n} from './i18n.js';
 import './dsh-sessions.css';
+import {moveInquiry} from './session-tree.mjs';
 
 const labels={
   zh:{
     conversations:'导师对话',hidden:'已移出',hide:'移出',restore:'恢复',current:'当前',
     search:'搜对话标题',empty:'没有匹配的对话',none:'没有已移出的对话',
-    note:'仅从 STG Desk 移出，DSH 中的原对话和草稿都会保留。',
-    confirm:title=>`从 STG Desk 移出「${title}」？可在「已移出」中恢复，DSH 原对话和本地草稿都会保留。`,
+    note:'只在 STG Desk 中隐藏。原对话和本地草稿都会保留。',
+    confirm:title=>`从 STG Desk 移出「${title}」？可在「已移出」中恢复，原对话和本地草稿都会保留。`,
     map:'理解地图',
     stages:['全部','学习中','待复习','已结束'],phase:'学习状态',pin:'置顶',unpin:'取消置顶',
   },
   en:{
     conversations:'Tutor chats',hidden:'Hidden',hide:'Hide',restore:'Restore',current:'Current',
     search:'Search chat titles',empty:'No matching conversations',none:'No hidden conversations',
-    note:'Hidden only in STG Desk. Chats in DSH and local drafts are kept.',
-    confirm:title=>`Hide “${title}” in STG Desk? Restore it from Hidden at any time. Your DSH chat and local draft will be kept.`,
+    note:'Hidden only in STG Desk. The original chats and local drafts are kept.',
+    confirm:title=>`Hide “${title}” in STG Desk? Restore it from Hidden at any time. Your chat and local draft will be kept.`,
     map:'Inquiry map',
     stages:['All','Learning','Review','Finished'],phase:'Study status',pin:'Pin',unpin:'Unpin',
   },
@@ -54,7 +55,20 @@ export function mountSessionMenu({menu,api,onSelect,onError,onMap}){
   }
   window.addEventListener('storage',e=>{if(e.key===storageKey())render();});
 
+  let remapped;
   function render(){
+    if(current.remapped&&current.remapped.id!==remapped){
+      const {old,id}=current.remapped;
+      remapped=id;
+      try{
+        moveInquiry(current.root,old,id);
+        const labels=labelsForRoot();
+        if(labels.has(old)){
+          labels.set(id,labels.get(old));labels.delete(old);
+          localStorage.setItem(storageKey(),JSON.stringify([...labels]));
+        }
+      }catch(error){onError(error);}
+    }
     const strings=copy(),archived=current.archivedSessions||[];
     const query=search.value.trim().toLocaleLowerCase();
     const tags=labelsForRoot();

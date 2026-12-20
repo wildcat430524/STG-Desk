@@ -88,10 +88,12 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
     return template.content;
   }
   const roleLabel=role=>role==='user'?t('dsh.roleYou'):role==='error'?t('dsh.roleError'):t('dsh.roleAssistant');
-  const clearVisuals=entry=>{
-    entry.bookmarks?.clear();
-    for(const fn of entry.visualCleanups){try{fn();}catch{}}
-    entry.visualCleanups=[];
+  const clearVisuals=(entry,from=0)=>{
+    for (const {card} of entry.visuals.splice(from)) {
+      entry.bookmarks.delete(card);
+      card._dshvCleanup?.();
+      card.remove();
+    }
   };
   let savedCatalog=new Map(),catalogRequest=0;
   const catalogKey=payload=>payload?`${payload.kind}\0${payload.title.trim()}\0${payload.svg.trim()}`:'';
@@ -128,7 +130,7 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
         const label=document.createElement('small'),body=document.createElement('div'),visualsBox=document.createElement('div'),actions=document.createElement('div');
         body.className='dsh-message-text';visualsBox.className='dsh-visuals hidden';actions.className='dsh-message-actions';
         const copy=document.createElement('button');copy.type='button';copy.dataset.copyMessage='';copy.textContent=t('dsh.copy');copy.setAttribute('aria-label',t('dsh.copyAria'));actions.append(copy);
-        node.append(label,body,visualsBox,actions);entry={node,label,body,visualsBox,visualKey:'',visualCleanups:[],bookmarks:new Map(),actions};entries.set(key,entry);
+        node.append(label,body,visualsBox,actions);entry={node,label,body,visualsBox,visuals:[],bookmarks:new Map(),actions};entries.set(key,entry);
       }
       if(entry.node!==cursor)messages.insertBefore(entry.node,cursor);else cursor=cursor.nextSibling;
       const role=message.role==='user'?'user':message.role==='error'?'error':'assistant';
@@ -139,17 +141,23 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
         entry.node.className=`dsh-message ${role}`;entry.label.textContent=roleLabel(role);entry.body.className=`dsh-message-text ${role==='user'?'':'markdown-body'}`;
         if(role==='user'){
           const template=document.createElement('template');template.innerHTML=escape(text).replace(/\n/g,'<br>');patchChildren(entry.body,template.content);
-          if(entry.visualKey){clearVisuals(entry);entry.visualKey='';entry.visualsBox.replaceChildren();entry.visualsBox.classList.add('hidden');}
+          clearVisuals(entry);
+          entry.visualsBox.classList.add('hidden');
+          entry.cleanedText=null;
         }else{
           const parsed=role==='assistant'?extractVisualsFromText(text,{chat:true,final:!streaming,pendingText:t('visual.pending')}):{cleanedText:text,visuals:[]};
-          patchChildren(entry.body,markdown(parsed.cleanedText,state.contextPath||''));
-          const nextVisualKey=JSON.stringify(parsed.visuals);
-          if(entry.visualKey!==nextVisualKey){
-            clearVisuals(entry);
-            entry.visualKey=nextVisualKey;
-            entry.visualsBox.replaceChildren();
-            if(parsed.visuals.length){
-              parsed.visuals.forEach(item=>{
+          if (entry.cleanedText!==parsed.cleanedText || entry.path!==state.contextPath) {
+            patchChildren(entry.body,markdown(parsed.cleanedText,state.contextPath||''));
+            entry.cleanedText=parsed.cleanedText;
+          }
+          // Completed markers keep their object identity. Reuse their live DOM
+          // and current steps while a subsequent diagram is still streaming.
+          let keep=0;
+          while (keep<entry.visuals.length && entry.visuals[keep].item===parsed.visuals[keep]) keep++;
+          if (keep!==entry.visuals.length || keep!==parsed.visuals.length) {
+            clearVisuals(entry,keep);
+            for (let i=keep; i<parsed.visuals.length; i++) {
+                const item=parsed.visuals[i];
                 const payload=visualBookmarkPayload(item);
                 const cKey=catalogKey(payload);
                 const card=createVisualCardElement(item,{
@@ -173,11 +181,10 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
                   }:null,
                 });
                 if(payload)entry.bookmarks.set(card,cKey);
-                if(card._dshvCleanup)entry.visualCleanups.push(card._dshvCleanup);
+                entry.visuals.push({item,card});
                 entry.visualsBox.append(card);
-              });
-              entry.visualsBox.classList.remove('hidden');
-            }else entry.visualsBox.classList.add('hidden');
+            }
+            entry.visualsBox.classList.toggle('hidden',!parsed.visuals.length);
           }
         }
         entry.actions.hidden=role==='error';entry.text=text;entry.role=role;entry.path=state.contextPath;entry.streaming=streaming;
@@ -185,7 +192,7 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
       }
     });
     for(const [key,entry] of entries)if(!alive.has(key)){clearVisuals(entry);entry.node.remove();entries.delete(key);}
-    if(!list.length&&!messages.querySelector('.dsh-empty'))messages.innerHTML=`<div class="dsh-empty"><span>DSH</span><h3>${t('dsh.emptyTitle')}</h3><p>${state.root?t('dsh.emptyAsk'):t('dsh.emptyImport')}</p></div>`;
+    if(!list.length&&!messages.querySelector('.dsh-empty'))messages.innerHTML=`<div class="dsh-empty"><span>${t('dsh.roleAssistant')}</span><h3>${t('dsh.emptyTitle')}</h3><p>${state.root?t('dsh.emptyAsk'):t('dsh.emptyImport')}</p></div>`;
     follow();
   },
   // Relabel already-rendered chrome without rebuilding message bodies, which

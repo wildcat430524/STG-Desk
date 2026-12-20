@@ -5,7 +5,8 @@ const os=require('node:os');
 const path=require('node:path');
 const {EventEmitter}=require('node:events');
 const {Workspace}=require('../lib/workspace.cjs');
-const attach=require('../electron/dsh-controller.cjs');
+const attachController=require('../electron/dsh-controller.cjs');
+const attach=options=>attachController({...options,provider:'dsh'});
 
 class FakeWindow extends EventEmitter{
   constructor(options={}){super();this.options=options;this.webContents={mainFrame:{},send(){},setWindowOpenHandler(){},on(){}};}
@@ -13,7 +14,7 @@ class FakeWindow extends EventEmitter{
   minimize(){this.minimized=true;}isMinimized(){return !!this.minimized;}restore(){this.minimized=false;}
 }
 
-async function tutorFixture(t,legacyDraft){
+async function tutorFixture(t,legacyDraft,provider='dsh'){
   const home=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'stg-tutor-')));
   const storage=path.join(home,'dsh-conversations.json');
   const first=path.join(home,'a'),second=path.join(home,'b');
@@ -43,8 +44,8 @@ async function tutorFixture(t,legacyDraft){
     async dispose(){},
   };
   const start=()=>{
-    controller=attach({
-      app:{getPath:()=>home},
+    controller=attachController({
+      provider,app:{getPath:()=>home},
       ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},BrowserWindow:FakeWindow,
       workspace,getWindow:()=>window,
       serviceFactory:({onEvent})=>{events=onEvent;return backend;},
@@ -61,6 +62,42 @@ async function tutorFixture(t,legacyDraft){
     state:()=>controller.state,
   };
 }
+
+test('Codex isolates legacy chats, checks write mode on send, and restores failed drafts across restart',async t=>{
+  const f=await tutorFixture(t,'旧导师草稿','codex');
+  const {first,open,call,state,backend,emit}=f;
+  await open(first);
+  assert.equal(state().draft,'');
+  assert.equal(state().provider,'codex');
+  assert.match(state().status,/Codex/);
+  backend.getModels=async()=>({models:[{id:'m',efforts:['high','max']}],selectedModel:'m',effort:'high',sessions:[{id:'s'}],sessionId:'s'});
+  backend.selectModel=async({effort})=>({effort});
+  await call('dsh-prepare',{root:first,text:'提交评估',intent:'assess'});
+  assert.equal(state().write,true);
+  await call('dsh-connect');
+  const target={root:first,sessionId:'s'};
+  await assert.rejects(call('codex-effort','unknown',target),/推理/);
+  await call('codex-effort','max',target);
+  await assert.rejects(call('dsh-send',{target,text:'提交评估',write:false}),/已切换/);
+  let sent;
+  backend.send=async options=>{sent=options;return {sessionId:'s',requestId:'x'};};
+  await call('dsh-send',{target,text:'提交评估',write:true});
+  assert.equal(sent.write,true);
+  assert.equal(sent.effort,'max');
+  assert.equal(state().write,false);
+  assert.equal(state().busy,true);
+  await assert.rejects(call('codex-access',true,target),/切换会话/);
+  emit({type:'sync',cwd:first,sessionId:'s',busy:false,failed:true,messages:[{role:'error',text:'bad'}]});
+  assert.equal(state().draft,'提交评估');
+  await call('dsh-prepare',{...target,text:'只要提示',intent:'hint'});
+  assert.equal(state().write,false);
+  await f.restart();await open(first);
+  assert.equal(state().draft,'只要提示');
+  assert.equal(state().effort,'max');
+  assert.equal(JSON.parse(await fs.readFile(f.storage,'utf8'))[first].draft,'旧导师草稿');
+  const codex=JSON.parse(await fs.readFile(path.join(path.dirname(f.storage),'codex-conversations.json'),'utf8'));
+  assert.equal(Object.hasOwn(codex[first],'messages'),false);
+});
 
 test('Offline tutor requests replace only their unedited span, preserve surrounding user text and require an explicit connection',async t=>{
   const {first,second,open,restart,call,calls,state}=await tutorFixture(t,'手写笔记');

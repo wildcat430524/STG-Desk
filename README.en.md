@@ -2,112 +2,114 @@
 
 # STG Desk
 
-**Read a lesson on the left, work through questions on the right, and pick up where you left off.**
+**Read a lesson, write your answer and ask Codex about the line that tripped you up.**
 
-[Download for Windows x64](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe) · [Release notes](docs/releases/v0.3.29.md) · [Sample workspace](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip) · [简体中文](README.md)
+[**Download for Windows x64**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [Release notes](docs/releases/v0.4.0.md) · [Checksums](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [简体中文](README.md)
 
-[![Latest release](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&label=Windows&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
-[![Windows build](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-357057?style=flat-square)](LICENSE)
 
 </div>
 
-STG Desk is a Windows app for studying from local files. Open a [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) folder to practice alongside your notes and review earlier answers and feedback. You can also open an ordinary Markdown folder, find a file and edit it. Reading, writing and saving work offline.
+STG Desk is a Windows app for studying from a local folder. Open a [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) course to work through exercises alongside the lesson and revisit your answers and feedback. You can also search and edit ordinary Markdown notes. **Reading, writing and saving work offline. Version 0.4.0 uses Codex as the default tutor when you want help.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desk-en-night.png">
-  <img alt="A Python lesson on variables beside a saved two-question exercise and a highlighted code answer" src="docs/screenshots/desk-en-lesson.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/codex-en-night.png">
+  <img src="docs/screenshots/codex-en-day.png" width="100%" alt="A Python lesson on the left, a prediction in the answer pane and a question about assignment in the Codex sidebar.">
 </picture>
+
+<sub>Working through <code>x = x + 1</code> in STG Desk v0.4.0. The screenshot uses a sample lesson and a simulated conversation. <a href="docs/screenshots/codex-en-day.png">Day</a> · <a href="docs/screenshots/codex-en-night.png">Night</a></sub>
 
 ## Try a lesson
 
-1. Download [STG-Desk-0.3.29-Windows.exe](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe) and double-click it. No installer, Node.js or account is required.
-2. Select **English** in the top bar. Choose **Try a sample lesson** to explore the built-in Python lesson in Chinese. For your own lessons, drag in the folder containing `我的学习`. Changing the interface language leaves your files in their original language.
-3. Answer the first question, then choose **Next question**. To check earlier work, open **Answer history** and return to **This round**.
-4. Press `Ctrl+S` or choose **Save this round**. After you see “Round saved”, open **Student answers** to read the saved text.
+1. Double-click `STG-Desk-0.4.0-Windows.exe`. The portable app needs no installation or sign-in to try a lesson.
+2. Select **Try a sample lesson** for the built-in Python exercise. If you have a course, select **Choose learning folder** and open the folder that contains `我的学习`. Switching the interface language keeps the original lesson text.
+3. Answer the first question on the right and move to the next one. Press `Ctrl+S` or select **Save this round**, then open **Student answers** to see what was written to Markdown.
+4. If you get stuck, select **Get a hint**. For comments on your work, select **Ask for feedback**. Both actions prepare a draft you can review before sending.
 
-> **“Draft kept locally” means the app remembers your input on this computer.** Save to Markdown before switching devices, opening the folder in another tool or asking a tutor to read your work. Mastery comes from assessments recorded in the learning profile.
+> **Moving to another computer or app?** Check for “Round saved” first. Drafts stay on this computer. Saved answers travel with the course folder. Mastery changes when an assessment is recorded in the learning profile.
 
-## Move around without losing your place
+## Study with Codex
 
-| To | Use |
-| --- | --- |
-| Go home | Choose **Home** at the top left or press `Alt+Home`. Focus mode and separate document windows also have a Home button in the title bar. |
-| Resume | Choose **Continue learning** on the home screen or press `Esc`. You return to the same question, reading position or progress view. |
-| Find a lesson or note | Press `Ctrl+K` and type part of the title or path. Use ↑ and ↓ to choose a result, then Enter to open it. |
-| Navigate a long lesson | Choose a heading in **Contents**. **Jump to answer** puts the cursor in the current answer field. |
-| Switch questions | Press `Alt+←` or `Alt+→` in the answer pane. Checkmarks show which questions you have filled in. |
-| Review a previous round | Use the round menu to revisit the lesson and feedback. Switch back to the current round to continue writing. |
-| Work in a small window | Switch between the lesson and answers, or choose **Focus answers**. Press `Esc` to leave focus mode. |
+Open a lesson and select **Open Codex** in the top right. Desk looks for Codex on this computer and uses its sign-in. If prompted, select **Sign in to Codex** and finish in your browser. The model and reasoning effort menus reflect the options your account supports.
+
+| Goal | What to do | Default file access |
+| --- | --- | --- |
+| Understand a passage | Select the text and ask about it, or start a branch and come back to the main chat later. | Read only |
+| Try it yourself | Select **Get a hint** under a question, or use **Blind retell** to check your understanding. | Read only |
+| Get feedback | Select **Save & request feedback**, or **Ask for feedback** if already saved. After sending, check **Answer history** for feedback written to the file. | Edit learning folder |
+| Start a new subject | Open an empty folder and enter your goal. Choose **Clarify my goal** to talk it through or **Start learning** to prepare the first lesson. | Clarifying is read-only. Starting a lesson enables editing. |
+
+**Check file access before sending.** “Edit learning folder” allows Codex to change files throughout the learning folder for that turn. Choose “Read only” to keep the explanation in chat. Before a writable request, Desk backs up the current guide, answer sheet, profile and course plan when available. Back up other files separately.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/desk-en-home.png" alt="Home with the current Python lesson ready to resume"></td>
-    <td width="50%"><img src="docs/screenshots/desk-en-search.png" alt="A search for variables finds the guide and its answer document"></td>
+    <td width="50%"><a href="docs/screenshots/codex-en-feedback.png"><img src="docs/screenshots/codex-en-feedback.png" alt="A draft feedback request with the file access selector above it"></a></td>
+    <td width="50%"><a href="docs/screenshots/codex-en-home.png"><img src="docs/screenshots/codex-en-home.png" alt="Home lets you resume the Python lesson or open another folder"></a></td>
   </tr>
   <tr>
-    <td>Home remembers the page you left.</td>
-    <td>Search lessons, notes and recent folders with Ctrl+K.</td>
+    <td>Edit the request, change file access or leave the draft for later.</td>
+    <td>Press <code>Alt+Home</code>, then choose Continue learning to return to the same question.</td>
   </tr>
 </table>
 
-## Reading, review and backups
+### Chats, sign-in and privacy
 
-- **Reading settings** previews font size, line spacing and text width. Cancel or press `Esc` to revert. Warm and Classic both offer day and night modes. [Preview settings](docs/screenshots/desk-en-reading.png) · [See night mode](docs/screenshots/desk-en-night.png)
-- **Blind retell** lets you explain a concept from memory. Save useful diagrams to **Mental models** and filter them by the current lesson.
-- **History** lets you preview a backup before confirming a restore. For answers, open **Full document → History**. Save pending changes first.
-
-| What | Where |
-| --- | --- |
-| Lessons, answers and learning profile | Markdown files in your original folder. Desk checks the version on disk before saving. |
-| Backups | `.stg-desk/backups/` in the learning folder. The default is 20 versions per document, adjustable from 5 to 100. |
-| Unsaved drafts and preferences | Local app data. Copying the learning folder alone leaves these behind. |
+- Use **More** to switch chats in this folder or start a new one. You can move the sidebar to a **Floating window** and stop a reply in progress. After sending a message, use **More → Continue in Codex** to open it in a desktop app that handles [Codex chat links](https://learn.chatgpt.com/docs/reference/commands#deep-links). Select **Reconnect** when you return to Desk.
+- Desk communicates with the local [Codex App Server](https://developers.openai.com/codex/app-server/). **Read-only requests still share lesson content.** When you send a message, Codex receives your question and relevant saved documents, which may include the guide, answers, profile and course rules. Use a trusted folder and remove anything you do not want to share.
+- Codex manages your sign-in and chat history. Desk stores conversation IDs, drafts and preferences locally. It does not store Codex credentials. Requests count toward your account usage. Use your own account and respect usage limits.
+- [OpenAI’s authentication guidance](https://learn.chatgpt.com/docs/app-server#auth-endpoints) allows local or open-source apps to continue using this method and prohibits its use for commercial or hosted services. STG Desk is an independent open-source project.
 
 <details>
-<summary><strong>Why is there no answer pane?</strong></summary>
+<summary><strong>Troubleshooting and upgrading from v0.3.x</strong></summary>
 
-Ordinary Markdown files open in the editor. For side-by-side practice, open a teaching guide with a matching answer document. Keep the standard Chinese folder and file names even if you write your lesson headings and learning profile in English.
+- If Desk cannot find Codex, install the [Codex CLI](https://developers.openai.com/codex/cli/) and reopen Desk. For a custom installation, set `STG_CODEX_BIN` to the absolute path of `codex.exe`.
+- If a chat is in use elsewhere, you can read it, reconnect after the other window releases it or start a new chat in this folder.
+- Keep your existing course folders and Markdown files. Codex and DSH have separate conversations and drafts. To use the previous tutor, fully quit Desk and set `STG_TUTOR_PROVIDER=dsh` before launching again. Unset it to return to Codex.
+
+</details>
+
+## Find, review and restore
+
+| Action | How |
+| --- | --- |
+| Find a course or note | Press `Ctrl+K`, use ↑ ↓ and press Enter. Use **Contents** to jump to a heading. |
+| Switch questions | Press `Alt+←` or `Alt+→` in the answer pane. Choose **Focus answers** for a single question, then press `Esc` to return. |
+| Revisit an attempt | Compare your original work and feedback in **Answer history**. Review earlier rounds and return to the current one to keep writing. |
+| Review a diagram | Zoom in and step through the explanation. Save the diagram to **Mental models** and try explaining it from memory. |
+| Restore an answer | Preview a version under **Full document → History**. Desk keeps 20 versions per document in `.stg-desk/backups/` by default, adjustable from 5 to 100. |
+
+<details>
+<summary><strong>Why is there no answer pane for my note?</strong></summary>
+
+You can read and edit regular Markdown and TXT files. The answer pane needs a teaching guide paired with an answer sheet. English and Chinese lessons use the same Chinese file names.
 
 ```text
 StepsToGreat/
 └─ 我的学习/
    ├─ 00-学习档案.md
-   └─ 学科/Python/01-Names and variables/
+   └─ 学科/Python/01-认识变量/
       ├─ 01_教学引导.md
       └─ 01_学生回答.md
 ```
 
-See the [built-in example](demo/StepsToGreat). To try long code samples, tables and LaTeX, extract the [EditorShowcase ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip) and open the extracted folder.
+See the [built-in sample](demo/StepsToGreat). To try longer code samples, tables and LaTeX, download [EditorShowcase](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-EditorShowcase.zip), extract it and open the folder.
 
-</details>
-
-## Optional AI tutor
-
-Version 0.3.29 connects to **DeepSeek Harness (DSH)** on your computer. Start the DSH desktop app, then click **Open DSH** in Desk. **Save & request feedback** saves your answers and prepares a message. Review it before sending. Requests to the tutor can include relevant lesson content.
-
-- Close the floating window with **×** and the next **Open DSH** click brings back the sidebar with your draft. **Minimize** keeps the floating window ready to restore.
-- Choose **More → Home** in the floating window to minimize it and bring the main workspace home.
-- To continue in [dsh-stg](https://github.com/wildcat430524/dsh-stg), save first, then open the same folder. The tools share saved learning files. Each keeps its own drafts and chat history.
-
-<details>
-<summary><strong>Connection settings and related projects</strong></summary>
-
-Desk looks for a local DSH desktop service. Set `STG_DSH_DESKTOP_URL` to override the local endpoint and `DSH_HOME` to specify the configuration directory. DSH manages accounts and models.
-
-Start a new course with [StepsToGreat](https://github.com/wildcat430524/StepsToGreat), or use [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) in a client that supports Agent Skills.
+You can create courses with [StepsToGreat](https://github.com/wildcat430524/StepsToGreat), use [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) in a compatible client or continue in DeepSeek Harness with [dsh-stg](https://github.com/wildcat430524/dsh-stg). Save before switching apps.
 
 </details>
 
 ## Verify the download and build from source
 
-The Windows executable is unsigned. Download [SHA256SUMS.txt](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/SHA256SUMS.txt) from the [release page](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29). Run this command in your download folder and compare the result with the entry for the same file.
+The Windows executable is unsigned. Get it and `SHA256SUMS.txt` from the [GitHub release](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.0). In the download folder, compare the output below with the checksum for the same file.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.3.29-Windows.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.0-Windows.exe
 ```
 
 <details>
-<summary><strong>Run and test the source</strong></summary>
+<summary><strong>Run, test and package STG Desk</strong></summary>
 
 Use Node.js 24 to match Windows CI.
 
@@ -121,12 +123,16 @@ npm start
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Run the unit tests |
-| `npm run test:desktop` | Build the UI and test imports, editing, saving and multiple windows with temporary files |
-| `npx electron tests/study-desk-ui.cjs` | After building, check Home, keyboard navigation, drafts, layout and history |
-| `npm run dist` | Build the portable Windows executable in `release/` |
+| `npm run test:desktop` | Test importing, editing, saving and multiple windows in a temporary workspace |
+| `npm run test:learning` | Test answers, feedback drafts, branches and review with a simulated tutor |
+| `npm run test:codex` | Simulate sign-in, model and effort selection, interruption, floating windows and desktop handoff |
+| `npm run test:codex:live` | Send two real requests using a temporary lesson to test questions and saved feedback. **Uses account quota** |
+| `npm run dist` | Build the Windows portable executable in `release/` |
 
-See [src](src) for the UI, [electron](electron) for desktop windows and file access, and [lib](lib) for lesson parsing and saves. See also the [editor research](docs/editor-research.md) and [rendering notes](docs/editor-rendering-handoff.md).
+See [src](src) for the UI, [electron](electron) for windows and file access, and [lib](lib) for lesson parsing, backups and Codex communication. The [editor research](docs/editor-research.md) and [rendering notes](docs/editor-rendering-handoff.md) cover the editor.
 
 </details>
 
-[Report an issue](https://github.com/wildcat430524/STG-Desk/issues) or send a pull request. Project code is available under the [MIT license](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.md) for dependency licenses.
+[Report an issue](https://github.com/wildcat430524/STG-Desk/issues) with the Desk version and steps to reproduce it. Hide account details, private paths and course data before sharing screenshots.
+
+[MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md)

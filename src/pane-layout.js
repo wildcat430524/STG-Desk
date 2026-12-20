@@ -37,7 +37,7 @@ export function mountPaneLayout(){
     for(const [handle,total,rightWidth] of [[answerHandle,width,answerWidth],[dshHandle,available,dshWidth]]){
       const left=Math.round(100*(1-rightWidth/Math.max(1,total)));
       handle.setAttribute('aria-valuenow',String(left));
-      handle.setAttribute('aria-valuetext',t('doc.separatorValue',{leftLabel:handle===answerHandle?t('doc.readingPane'):t('breadcrumb.workspace'),left,rightLabel:handle===answerHandle?t('doc.answerPane'):'DSH',right:100-left}));
+      handle.setAttribute('aria-valuetext',t('doc.separatorValue',{leftLabel:handle===answerHandle?t('doc.readingPane'):t('breadcrumb.workspace'),left,rightLabel:handle===answerHandle?t('doc.answerPane'):t('dsh.roleAssistant'),right:100-left}));
     }
   }
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};

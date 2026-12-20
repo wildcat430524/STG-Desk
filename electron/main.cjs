@@ -47,7 +47,8 @@ if(smokeTest) app.commandLine.appendSwitch('disable-backgrounding-occluded-windo
 protocol.registerSchemesAsPrivileged([{scheme:'stg-asset',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
 const settingsPath=()=>path.join(app.getPath('userData'),'settings.json');
 async function settings() { return readSettings(settingsPath()); }
-const tr=(key,params)=>localization.translate(uiLanguage,key,params);
+const provider=process.env.STG_TUTOR_PROVIDER==='dsh'?'dsh':'codex';
+const tr=(key,params)=>localization.translate(uiLanguage,key,params,provider);
 // The renderer persists its choice through the existing settings file so the
 // native dialogs, window titles and every window agree after a restart.
 async function loadUiLanguage(){const current=await settings();uiLanguage=localization.normalize(process.env.STG_UI_LANGUAGE||current.language);return uiLanguage;}
@@ -66,7 +67,7 @@ async function setUiLanguage(locale){
   return uiLanguage;
 }
 async function open(root) {
-  if(dsh?.state.busy)throw new Error(tr('error.busyWorkspace'));
+  if(dsh?.state.busy||dsh?.state.switching)throw new Error(tr('error.busyWorkspace'));
   const info=decorateTree(await workspace.open(root));
   if(watcher) await watcher.close();
   watcher=chokidar.watch(root,{ignoreInitial:true,ignored:p=>/(?:^|[\\/])(?:\.[^\\/]+|node_modules|vendor|release)(?:[\\/]|$)/.test(p),depth:24,awaitWriteFinish:{stabilityThreshold:350,pollInterval:100}});
@@ -154,7 +155,7 @@ app.whenReady().then(async()=>{
       if(window&&!window.isDestroyed())window.webContents.send('document-windows-changed',state);
     });
   }});
-  dsh=require('./dsh-controller.cjs')({app,ipcMain,BrowserWindow,workspace,getWindow:()=>window,dev,smokeTest,translate:(key,params)=>tr(key,params),getLanguage:()=>uiLanguage});
+  dsh=require('./dsh-controller.cjs')({app,ipcMain,BrowserWindow,workspace,getWindow:()=>window,dev,smokeTest,provider,openExternal:url=>shell.openExternal(url),translate:(key,params)=>tr(key,params),getLanguage:()=>uiLanguage});
   workspace.retention=(await settings()).backupRetention||20;
   protocol.handle('stg-asset',async request=>{
     try {
@@ -275,7 +276,10 @@ app.whenReady().then(async()=>{
     if(!closing){event.preventDefault();if(!closeRequested){closeRequested=true;window.webContents.send('prepare-close');}}
   });
   if(dev) await window.loadURL(dev); else await window.loadFile(path.join(__dirname,'../dist/index.html'));
-  if(smokeTest) await require('./smoke.cjs')(window,app);
+  if(smokeTest) await require('./smoke.cjs')(window,app,async()=>{
+    await watcher?.close();
+    await dsh.dispose();
+  });
 });
 app.on('window-all-closed',()=>app.quit());
 app.on('before-quit',()=>{watcher?.close()?.catch?.(()=>{});documentWindows?.dispose();});

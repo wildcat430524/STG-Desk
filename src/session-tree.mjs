@@ -1,4 +1,4 @@
-// Desk keeps the inquiry links locally. Only sessions reported by DSH may be
+// Desk keeps the inquiry links locally. Only sessions reported by the tutor may be
 // displayed or selected, even if the map still remembers a hidden conversation.
 export const TREE_COLORS = [
   {id:'sage', zh:'苔绿', en:'Sage', light:'#4d6655', dark:'#8ab89b'},
@@ -37,6 +37,18 @@ export function readSessionTree(root,storage=localStorage){
     tree[id]=item;
   }
   return tree;
+}
+
+// Unsent Codex threads receive a fresh native ID on restoration.
+export function moveInquiry(root,old,id,storage=localStorage){
+  if(!validId(old)||!validId(id)||old===id)return;
+  const tree=readSessionTree(root,storage);
+  let changed=false;
+  if(tree[old]){tree[id]=tree[old];delete tree[old];changed=true;}
+  for(const entry of Object.values(tree)){
+    if(entry.parentId===old){entry.parentId=id;changed=true;}
+  }
+  if(changed)storage.setItem(storageKey(root),JSON.stringify(tree));
 }
 
 export function recordInquiry({root,sessionId,parentId,kind,title,quote},storage=localStorage){
