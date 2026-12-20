@@ -1,304 +1,132 @@
 <div align="center">
 
-![STG Desk — Warm Paper Studio, Built for Deep Study](docs/assets/hero-en.png)
+# STG Desk
 
-<h1>STG Desk</h1>
+**Read a lesson on the left, work through questions on the right, and pick up where you left off.**
 
-<p><strong>Open a <a href="https://github.com/wildcat430524/StepsToGreat/blob/main/README.en.md">StepsToGreat</a> folder on Windows. Read the lesson and answer questions side by side, even offline.</strong></p>
+[Download for Windows x64](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe) · [Release notes](docs/releases/v0.3.29.md) · [Sample workspace](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip) · [简体中文](README.md)
 
-<p>
-  <a href="https://github.com/wildcat430524/STG-Desk/releases/latest"><img src="https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&label=release&color=C6613F" alt="Latest release"></a>
-  <a href="https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI%20build" alt="CI build"></a>
-  <a href="https://github.com/wildcat430524/STG-Desk/releases"><img src="https://img.shields.io/github/downloads/wildcat430524/STG-Desk/total?style=flat-square&color=357057" alt="Downloads"></a>
-  <img src="https://img.shields.io/badge/platform-Windows-3B4452?style=flat-square" alt="Platform: Windows">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-625F57?style=flat-square" alt="License: MIT"></a>
-</p>
-
-<p>
-  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">Download for Windows</a></strong> ·
-  <a href="#30-second-quick-start">Quick start</a> ·
-  <a href="#v0327-learning-and-review">What's new</a> ·
-  <a href="#feature-gallery">Screenshots</a> ·
-  <a href="#dsh-integration">Connect a tutor</a> ·
-  <a href="#local-first-architecture">Storage</a> ·
-  <a href="#stepstogreat-ecosystem">Compare tools</a>
-</p>
-
-<p><a href="README.md">简体中文</a> | <strong>English</strong></p>
+[![Latest release](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&label=Windows&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
+[![Windows build](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-357057?style=flat-square)](LICENSE)
 
 </div>
 
----
+STG Desk is a Windows app for studying from local files. Open a [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) folder to practice alongside your notes and review earlier answers and feedback. You can also open an ordinary Markdown folder, find a file and edit it. Reading, writing and saving work offline.
 
-New here? Choose **Try the demo workspace** on the welcome screen, open a lesson and answer a question. If you already have a course, drag in your study folder and select **Continue learning** to pick up where you left off.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desk-en-night.png">
+  <img alt="A Python lesson on variables beside a saved two-question exercise and a highlighted code answer" src="docs/screenshots/desk-en-lesson.png" width="100%">
+</picture>
 
-> Read, edit, save answers and restore earlier versions offline. For hints or feedback, [connect to DeepSeek Harness (DSH)](#dsh-integration) on your computer. No plugin is required.
+## Try a lesson
 
-## v0.3.28 Learning and review
+1. Download [STG-Desk-0.3.29-Windows.exe](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe) and double-click it. No installer, Node.js or account is required.
+2. Select **English** in the top bar. Choose **Try a sample lesson** to explore the built-in Python lesson in Chinese. For your own lessons, drag in the folder containing `我的学习`. Changing the interface language leaves your files in their original language.
+3. Answer the first question, then choose **Next question**. To check earlier work, open **Answer history** and return to **This round**.
+4. Press `Ctrl+S` or choose **Save this round**. After you see “Round saved”, open **Student answers** to read the saved text.
 
-- **Resume an English lesson.** Open your original study folder to pick up the lesson and round in the English handoff. You can read an answer saved in dsh-stg, revise it in Desk and switch back. Save before switching.
-- **Revisit an earlier answer.** Find your lesson in the course picker and switch rounds to compare your work with the tutor’s feedback. Come back to your draft and reading position.
-- **Keep your first attempt.** Revise an answer under its question and save to add a new attempt. Choose **Ask for feedback**, check the draft in the tutor panel and send it when ready.
-- **Learn from a diagram.** Zoom in and follow the steps. Bookmark it in Mental Models, then try explaining it from memory before checking the original.
-- **Ask about a passage.** With DSH connected, select a sentence and ask a question or start a separate thread. Search, pin, filter and restore sessions from the tutor menu.
+> **“Draft kept locally” means the app remembers your input on this computer.** Save to Markdown before switching devices, opening the folder in another tool or asking a tutor to read your work. Mastery comes from assessments recorded in the learning profile.
 
-[![Warm Paper lesson and answer panel](docs/screenshots/study-warm-day.png)](docs/screenshots/study-warm-day.png)
+## Move around without losing your place
 
-[View the same lesson in night mode](docs/screenshots/study-warm-night.png)
-
----
-
-## Studio layout and motion
-
-<p align="center">
-  <img src="docs/assets/themes-showcase-en.png" alt="STG Desk Warm Paper and Classic Dual-Theme Showcase (Day and Night)">
-</p>
-
-Choose Warm Paper or Classic in the bottom bar. Day and night settings apply to detached windows too. Adjust the text size, line spacing and reading width to suit you. Transitions follow your system’s reduced motion setting.
-
----
-
-## Feature Gallery
+| To | Use |
+| --- | --- |
+| Go home | Choose **Home** at the top left or press `Alt+Home`. Focus mode and separate document windows also have a Home button in the title bar. |
+| Resume | Choose **Continue learning** on the home screen or press `Esc`. You return to the same question, reading position or progress view. |
+| Find a lesson or note | Press `Ctrl+K` and type part of the title or path. Use ↑ and ↓ to choose a result, then Enter to open it. |
+| Navigate a long lesson | Choose a heading in **Contents**. **Jump to answer** puts the cursor in the current answer field. |
+| Switch questions | Press `Alt+←` or `Alt+→` in the answer pane. Checkmarks show which questions you have filled in. |
+| Review a previous round | Use the round menu to revisit the lesson and feedback. Switch back to the current round to continue writing. |
+| Work in a small window | Switch between the lesson and answers, or choose **Focus answers**. Press `Esc` to leave focus mode. |
 
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/visual-editor.png" alt="WYSIWYG Markdown reading and editing"><br>
-      <sub><strong>Direct WYSIWYG Reading & Editing.</strong> Click headings, checklists, tables, or math to edit in place while preserving untouched Markdown blocks byte-for-byte. Includes font/line/width settings and <code>Esc</code> focus mode.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/editor-code.png" alt="Unified code block header and 17-language highlighting"><br>
-      <sub><strong>Unified Code Frames & 17 Languages.</strong> Java, Python, TypeScript, SQL, Rust, and more render with Warm Paper and Classic (Atom One Light/Dark) palettes—language picker and one-click copy never pollute your Markdown.</sub>
-    </td>
+    <td width="50%"><img src="docs/screenshots/desk-en-home.png" alt="Home with the current Python lesson ready to resume"></td>
+    <td width="50%"><img src="docs/screenshots/desk-en-search.png" alt="A search for variables finds the guide and its answer document"></td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/editor-math.png" alt="KaTeX math rendering and matrices"><br>
-      <sub><strong>Live KaTeX Math Cards & Validation.</strong> Renders inline <code>$...$</code> and display <code>$$...$$</code> equations, matrices, and aligned derivations with live insertion preview and double-click source editing.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/editor-structure.png" alt="Structured tables, checklists, and callouts"><br>
-      <sub><strong>Clean Long-Form Structure.</strong> Full-width rounded tables, subtle row highlights, custom task checkboxes, strikethrough, and quiet tinted callouts—explore everything inside <code>demo/EditorShowcase</code>.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/answer-workspace.png" alt="Dual-ring answer composer with live code syntax highlighting"><br>
-      <sub><strong>Answer one question at a time.</strong> Refer to the example on the left while typing an answer or inserting a code block on the right. Switching questions keeps your drafts.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/theme-warm-dark.png" alt="Warm Charcoal night mode with docked DSH tutor"><br>
-      <sub><strong>Warm Charcoal Night Mode × Docked DSH.</strong> Low-glare warm dark surfaces with delicate inner bevels let you read, write code answers, and consult DSH side-by-side without harsh visual clutter.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/teaching-window.png" alt="Detached teaching window"><br>
-      <sub><strong>Detached Multi-Window Study.</strong> Click "Open window ↗" in the document bar to pop out the guide or answers across monitors while sharing one atomic write queue and synced theme state.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/language-switch.png" alt="Instant bilingual UI switch"><br>
-      <sub><strong>Instant 中文 / English Switch.</strong> Updates labels, dialogs, detached docs, and floating DSH live without reloading or touching typed drafts and study content.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/overall-progress.png" alt="Overall progress and mastery table"><br>
-      <sub><strong>Track progress.</strong> The course outline and mastery records update when the tutor changes your study profile. Saving an answer still leaves it open for review.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/history.png" alt="Automatic backup and version restore"><br>
-      <sub><strong>Automatic Backup & Restore.</strong> Every save snapshots the prior file into <code>.stg-desk/backups/</code> (default 20 versions, 5–100 configurable) with full text preview before restoring.</sub>
-    </td>
+    <td>Home remembers the page you left.</td>
+    <td>Search lessons, notes and recent folders with Ctrl+K.</td>
   </tr>
 </table>
 
-> All screenshots use bundled demo workspaces (`StepsToGreat`, `EditorShowcase`) and synthetic test drafts—no personal learner records or live API responses are included.
+## Reading, review and backups
 
----
+- **Reading settings** previews font size, line spacing and text width. Cancel or press `Esc` to revert. Warm and Classic both offer day and night modes. [Preview settings](docs/screenshots/desk-en-reading.png) · [See night mode](docs/screenshots/desk-en-night.png)
+- **Blind retell** lets you explain a concept from memory. Save useful diagrams to **Mental models** and filter them by the current lesson.
+- **History** lets you preview a backup before confirming a restore. For answers, open **Full document → History**. Save pending changes first.
 
-## 30-Second Quick Start
-
-1. Download `STG-Desk-0.3.28-Windows.exe` from the [0.3.28 release](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.28) and run it directly (portable executable—no Node.js or Electron install needed).
-2. Click **Choose learning folder** or drag your `StepsToGreat` directory straight into the window.
-3. Click **Continue learning** to open the active lesson. Use the round menu or `R1 / R2 / R3` buttons at the top left to change rounds.
-4. Write answers in the right panel and press `Ctrl+S` or click **Save this round**. Choose **Warm / Classic** and **Day / Night** in the bottom bar.
-
-<p align="center">
-  <img src="docs/screenshots/welcome.png" alt="Welcome screen: import a study folder or try bundled demo lessons" width="84%">
-</p>
-
-- **No study folder yet?** Click **Try the demo workspace →** right on the welcome screen for [StepsToGreat](demo/StepsToGreat), or download the [EditorShowcase ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.28/STG-Desk-0.3.28-EditorShowcase.zip) (Java 17+, Python, TypeScript, SQL, and LaTeX matrices).
+| What | Where |
+| --- | --- |
+| Lessons, answers and learning profile | Markdown files in your original folder. Desk checks the version on disk before saving. |
+| Backups | `.stg-desk/backups/` in the learning folder. The default is 20 versions per document, adjustable from 5 to 100. |
+| Unsaved drafts and preferences | Local app data. Copying the learning folder alone leaves these behind. |
 
 <details>
-<summary><strong>Study directory layout & document pairing</strong></summary>
+<summary><strong>Why is there no answer pane?</strong></summary>
+
+Ordinary Markdown files open in the editor. For side-by-side practice, open a teaching guide with a matching answer document. Keep the standard Chinese folder and file names even if you write your lesson headings and learning profile in English.
 
 ```text
 StepsToGreat/
-├─ README.md
 └─ 我的学习/
    ├─ 00-学习档案.md
-   └─ 学科/
-      └─ Python/
-         └─ 01-认识变量/
-            ├─ 01_教学引导.md
-            ├─ 第1轮_教学引导.md   # Multi-round files surface as R1 / R2 quick pills
-            └─ 01_学生回答.md
+   └─ 学科/Python/01-Names and variables/
+      ├─ 01_教学引导.md
+      └─ 01_学生回答.md
 ```
 
-Teaching and student documents in the same lesson folder pair by filename prefix, and the learning profile's handoff status selects the active lesson.
+See the [built-in example](demo/StepsToGreat). To try long code samples, tables and LaTeX, extract the [EditorShowcase ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip) and open the extracted folder.
 
 </details>
 
----
+## Optional AI tutor
 
-## DSH Integration
+Version 0.3.29 connects to **DeepSeek Harness (DSH)** on your computer. Start the DSH desktop app, then click **Open DSH** in Desk. **Save & request feedback** saves your answers and prepares a message. Review it before sending. Requests to the tutor can include relevant lesson content.
 
-When you want AI evaluation or discussion, launch **DeepSeek Harness Desktop** (foreground or tray-minimized) and click **Open DSH ↗** in the top-right corner:
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/dsh-floating.png" alt="Always-on-top floating DSH window"><br>
-      <sub><strong>Docked Panel or Always-on-Top Floating Window.</strong> Pop DSH into a compact rounded floating window while preserving the active session, model, synced theme, and input draft.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/model-picker.png" alt="Provider-grouped model picker"><br>
-      <sub><strong>Find a model.</strong> Browse models by provider, check prices and search with the keyboard. Within a session, Desk sends a short reference for unchanged lesson documents to avoid repeating their full text.</sub>
-    </td>
-  </tr>
-</table>
-
-> Your local DSH manages all accounts, quotas, and model catalogs—STG Desk never copies keys or credentials, and does not require installing `dsh-stg`.
+- Close the floating window with **×** and the next **Open DSH** click brings back the sidebar with your draft. **Minimize** keeps the floating window ready to restore.
+- Choose **More → Home** in the floating window to minimize it and bring the main workspace home.
+- To continue in [dsh-stg](https://github.com/wildcat430524/dsh-stg), save first, then open the same folder. The tools share saved learning files. Each keeps its own drafts and chat history.
 
 <details>
-<summary><strong>Multi-version DSH auto-discovery & environment overrides (0.1.x / 0.2.0 / 0.2.1 / 0.2.2+)</strong></summary>
+<summary><strong>Connection settings and related projects</strong></summary>
 
-Automatically discovers **DSH 0.1.x, 0.2.0 (default port `19387`), 0.2.1 / 0.2.2+ (ephemeral `--port 0` and tray-minimized hosts)**, and local `dsh web` servers. To override the local endpoint or config folder:
+Desk looks for a local DSH desktop service. Set `STG_DSH_DESKTOP_URL` to override the local endpoint and `DSH_HOME` to specify the configuration directory. DSH manages accounts and models.
+
+Start a new course with [StepsToGreat](https://github.com/wildcat430524/StepsToGreat), or use [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) in a client that supports Agent Skills.
+
+</details>
+
+## Verify the download and build from source
+
+The Windows executable is unsigned. Download [SHA256SUMS.txt](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/SHA256SUMS.txt) from the [release page](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29). Run this command in your download folder and compare the result with the entry for the same file.
 
 ```powershell
-$env:STG_DSH_DESKTOP_URL = 'http://127.0.0.1:19387'
-$env:DSH_HOME = 'C:\YourDSHConfig'
-& 'C:\YourAppFolder\STG-Desk-0.3.28-Windows.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.3.29-Windows.exe
 ```
 
-Only localhost HTTP addresses are accepted, and authorization stays inside the Electron main process.
-
-</details>
-
----
-
-## Local-First Architecture
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-en-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-en-light.png">
-    <img src="docs/assets/architecture-en-light.png" alt="STG Desk Local-First Architecture and Save Safety">
-  </picture>
-</p>
-
-| Data | Location & Protection |
-| :--- | :--- |
-| Teaching, answers & profile | Saved directly to original folder Markdown after version check and atomic temp-file swap |
-| History snapshots | `.stg-desk/backups/` inside the study folder (default 20 versions, 5–100 configurable) |
-| Unsaved drafts | Auto-saved ~250 ms after typing pauses into system app settings; never overwrites disk files silently |
-| Theme & UI language | Atomically persisted in `settings.json`, applied before first paint, and broadcast live across windows |
-| DSH sessions & models | Managed locally by DeepSeek Harness |
-
----
-
-## StepsToGreat Ecosystem
-
-**You can read and answer questions with Desk alone.** Already studying in DSH? Open the same folder in Desk to review your answers. Desk and the DSH plugin also share bookmarked diagrams.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ecosystem-en-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/ecosystem-en-light.png">
-    <img src="docs/assets/ecosystem-en-light.png" alt="StepsToGreat Ecosystem Overview">
-  </picture>
-</p>
-
-| Entry point | Choose it if you want to… | First step |
-| :--- | :--- | :--- |
-| [StepsToGreat](https://github.com/wildcat430524/StepsToGreat/blob/main/README.en.md) | Study with an AI client that can read and write local files | [Download the ZIP](https://github.com/wildcat430524/StepsToGreat/archive/refs/heads/main.zip), unzip it and open the folder in your client. |
-| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill/blob/main/README.en.md) | Use a tutor in a client that supports Agent Skills | Run `npx skills add wildcat430524/Steps2Great-skill` in your study folder. |
-| **[STG Desk](#30-second-quick-start)** | Read, write answers and review offline on Windows | [Download the portable app](https://github.com/wildcat430524/STG-Desk/releases/latest) and open a folder or try the demo. |
-| [dsh-stg](https://github.com/wildcat430524/dsh-stg/blob/main/README.en.md) | Ask questions beside the lesson inside DeepSeek Harness | [Download the plugin](https://github.com/wildcat430524/dsh-stg/releases/latest), install it in DSH and open **Learn**. |
-
-**Save before switching tools.** Open the same study folder to pick up your lessons, answers and feedback saved in Markdown. Unsaved drafts and DSH conversations stay outside the folder.
-
-In Desk, open the folder containing `我的学习/`. Keep the original Chinese file and folder names for English lessons too. If the wrong lesson opens, check that the guide and answer links in the handoff in `我的学习/00-学习档案.md` point to the same lesson.
-
----
-
-## FAQ
-
 <details>
-<summary><strong>Can I use STG Desk without DSH?</strong></summary>
+<summary><strong>Run and test the source</strong></summary>
 
-Yes—Warm Paper & Classic dual themes, WYSIWYG reading/editing, KaTeX math, code highlighting, question-by-question answering, and backup recovery all work completely offline. Only sending AI messages requires a running local DSH Desktop host.
-
-</details>
-
-<details>
-<summary><strong>Which file formats are supported?</strong></summary>
-
-Desk reads UTF-8 Markdown and TXT files up to 8 MB each and displays images from your workspace. Remote images and raw HTML are disabled by default. Desk can display common Mermaid flowcharts and sequence diagrams, and keeps the source when it cannot render a diagram. Convert PDF or DOCX files to Markdown first.
-
-</details>
-
-<details>
-<summary><strong>Why does Windows show an unsigned-app prompt?</strong></summary>
-
-Portable builds are currently unsigned. Always download from this repository's [Releases](https://github.com/wildcat430524/STG-Desk/releases) and verify with the included `SHA256SUMS.txt`.
-
-</details>
-
----
-
-## Development, Build & Contributing
-
-Requires **Node.js 22.12+** (CI uses Node.js 24).
+Use Node.js 24 to match Windows CI.
 
 ```powershell
 git clone https://github.com/wildcat430524/STG-Desk.git
-cd STG-Desk
+Set-Location STG-Desk
 npm ci
 npm start
 ```
 
-<details>
-<summary><strong>Expand test commands, build scripts, and source layout</strong></summary>
-
 | Command | Purpose |
-| :--- | :--- |
-| `npm run dev` | Start Vite UI preview (browser lacks desktop file system access) |
-| `npm run build` | Build frontend into `dist/` |
-| `npm test` | Run parsing, navigation, save, draft, DSH protocol, and editor unit tests |
-| `npm run test:desktop` | Build and run Electron desktop smoke suite (unset `ELECTRON_RUN_AS_NODE` first) |
-| `npx electron tests/ui-system-ui.cjs` | Verify pane dragging, narrow switching, dark mode & DSH streaming |
-| `npx electron tests/english-ui.cjs` | Verify bilingual UI switch, detached window sync & zero overflow |
-| `npx electron tests/answer-code-ui.cjs` | Verify document and answer-box syntax/font parity |
-| `npm run dist` | Package portable `release/STG-Desk-<version>-Windows.exe` |
+| --- | --- |
+| `npm test` | Run the unit tests |
+| `npm run test:desktop` | Build the UI and test imports, editing, saving and multiple windows with temporary files |
+| `npx electron tests/study-desk-ui.cjs` | After building, check Home, keyboard navigation, drafts, layout and history |
+| `npm run dist` | Build the portable Windows executable in `release/` |
 
-```text
-electron/          Desktop windows, IPC, theme sync, DSH control, detached docs
-src/               Artifacts Studio layout, dual-theme CSS, Markdown reader, Tiptap editor
-lib/               Navigation, parser, atomic saving, drafts, DSH context dedup service
-tests/             Unit tests & Electron UI acceptance scripts
-demo/              Demo workspaces (StepsToGreat, EditorShowcase)
-docs/              Screenshots, visual assets, editor notes & release notes
-.github/workflows/ Windows CI verification, build, and release workflows
-```
-
-Powered by **Tiptap / ProseMirror**, **markdown-it**, **KaTeX**, **DOMPurify**, and **highlight.js** (Atom One Light/Dark, BSD-3-Clause). See [editor research](docs/editor-research.md) and [rendering handoff](docs/editor-rendering-handoff.md).
+See [src](src) for the UI, [electron](electron) for desktop windows and file access, and [lib](lib) for lesson parsing and saves. See also the [editor research](docs/editor-research.md) and [rendering notes](docs/editor-rendering-handoff.md).
 
 </details>
 
-Issues and pull requests are welcome! If STG Desk helps your learning, please consider leaving a ⭐ Star. [Report an issue](https://github.com/wildcat430524/STG-Desk/issues)
-
-## License
-
-New project code is licensed under [MIT](LICENSE). Third-party notices are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and dependency LICENSE files.
+[Report an issue](https://github.com/wildcat430524/STG-Desk/issues) or send a pull request. Project code is available under the [MIT license](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.md) for dependency licenses.

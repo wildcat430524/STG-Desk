@@ -13,6 +13,7 @@ export function onEscape(active,close,priority=0){
       // Let the input method consume Escape without closing application layers.
       if(isComposing(event)||performance.now()-compositionEnded<80){event.stopImmediatePropagation();return;}
       if(event.defaultPrevented)return;
+      if(document.querySelector('dialog[open]'))return;
       const top=[...escapeLayers].sort((a,b)=>b.priority-a.priority).find(item=>item.active());
       if(top){event.preventDefault();event.stopImmediatePropagation();top.close();}
     },true);
@@ -71,6 +72,7 @@ export function mountRovingGroup(root,selector='button'){
     if(next===null)return;
     event.preventDefault();for(const button of buttons)button.tabIndex=-1;
     buttons[next].tabIndex=0;buttons[next].focus({preventScroll:true});
+    buttons[next].scrollIntoView({block:'nearest',inline:'nearest'});
   });
   root.addEventListener('click',event=>{const target=event.target.closest(selector);if(!target||!root.contains(target))return;for(const button of choices())button.tabIndex=button===target?0:-1;});
   new MutationObserver(sync).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected','class','disabled']});

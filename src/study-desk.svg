@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="paper-grid" patternUnits="userSpaceOnUse" width="18" height="18">
+      <circle cx="2" cy="2" r="1.3" fill="var(--ink-muted)" opacity=".42"/>
+    </pattern>
+    <pattern id="paper-lines" patternUnits="userSpaceOnUse" width="6" height="7">
+      <path d="m0 7 6-7" stroke="#503628" stroke-width="1" opacity=".27"/>
+    </pattern>
+  </defs>
+  <circle cx="242" cy="200" r="177" fill="var(--s2)"/>
+  <circle cx="242" cy="200" r="177" fill="url(#paper-grid)"/>
+  <path d="m56 280 181 95 199-86-172-66Z" fill="var(--ink-muted)" opacity=".09"/>
+  <g stroke="#433b34" stroke-width="2.3">
+    <!-- A cloth-bound book under the open workbook. -->
+    <path d="M128 233 281 174 431 244q11 5 6 21l-5 12-168 74-143-80q-17-10 7-38Z" fill="#51756b"/>
+    <path d="m260 347 4-28 163-71 3 25-166 74Z" fill="#fff1d9"/>
+    <path d="m272 337 145-64m-119 45 78-34" stroke="#c7b89e" stroke-width="1.5"/>
+    <path d="m335 301 24-11 23 12-14 2-7 12Z" fill="#ce653e"/>
+    <path d="m126 234 139 78q-13 15-5 35l-134-75q-15-12 0-38Z" fill="#688f80"/>
+    <path d="M150 250q-9 12-4 27m12-23q-9 12-4 27m81 17q-9 12-4 25" stroke="#f8ddab" stroke-width="3"/>
+    <!-- A ribbon marks the last page. -->
+    <path d="M45 210q-10 18 5 28l142 76q17 16 40 4l184-79-3-17-170-53Z" fill="#cb633f"/>
+    <path d="m54 198-6 33 148 75q14 13 34 6l175-78-2-24-178-43Z" fill="#f9e6c9"/>
+    <path d="m54 219 147 75m-144-65 116 59m67 10 149-66m-147 58 71-32" stroke="#c3a481" stroke-width="1.6"/>
+    <path d="M51 207q14-11 28-14l171-67q54 10 151 77l8 12-185 88q-14 5-31-4Z" fill="#fff4df"/>
+    <path d="M49 202q55-30 134-67 71 3 89 47l-62 118q-15-22-55-39Z" fill="#fff9ea"/>
+    <path d="M210 300q-9-23-39-40L47 194l142-68q39 1 62 17l108 59Z" fill="#fff8e7"/>
+    <path d="M210 300q14-21 40-32l146-69-126-65q-36-19-81-8" fill="#fff8e7"/>
+    <path d="M210 300q6-25 42-42l143-66-119-61q-47-20-87-5" fill="#fff9ea"/>
+    <path d="M210 300q4-22 41-39l141-68" stroke-width="1.3"/>
+    <!-- The centre fold and the notes follow the two page planes. -->
+    <path d="m123 234 148-69q13-6 26-6" stroke="#af916e"/>
+    <path d="m68 193 123-57q32-2 56 13l-127 60q-25-15-52-16Z" fill="#f8e4cd" stroke="none"/>
+    <path d="m84 195 90-43m-77 49 117-55m-100 63 90-42" stroke="#897d69" stroke-width="2"/>
+    <path d="m151 241 119-56m-104 64 116-55m-100 63 63-30" stroke="#958774" stroke-width="2.2"/>
+    <path d="m164 246 68-32" stroke="#efa766" opacity=".65" stroke-width="7"/>
+    <path d="M278 222v-8l13-6v-8l14-7m-1 7 2-8-8-1" stroke="#cf6441" stroke-width="3"/>
+    <path d="m171 211-30-18-27 13 30 17Z" fill="#df7753"/>
+    <path d="m144 223-24 12 5-9-17 1 24-11" fill="#de7852"/>
+    <!-- Mug and a fine curl of steam. -->
+    <ellipse cx="359" cy="143" rx="67" ry="28" fill="#413623" stroke="none" opacity=".12"/>
+    <path d="M402 81c55-32 61 47-5 47l1-12c41 1 47-45 5-21Z" fill="#e8b372"/>
+    <path d="M309 70q2 33 7 61c6 25 82 24 87-2l6-59Z" fill="#e5a463"/>
+    <path d="M312 93q5 66 85 40c-7 20-73 20-81-2Z" fill="url(#paper-lines)" stroke="none"/>
+    <ellipse cx="359" cy="70" rx="50" ry="20" fill="#ffefcf"/>
+    <path d="M316 75c3-19 81-21 86 0-12 16-75 16-86 0Z" fill="#79523a"/>
+    <path d="M329 69q8-5 24-4" stroke="#efbf8e"/>
+    <path d="M356 103v22m-11-11h22m-18-8 14 16m0-16-14 16" stroke="#fff2d1" stroke-width="3"/>
+    <path d="M349 45c10-13-12-16-2-31m20 28c8-9-5-11 0-18" stroke="var(--ink-muted)"/>
+    <!-- Pencil. -->
+    <path d="m55 152 111-85 13 17-111 85-32 9Z" fill="#ffcb72"/>
+    <path d="m55 152 13 17-32 9Z" fill="#fff0ce"/>
+    <path d="m36 178 9-13 6 8Z" fill="#393e38"/>
+    <path d="m60 159 109-84m-104 89 110-84" stroke="#a95735" stroke-width="1.5"/>
+    <path d="m155 75 12-10q6-4 14 7t-1 14l-11 8Z" fill="#e47b59"/>
+    <path d="m151 78 6-5 14 18-6 5Z" fill="#c9d3ba"/>
+  </g>
+  <path d="M226 39v34m-17-17h34m-28-11 22 22m0-22-22 22m-161 222v20m-10-10h20m377-116v24m-12-12h24" stroke="var(--accent-text)" stroke-width="2.6"/>
+</svg>

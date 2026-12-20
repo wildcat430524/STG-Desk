@@ -41,7 +41,7 @@ function openZoomDialog(item) {
 // Keep this UI state in memory and discard it when the workspace changes.
 const modelFilters = new WeakMap();
 
-export function renderMentalModelsPage({ container, items = [], lessonTitle = '', workspaceKey = '', onDelete, onOpenSource, onStartRetell }) {
+export function renderMentalModelsPage({ container, items = [], lessonTitle = '', workspaceKey = '', onDelete, onOpenSource, onStartRetell, onReturn }) {
   const t = (key, params) => i18n.t(key, params);
   const previous = modelFilters.get(container);
   const sameWorkspace = previous?.workspaceKey === workspaceKey;
@@ -134,6 +134,18 @@ export function renderMentalModelsPage({ container, items = [], lessonTitle = ''
       const p = document.createElement('p');
       p.textContent = items.length ? t('models.noMatchHint') : t('models.emptyHint');
       empty.append(h3, p);
+      if (items.length || onReturn) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = t(items.length ? 'models.reset' : 'doc.backToPage');
+        button.onclick = items.length ? () => {
+          filter.scope = 'all';
+          filter.query = search.value = '';
+          paint();
+          search.focus();
+        } : onReturn;
+        empty.append(button);
+      }
       grid.append(empty);
       return;
     }
@@ -249,8 +261,9 @@ export function renderMentalModelsPage({ container, items = [], lessonTitle = ''
   };
 }
 
-export function openBlindRetellDialog({ defaultTopic = '', peekExcerpt = '', onSubmit }) {
+export function openBlindRetellDialog({ defaultTopic = '', peekExcerpt = '', onSubmit, drafts, draftKey }) {
   const t = (key, params) => i18n.t(key, params);
+  const previous = drafts?.get(draftKey);
   const dialog = document.createElement('dialog');
   dialog.className = 'stgdesk-modal-dialog stgdesk-retell-dialog';
   dialog.setAttribute('closedby', 'any');
@@ -286,7 +299,7 @@ export function openBlindRetellDialog({ defaultTopic = '', peekExcerpt = '', onS
   const topicInput = document.createElement('input');
   topicInput.type = 'text';
   topicInput.maxLength = 160;
-  topicInput.value = defaultTopic;
+  topicInput.value = previous?.topic ?? defaultTopic;
   topicInput.placeholder = t('retell.topicPlaceholder');
   topicLabel.append(topicCap, topicInput);
 
@@ -297,6 +310,7 @@ export function openBlindRetellDialog({ defaultTopic = '', peekExcerpt = '', onS
   const textarea = document.createElement('textarea');
   textarea.rows = 6;
   textarea.maxLength = 4000;
+  textarea.value = previous?.text ?? '';
   textarea.placeholder = t('retell.bodyPlaceholder');
   textLabel.append(textCap, textarea);
 
@@ -331,25 +345,35 @@ export function openBlindRetellDialog({ defaultTopic = '', peekExcerpt = '', onS
   currentBtn.textContent = t('retell.submitCurrent');
   foot.append(branchBtn, currentBtn);
 
+  let pending = false;
   const syncButtons = () => {
-    const empty = !textarea.value.trim();
-    branchBtn.disabled = empty;
-    currentBtn.disabled = empty;
+    const disabled = pending || !textarea.value.trim();
+    branchBtn.disabled = disabled;
+    currentBtn.disabled = disabled;
+    topicInput.readOnly = textarea.readOnly = pending;
   };
-  textarea.addEventListener('input', syncButtons);
+  body.addEventListener('input', () => {
+    if (textarea.value || topicInput.value !== defaultTopic) {
+      drafts?.set(draftKey, {topic: topicInput.value, text: textarea.value});
+    } else drafts?.delete(draftKey);
+    syncButtons();
+  });
+  syncButtons();
 
   async function submit(asBranch) {
     const retellText = textarea.value.trim();
-    if (!retellText) return;
-    branchBtn.disabled = true;
-    currentBtn.disabled = true;
+    if (!retellText || pending) return;
+    pending = true;
+    syncButtons();
     try {
       await onSubmit?.({ topic: topicInput.value.trim() || defaultTopic, retellText, asBranch });
+      drafts?.delete(draftKey);
       dialog.close();
     } catch(error) {
       boundary.setAttribute('role','alert');
       boundary.textContent=String(error?.message||error);
     } finally {
+      pending = false;
       syncButtons();
     }
   }

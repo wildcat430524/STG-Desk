@@ -100,6 +100,15 @@ function handle(name,fn) {
 app.whenReady().then(async()=>{
   await loadUiLanguage();
   await loadAppTheme();
+  ipcMain.handle('show-home',event=>{
+    const child=documentWindows?.handles(event)||dsh?.ownsWindow(event);
+    if(!child||event.senderFrame!==event.sender.mainFrame)throw new Error(tr('error.illegalRequest'));
+    if(!window||window.isDestroyed()||closing)return false;
+    if(window.isMinimized())window.restore();
+    window.show();window.focus();
+    window.webContents.send('shortcut','home');
+    return true;
+  });
   ipcMain.handle('app-theme',async(event,payload)=>{
     const owner=BrowserWindow.fromWebContents(event.sender);
     if(!owner||owner.isDestroyed()||event.senderFrame!==owner.webContents.mainFrame)throw new Error(tr('error.illegalTheme'));

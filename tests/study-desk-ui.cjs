@@ -1,0 +1,230 @@
+// Native renderer, IPC and temporary workspaces. No tutor connection is needed.
+const {app}=require('electron');
+const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+process.argv.push('--smoke-test');
+const entry=require.resolve('../electron/smoke.cjs');
+require.cache[entry]={id:entry,filename:entry,loaded:true,exports:async win=>{
+  const base=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'study-desk-')));
+  const root=path.join(base,'Python 入门'),plain=path.join(base,'读书笔记');
+  const out=path.join(__dirname,'artifacts/study-desk');
+  const folder='我的学习/学科/Python/01-认识变量/';
+  const guide=folder+'01_教学引导.md',answers=folder+'01_学生回答.md';
+  const evidence=[],errors=[];
+  const wc=win.webContents;
+  wc.on('console-message',e=>{if(e.level==='error'||e.level===3)errors.push(e.message);});
+  const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  const js=code=>wc.executeJavaScript(`(()=>{const q=s=>document.querySelector(s);return (${code});})()`,true);
+  const wait=async condition=>{
+    for(let i=0;i<120;i++){
+      if(await js(`document.documentElement.dataset.busy!=='true' && (${condition})`))return;
+      await pause(60);
+    }
+    throw new Error('Timed out waiting for '+condition);
+  };
+  const click=async selector=>{
+    await js(`q(${JSON.stringify(selector)}).click()`);
+    await wait('true');
+  };
+  const input=(selector,value)=>js(`(()=>{const field=q(${JSON.stringify(selector)});field.focus();field.value=${JSON.stringify(value)};field.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  const key=async (keyCode,modifiers=[])=>{
+    wc.sendInputEvent({type:'keyDown',keyCode,modifiers});
+    if(keyCode==='Enter')wc.sendInputEvent({type:'char',keyCode:'\r',modifiers});
+    wc.sendInputEvent({type:'keyUp',keyCode,modifiers});
+    await pause(90);
+  };
+  const open=async dir=>{
+    await js(`(()=>{const button=document.createElement('button');button.id='recent-open';button.dataset.root=${JSON.stringify(dir)};q('#recent').replaceChildren(button);button.click()})()`);
+    await wait(`q('#workspace-name').title===${JSON.stringify(dir)}`);
+  };
+  const shot=async name=>{
+    await js("q('#toast').classList.add('hidden')");
+    await pause(270);
+    for(let attempt=0;attempt<4;attempt++){
+      try{
+        const img=await wc.capturePage(undefined,{stayAwake:true});
+        await fs.writeFile(path.join(out,name+'.png'),img.toPNG());
+        return;
+      }catch(error){
+        if(attempt===3||error.message!=='UnknownVizError')throw error;
+        await pause(300);
+      }
+    }
+  };
+  const fieldVisible=async()=>{
+    const geometry=await js(`(()=>{
+      const field=q('.question-card:not(.hidden) textarea'),footer=q('#answer-footer');
+      const {top,bottom,left,right,width}=field.getBoundingClientRect();
+      const test=[...document.querySelectorAll('.document-heading,.workspace-header,.answer-tabs,#answer-footer,.doc-actions,.document-footer,.question-card:not(.hidden)')];
+      const overflow=test.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>[e.id||e.className,e.clientWidth,e.scrollWidth]);
+      return {width,top,bottom,left,right,footerTop:footer.getBoundingClientRect().top,overflow};
+    })()`);
+    assert.ok(geometry.width>=210&&geometry.bottom<=geometry.footerTop+1,JSON.stringify(geometry));
+    assert.deepEqual(geometry.overflow,[]);
+  };
+  try{
+    await fs.mkdir(out,{recursive:true});
+    await fs.cp(path.join(__dirname,'../demo/StepsToGreat'),root,{recursive:true});
+    await fs.mkdir(plain);
+    await fs.writeFile(path.join(plain,'读书01.md'),'# 第一份笔记');
+    await fs.writeFile(path.join(plain,'读书02.md'),'# 第二份笔记');
+    await fs.writeFile(path.join(root,'拓展阅读.md'),'# 拓展阅读');
+    const original=await fs.readFile(path.join(root,answers),'utf8');
+    win.setMinimumSize(620,560);win.setSize(1360,880);win.show();win.focus();
+    await wait("!!q('#welcome-import')");
+    await shot('welcome');
+    await open(root);
+    await wait("!!q('#answer-0')");
+    await fieldVisible();
+    await shot('lesson');
+    await click('#contents-button');
+    await wait("!!q('#contents-menu button:last-child')");
+    await shot('contents');
+    await key('End');await key('Enter');
+    await wait("q('#editor').scrollTop>200 && !q('#contents-menu').matches(':popover-open')");
+    const position=await js("q('#editor').scrollTop");
+    await click('#continue-learning');
+    assert.equal(await js('document.activeElement.id'),'answer-0');
+    await click('[data-answer-code="0"]');
+    assert.equal(await js("q('#answer-0').value"),'```\n\n```\n');
+    assert.equal(await js("q('#answer-0').selectionStart"),4);
+    await key('Z',['control']);
+    assert.equal(await js("q('#answer-0').value"),'');
+    await click('#answer-focus');
+    assert.equal(await js("getComputedStyle(q('.workspace-header')).display"),'none');
+    const offset=await js(`(()=>{
+      const tabs=q('.answer-tabs').getBoundingClientRect(),field=q('#answer-0').getBoundingClientRect();
+      return Math.max(Math.abs(tabs.left-field.left),Math.abs(tabs.right-field.right));
+    })()`);
+    assert.ok(offset<3,'Focused tabs are offset by '+offset+'px');
+    await shot('focus');
+    assert.ok(await js("q('#home-title').getBoundingClientRect().width>0"));
+    await click('#home-title');await wait("q('#app').classList.contains('at-home')");
+    await click('#home-resume');
+    assert.equal(await js("document.body.classList.contains('answer-focused')"),true);
+    await key('Escape');
+    assert.equal(await js("document.body.classList.contains('answer-focused')"),false);
+    evidence.push('Jump to answer, code block caret, native undo and answer focus mode');
+    await input('#answer-0','price 是变量名，25 是变量值。');
+    await wait("q('#answer-draft-status').textContent.includes('草稿')");
+    await click('#next-question');
+    assert.equal(await js('document.activeElement.id'),'answer-1');
+    await input('#answer-1','age = 21\nprint(age)');
+    await key('Left',['alt']);
+    assert.equal(await js('document.activeElement.id'),'answer-0');
+    await key('Right',['alt']);
+    assert.equal(await js('document.activeElement.id'),'answer-1');
+    await js("q('#answer-1').setSelectionRange(2,5)");
+    await js("window.__activeAnswer=q('#answer-1')");
+    await click('#go-home');
+    await wait("q('#home-resume').getBoundingClientRect().width>50");
+    assert.equal(await js("q('#document').getBoundingClientRect().width"),0);
+    await shot('home');
+    assert.equal(await fs.readFile(path.join(root,answers),'utf8'),original);
+    await click('#home-resume');
+    assert.ok(Math.abs(await js("q('#editor').scrollTop")-position)<3);
+    assert.equal(await js("q('#answer-1').selectionStart"),2);
+    assert.equal(await js("q('#answer-1').selectionEnd"),5);
+    await key('Home',['alt']);await wait("q('#app').classList.contains('at-home')");
+    await key('Escape');await wait("!q('#app').classList.contains('at-home')");
+    evidence.push('Home via brand, title bar and Alt+Home resumes the focused or split view with both drafts');
+    await click('[data-answer-tab=records]');await click('[data-answer-tab=document]');
+    await wait("q('#answer-document-preview').textContent.includes('age = 21')");
+    await click('[data-answer-tab=current]');
+    assert.equal(await js("window.__activeAnswer===q('#answer-1')"),true);
+    assert.equal(await js("q('#answer-1').selectionStart"),2);
+    assert.equal(await js("q('#answer-1').selectionEnd"),5);
+    await click('[data-progress=chapter]');await shot('chapter');
+    await click('[data-progress=overall]');await shot('overall');
+    await click('#go-home');await click('#home-resume');
+    assert.ok(await js("q('#progress-page').getBoundingClientRect().height>0"));
+    assert.equal(await js("q('.file.selected').dataset.progress"),'overall');
+    await click('#return-document');
+    assert.ok(Math.abs(await js("q('#editor').scrollTop")-position)<3);
+    assert.equal(await js("q('#answer-1').selectionStart"),2);
+    assert.equal(await js("q('#answer-1').selectionEnd"),5);
+    assert.equal(await js("q('#answer-1').value"),'age = 21\nprint(age)');
+    assert.equal(await fs.readFile(path.join(root,answers),'utf8'),original);
+    await shot('practice');
+    evidence.push('Heading navigation, two-way question keys, drafts, review, caret and scroll restoration');
+    const reloaded=require('node:events').once(wc,'did-finish-load');
+    wc.reload();await reloaded;
+    await wait("q('.question-card:not(.hidden) textarea')?.id==='answer-1'");
+    assert.equal(await js("q('#answer-0').value"),'price 是变量名，25 是变量值。');
+    await click('#submit');await wait("q('#save-status').textContent==='已保存'");
+    const attempt=await fs.readFile(path.join(root,answers),'utf8');
+    await input('#answer-1','age = 21\nprint(age)  # 打印年龄');
+    await click('#submit');await wait("q('#save-status').textContent==='已保存'");
+    const saved=await fs.readFile(path.join(root,answers),'utf8');
+    assert.notEqual(saved,attempt);
+    assert.ok(saved.includes('price 是变量名，25 是变量值。')&&saved.includes('age = 21'));
+    await click('[data-answer-tab=records]');await shot('records');
+    await click('[data-answer-tab=document]');await shot('preview');
+    await click('#answer-history');
+    assert.ok(await js("document.querySelectorAll('[data-answer-backup]').length>=2"));
+    await js("(()=>{const buttons=document.querySelectorAll('[data-answer-backup]');buttons[0].click();buttons[1].click();buttons[0].click()})()");
+    await wait("q('[data-answer-backup]').getAttribute('aria-pressed')==='true'");
+    const preview=await js("q('#answer-backup-preview').textContent");
+    assert.equal(preview,attempt);
+    evidence.push('Rapid backup selection shows the final choice and its exact content');
+    await click('#modal-actions button');
+    assert.equal(await js("q('#modal-actions button').textContent"),'确认恢复');
+    assert.equal(await fs.readFile(path.join(root,answers),'utf8'),saved);
+    await shot('history');await click('#history-cancel');await click('#modal-close');
+    await click('[data-answer-tab=current]');
+    evidence.push('Reloaded active question, saved both answers, previewed a backup and cancelled restoration');
+    await click('#preferences');
+    const font=await js("q('#font-size').value");
+    await input('#font-size','21');await input('#retention','2');await click('#modal-actions button');
+    assert.equal(await js("document.activeElement.id"),'retention');
+    await input('#retention','30');await shot('settings');await key('Escape');
+    assert.equal(await js("document.documentElement.style.getPropertyValue('--reading-font')"),font+'px');
+    await click('#preferences');await input('#font-size','18');await click('#modal-actions button');
+    assert.equal(await js("window.stg.preferences().then(p=>p.fontSize)"),18);
+    await click('#blind-retell');await input('.stgdesk-retell-dialog textarea','变量名让我们再次找到这个值。');
+    await key('Escape');await wait("!q('.stgdesk-retell-dialog')");
+    await click('#blind-retell');
+    assert.equal(await js("q('.stgdesk-retell-dialog textarea').value"),'变量名让我们再次找到这个值。');
+    await shot('retell');await click('.stgdesk-dialog-close');
+    await click('[data-models]');await shot('models');
+    await click('.stgdesk-models-empty button');
+    evidence.push('Settings validation, live preview rollback and persistence, retell draft, empty library return');
+    await click('#app-theme-toggle');await shot('night');
+    await click('[data-palette=classic]');await shot('classic-dark');
+    await click('#app-theme-toggle');await shot('classic-light');
+    await click('[data-palette=warm]');
+    for(const width of [1050,840,760]){
+      win.setSize(width,720);await pause(240);
+      if(await js("q('#document').dataset.paneNarrow==='true'"))await click('[data-pane=answer]');
+      await pause(120);await shot('compact-'+width);await fieldVisible();
+    }
+    win.setSize(1360,880);await pause(180);
+    await js("q('#answer-1').focus()");
+    await key('K',['control']);await wait("document.activeElement.id==='lesson-search'");
+    await shot('lessons');
+    await input('#lesson-search','拓展 阅读');await key('Down');
+    assert.equal(await js('document.activeElement.dataset.file'),'拓展阅读.md');
+    await key('Enter');await wait("q('#status-left').textContent==='拓展阅读.md'");
+    assert.equal(await js("q('#document').dataset.hasAnswer"),'false');
+    await open(plain);await click('#go-home');await click('#home-browse');
+    await input('#lesson-search','读书02');await key('Enter');
+    await wait("q('#editor').textContent.includes('第二份笔记')");
+    await shot('plain');
+    assert.equal(await js("q('#app').classList.contains('at-home')"),false);
+    await click('#document-focus');await click('#home-title');await click('#home-resume');
+    assert.ok(await js("document.body.classList.contains('document-focused')"));
+    await key('Escape');
+    assert.equal(await fs.readFile(path.join(root,answers),'utf8'),saved);
+    assert.ok((await fs.readFile(path.join(root,guide),'utf8')).startsWith('# Python'));
+    evidence.push('Four appearances, compact split and single panes, keyboard search across both kinds of workspace');
+    assert.deepEqual(errors,[]);
+    await fs.writeFile(path.join(out,'result.json'),JSON.stringify({passed:true,evidence,errors},null,2));
+    console.log(JSON.stringify({passed:true,evidence}));app.exit(0);
+  }catch(e){
+    await shot('failure').catch(()=>{});
+    console.error(e.stack,errors);app.exit(1);
+  }
+}};
+require('../electron/main.cjs');

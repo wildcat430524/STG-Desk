@@ -1,306 +1,132 @@
 <div align="center">
 
-![STG Desk — 暖纸书房，专注双联：在一个桌面里读、写与思考](docs/assets/hero-zh.png)
+# STG Desk
 
-<h1>STG Desk</h1>
+**在 Windows 上，左边读课，右边答题。离开一会儿，回来接着写。**
 
-<p><strong>在 Windows 上打开 <a href="https://github.com/wildcat430524/StepsToGreat">StepsToGreat</a> 文件夹，左边读课，右边答题，离线也能继续学。</strong></p>
+[下载 Windows x64 便携版](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe) · [更新说明](docs/releases/v0.3.29.md) · [示例课件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip) · [English](README.en.md)
 
-<p>
-  <a href="https://github.com/wildcat430524/STG-Desk/releases/latest"><img src="https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&label=release&color=C6613F" alt="最新发布版本"></a>
-  <a href="https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI%20build" alt="构建状态"></a>
-  <a href="https://github.com/wildcat430524/STG-Desk/releases"><img src="https://img.shields.io/github/downloads/wildcat430524/STG-Desk/total?style=flat-square&color=357057" alt="累计下载"></a>
-  <img src="https://img.shields.io/badge/platform-Windows-3B4452?style=flat-square" alt="平台：Windows">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-625F57?style=flat-square" alt="许可证：MIT"></a>
-</p>
-
-<p>
-  <strong><a href="https://github.com/wildcat430524/STG-Desk/releases/latest">下载 Windows 便携版</a></strong> ·
-  <a href="#30-秒快速上手">快速开始</a> ·
-  <a href="#v0327-学习与复习">新版亮点</a> ·
-  <a href="#界面功能全景">界面截图</a> ·
-  <a href="#dsh-原生协作">连接导师</a> ·
-  <a href="#本地优先架构">数据保存</a> ·
-  <a href="#stepstogreat-开源生态">四种入口怎么选</a>
-</p>
-
-<p><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
+[![最新版本](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&label=Windows&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
+[![构建状态](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
+[![MIT 许可证](https://img.shields.io/badge/license-MIT-357057?style=flat-square)](LICENSE)
 
 </div>
 
----
+STG Desk 是一款本地学习工作台。打开 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 学习文件夹，就能对照讲义做题、查看以前的回答和导师反馈。普通 Markdown 笔记也能直接打开、搜索文件和编辑。阅读、作答和保存都能离线使用。
 
-第一次用？在欢迎页点 **「先试用演示工作区」**，打开一课，试着答一道题。已有课程就拖入学习文件夹，点 **「继续学习」**，从上次停下的地方接着学。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desk-zh-night.png">
+  <img alt="Python 变量课。左侧是讲义和示例代码，右侧已完成两题并保存本轮答案。" src="docs/screenshots/desk-zh-lesson.png" width="100%">
+</picture>
 
-> 阅读、编辑、逐题保存和恢复旧版本都能离线完成。需要导师提示或评估时，再[连接本机 DeepSeek Harness（DSH）](#dsh-原生协作)，无需安装插件。
+## 先试一节课
 
-## v0.3.28 学习与复习
+1. 下载 [STG-Desk-0.3.29-Windows.exe](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-Windows.exe)，双击运行。无需安装 Node.js，也无需登录。
+2. 点 **试读一节示例课**，打开内置的 Python 变量课。已有课程就点 **选择学习文件夹**，或把包含 `我的学习` 的文件夹拖进窗口。
+3. 在右侧回答第一题，点 **下一题**。想看之前写过什么，切到 **作答记录**，再回到 **本轮作答**。
+4. 按 `Ctrl+S` 或点 **保存本轮作答**。看到「本轮作答已保存」后，打开 **学生回答** 就能读到写入的内容。
 
-- **接着学英文课。** 打开原学习目录，Desk 会从英文交接表找到当前课和轮次。可回看在 dsh-stg 里保存的英文原答，在 Desk 追加修订后再换回去。切换前记得先保存。
-- **回看原答。** 在「课程与文档」里找到课程，切到上一轮对照反馈，再回到本轮的阅读位置和作答草稿。
-- **保留修改过程。** 在题目下改好答案再保存，新答案会追加到原答后面。要请导师批改，点「请导师评估」，检查输入框里的请求再发送。
-- **读懂图解。** 放大教学图，按步骤查看讲解。收藏到「思维模型」后，下次可以先闭卷复述，再对照原图。
-- **追问一句话。** 连接 DSH 后选中看不懂的段落，直接提问或另开支线。导师菜单支持搜索、置顶、按学习状态筛选和恢复已移出的会话。
+> **「草稿已保留」表示这台电脑记住了输入。** 如果接下来要换设备、换工具或请导师读文件，先按 `Ctrl+S` 把修改写进 Markdown。保存答案后，掌握进度仍以学习档案中的评估记录为准。
 
-详见 [0.3.28 功能与数据说明](docs/releases/v0.3.28.md)。
+## 中途离开，回来接着学
 
-[![暖纸日间的教学图与作答区](docs/screenshots/study-warm-day.png)](docs/screenshots/study-warm-day.png)
-
-[查看暖纸夜间界面](docs/screenshots/study-warm-night.png)
-
----
-
-## 纸面布局与温和动效
-
-<p align="center">
-  <img src="docs/assets/themes-showcase-zh.png" alt="STG Desk 暖纸与经典双主题日夜四态展示">
-</p>
-
-从底栏选择暖纸或经典主题，日间和夜间模式会同步到独立窗口。阅读时可调整字号、行距和正文宽度。开启系统的「减少动态效果」后，界面会减少切换动画。
-
----
-
-## 界面功能全景
+| 想做什么 | 怎么操作 |
+| --- | --- |
+| 回首页 | 点左上角 **首页** 或按 `Alt+Home`。专注模式和独立文档窗口的标题栏也有入口。 |
+| 回到上一页 | 在首页点 **继续学习** 或按 `Esc`。刚才的题目、输入和阅读位置都会保留，查看进度时也能原路返回。 |
+| 找一节课或一份笔记 | 按 `Ctrl+K`，输入课程名或文件路径中的关键词。用 ↑ ↓ 选择，按 Enter 打开。 |
+| 跳到讲义中的某一节 | 点标题旁的 **目录**，选择小节。点 **跳到作答框** 可以直接开始输入。 |
+| 在题目之间移动 | 在作答区按 `Alt+←` 或 `Alt+→`。题号旁的勾表示已经填写。 |
+| 对照旧轮次 | 用轮次菜单打开之前的讲义和反馈。回到本轮后再继续作答。 |
+| 小屏幕上专心写 | 在 **教学** 和 **本轮作答** 间切换，或点 **专注作答**。按 `Esc` 退出专注。 |
 
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/visual-editor.png" alt="所见即所得 Markdown 阅读与编辑"><br>
-      <sub><strong>所见即所得阅读与就地编辑。</strong>点击标题、列表、表格或公式即可直接编辑，未修改区块严格保留原始 Markdown；支持自定义字号、行距、阅读宽度与 <code>Esc</code> 专注阅读模式。</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/editor-code.png" alt="统一代码块顶栏与 17 种语法高亮"><br>
-      <sub><strong>统一代码块框与 17 种语法高亮。</strong>Java / Python / TS / SQL / Rust 等代码块配有暖纸与经典双套高亮（兼顾 Atom One Light/Dark），语言选择与一键复制绝不污染原文。</sub>
-    </td>
+    <td width="50%"><img src="docs/screenshots/desk-zh-home.png" alt="首页可以继续上次的 Python 课或切换课程"></td>
+    <td width="50%"><img src="docs/screenshots/desk-zh-search.png" alt="搜索变量，同时找到教学引导与学生回答"></td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/editor-math.png" alt="KaTeX 数学公式与矩阵渲染"><br>
-      <sub><strong>KaTeX 数学公式卡片与实时校验。</strong>支持 <code>$...$</code> 行内公式与 <code>$$...$$</code> 独立推导块、矩阵与对齐环境，弹窗实时预览检查语法，双击已有公式就地修改源码。</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/editor-structure.png" alt="表格、任务清单与结构化排版"><br>
-      <sub><strong>结构化长文清晰呈现。</strong>全宽圆角数据表、柔和行悬停、任务清单、删除线与圆角引用块层次分明（可导入内置 <code>demo/EditorShowcase</code> 完整体验）。</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/answer-workspace.png" alt="双环高光作答输入槽与实时代码高亮"><br>
-      <sub><strong>逐题作答。</strong>对照左边的例子，在右侧输入答案或插入代码块。切到下一题时保留当前草稿，也可以打开「专注作答」。</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/theme-warm-dark.png" alt="暖炭夜间模式与 DSH 导师同屏协作"><br>
-      <sub><strong>暖炭夜间模式 × DSH 同屏协作。</strong>低对比光晕护眼暗色表面配合柔和内高光，可同时对照阅读、写答案并向侧边 DSH 导师追问，单主焦点 CTA 清晰不干扰。</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/teaching-window.png" alt="独立文档窗口分屏学习"><br>
-      <sub><strong>独立窗口自由分屏。</strong>在文档标题栏点击「开窗口 ↗」将教学引导或学生回答弹出独立窗口，多窗口共享保存队列、主题配色与版本校验。</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/language-switch.png" alt="中英文界面实时切换"><br>
-      <sub><strong>切换界面语言。</strong>在顶栏选择中文或 English，独立窗口与 DSH 小窗同步切换。课件原文和草稿保持不变。</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/overall-progress.png" alt="总体进度与掌握记录表"><br>
-      <sub><strong>查看学习进度。</strong>课程路线和掌握记录来自学习档案，导师更新档案后会自动刷新。保存答案后仍需等导师评估。</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/history.png" alt="自动备份与历史版本预览恢复"><br>
-      <sub><strong>自动备份与可视化回滚。</strong>每次保存前自动在 <code>.stg-desk/backups/</code> 留存旧版（默认保留 20 个版本，可设 5–100），恢复前先预览完整原文。</sub>
-    </td>
+    <td>首页保留刚才打开的课程和页面。</td>
+    <td>按 Ctrl+K，可以一起找课程、笔记和最近打开的文件夹。</td>
   </tr>
 </table>
 
-> 以上截图均采自仓库内置演示工作区（`StepsToGreat`、`EditorShowcase`）与测试草稿，不含任何真实学习记录或外部接口返回。
+## 阅读、复习和备份
 
----
+- **阅读设置** 可以预览字号、行距和正文宽度。点取消或按 `Esc` 恢复原来的排版。暖纸和经典两套主题都有日间、夜间模式。[查看设置](docs/screenshots/desk-zh-reading.png) · [查看夜间界面](docs/screenshots/desk-zh-night.png)
+- **闭卷复述** 让你先合上讲义，用自己的话解释一个概念。遇到值得回看的图解，可以收藏到 **思维模型**，按课程查找。
+- **历史版本** 可以先看原文，再确认恢复。回答文件的入口在 **完整文档 → 历史版本**。恢复前先保存当前修改。
 
-## 30 秒快速上手
-
-1. 前往 [0.3.28 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.28) 下载 `STG-Desk-0.3.28-Windows.exe`，双击直接运行（便携免安装，无需配置 Node.js 或 Electron）。
-2. 点击 **「选择学习文件夹」** 或直接从资源管理器拖入你的 `StepsToGreat` 根目录。
-3. 点击 **「继续学习」** 直达当前课，多轮章节可通过左上角的轮次菜单或 `R1 / R2 / R3` 切换。
-4. 在右侧作答工作区填写答案，按 `Ctrl+S` 或点 **「保存本轮作答」** 写回 Markdown。底部可随时切换 **暖纸 / 经典** 与 **日间 / 夜间**。
-
-<p align="center">
-  <img src="docs/screenshots/welcome.png" alt="欢迎页：导入学习文件夹或体验内置演示工作区" width="84%">
-</p>
-
-- **初次体验、尚无课程目录？** 欢迎页直接点击 **「先试用演示工作区 →」** 体验内置 [StepsToGreat 演示](demo/StepsToGreat)，或下载 [复杂内容演示 ZIP](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.28/STG-Desk-0.3.28-EditorShowcase.zip) 导入 `EditorShowcase`（含 Java 17+ / Python / TS / SQL 与 LaTeX 矩阵）。
+| 内容 | 保存位置 |
+| --- | --- |
+| 讲义、回答和学习档案 | 原学习文件夹里的 Markdown 文件。保存前会检查磁盘版本。 |
+| 历史版本 | 学习文件夹内的 `.stg-desk/backups/`。每份文档默认保留 20 个版本，可设为 5–100 个。 |
+| 未保存的输入和界面偏好 | 本机应用数据目录。只复制学习文件夹时，这些内容不会跟着移动。 |
 
 <details>
-<summary><strong>查看标准学习目录与文档配对约定</strong></summary>
+<summary><strong>为什么右侧没有作答区？</strong></summary>
+
+普通 Markdown 文件可以直接阅读和编辑。要用分栏作答，打开配有学生回答文件的教学引导。一个最小的课程目录如下。
 
 ```text
 StepsToGreat/
-├─ README.md
 └─ 我的学习/
    ├─ 00-学习档案.md
-   └─ 学科/
-      └─ Python/
-         └─ 01-认识变量/
-            ├─ 01_教学引导.md
-            ├─ 第1轮_教学引导.md   # 多轮次自动识别为 R1 / R2 快捷切换
-            └─ 01_学生回答.md
+   └─ 学科/Python/01-认识变量/
+      ├─ 01_教学引导.md
+      └─ 01_学生回答.md
 ```
 
-教学引导与学生回答使用相同前缀并放在同一课程目录下即可自动配对；当前课由学习档案的交接状态决定。
+同一课的两份文件放在一起，沿用配对文件名。英文课可以使用英文标题和交接内容，目录和文件名保持原样。参见 [内置示例](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以下载并解压 [EditorShowcase](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/STG-Desk-0.3.29-EditorShowcase.zip)，再选择解压后的文件夹。
 
 </details>
 
----
+## 可选的 AI 导师
 
-## DSH 原生协作
+v0.3.29 的导师入口连接本机 **DeepSeek Harness（DSH）**。需要反馈时，打开 DSH 桌面端，再点工作台右上角的 **打开 DSH**。点 **保存并请导师评估** 会先保存答案，再把请求放进输入框。检查内容后由你发送。使用导师服务时，相关课程内容会随请求提供给导师。
 
-需要 AI 导师点评本轮答案时，启动本机 **DeepSeek Harness 桌面端**（前台运行或托盘驻留均可），在 STG Desk 右上角点击 **「打开 DSH ↗」** 即可连接：
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/dsh-floating.png" alt="DSH 置顶独立小窗"><br>
-      <sub><strong>侧边停靠 & 置顶悬浮小窗。</strong>可随时切出为置顶圆角小窗，停靠面板与小窗共享同一段会话、模型选择、外观主题与输入草稿。</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/model-picker.png" alt="按服务商分组的模型选择器"><br>
-      <sub><strong>查找模型。</strong>按服务商浏览模型和价格，用键盘搜索切换。同一会话里，内容未变的课程文档用一行索引代替重复的正文。</sub>
-    </td>
-  </tr>
-</table>
-
-> 模型目录、账号与额度完全由本机 DSH 管理，STG Desk 不复制任何密钥或凭据；连接 DSH 也不要求额外安装 `dsh-stg` 插件。
+- 点小窗的 **×** 关闭后，再打开 DSH 会回到右侧栏，未发送的文字仍在。只想暂时收起小窗就点 **最小化**，下次会恢复小窗。
+- 在小窗的 **更多 → 首页** 可以回到主窗口，小窗会最小化。
+- 如果平时使用 [dsh-stg](https://github.com/wildcat430524/dsh-stg)，先保存，再用另一端打开同一份学习文件夹。两端可接着读写课程文件，对话和本地草稿各自保留。
 
 <details>
-<summary><strong>DSH 多版本自动发现与自定义环境变量（0.1.x / 0.2.0 / 0.2.1 / 0.2.2+）</strong></summary>
+<summary><strong>连接设置与相关项目</strong></summary>
 
-自动适配 **DSH 0.1.x、0.2.0（默认 `19387` 端口）、0.2.1 / 0.2.2+（随机本地端口 `--port 0` 与托盘驻留）** 以及本地 `dsh web` 会话。如需手动指定地址或配置目录：
+Desk 会在本机查找 DSH 桌面服务。自定义环境可用 `STG_DSH_DESKTOP_URL` 指定本机服务地址，用 `DSH_HOME` 指定配置目录。模型和账号由 DSH 管理。
+
+想从一门新课开始，可以用 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 创建学习文件夹，也可以在支持 Agent Skills 的客户端使用 [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill)。
+
+</details>
+
+## 下载校验与开发
+
+Windows 便携版未签名。可在 [发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29) 下载 [SHA256SUMS.txt](https://github.com/wildcat430524/STG-Desk/releases/download/v0.3.29/SHA256SUMS.txt)，在下载目录运行下面的命令，对照同名文件的 SHA-256 值。
 
 ```powershell
-$env:STG_DSH_DESKTOP_URL = 'http://127.0.0.1:19387'
-$env:DSH_HOME = 'C:\你的DSH配置目录'
-& 'C:\你的软件目录\STG-Desk-0.3.28-Windows.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.3.29-Windows.exe
 ```
 
-仅允许连接本机 HTTP 地址，连接授权在 Electron 主进程读取。
-
-</details>
-
----
-
-## 本地优先架构
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-zh-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-zh-light.png">
-    <img src="docs/assets/architecture-zh-light.png" alt="STG Desk 本地优先架构与写入安全">
-  </picture>
-</p>
-
-| 数据类型 | 保存位置与保护机制 |
-| :--- | :--- |
-| 教学引导、学生回答与档案 | 直接读写原学习目录 Markdown，保存前校验文件版本并经临时文件原子替换 |
-| 历史版本快照 | 学习目录 `.stg-desk/backups/`（默认保留 20 个版本，可设 5–100）；外部修改可安全合并或留存备份 |
-| 未保存输入草稿 | 停顿约 250ms 自动暂存至系统应用设置目录，独立窗口互不干扰，恢复时绝不盲目覆盖原盘文件 |
-| 主题与语言偏好 | 原子持久化于应用设置目录 `settings.json`，启动即生效无白屏闪烁，多窗口实时广播同步 |
-| DSH 对话与模型配置 | 由本机 DeepSeek Harness 原生管理 |
-
----
-
-## StepsToGreat 开源生态
-
-**只用 Desk 就能读课和作答。** 如果你已经在 DSH 里学过一课，在 Desk 打开同一目录就能回看答案。两款工作台还能读取同一份图解收藏。
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ecosystem-zh-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/ecosystem-zh-light.png">
-    <img src="docs/assets/ecosystem-zh-light.png" alt="StepsToGreat 开源生态全景">
-  </picture>
-</p>
-
-| 入口 | 使用场景 | 第一步 |
-| :--- | :--- | :--- |
-| [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) | 用能读写本地文件的 AI 直接开课 | [下载 ZIP](https://github.com/wildcat430524/StepsToGreat/archive/refs/heads/main.zip)，解压后用 AI 打开整个文件夹 |
-| [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) | 在支持 Agent Skills 的客户端里随时请教导师 | 在学习目录运行 `npx skills add wildcat430524/Steps2Great-skill` |
-| **[STG Desk](#30-秒快速上手)** | 在 Windows 上离线读课、做题和复习 | [下载便携版](https://github.com/wildcat430524/STG-Desk/releases/latest)，打开学习文件夹或先试用演示 |
-| [dsh-stg](https://github.com/wildcat430524/dsh-stg) | 留在 DeepSeek Harness 里边读边问 | [下载插件包](https://github.com/wildcat430524/dsh-stg/releases/latest)，在 DSH 安装后进入「学习」 |
-
-**换工具前先保存。** 用另一款工具打开同一学习目录，就能接着看 Markdown 里的课程、作答和已写入的反馈。复制文件夹不会带走未保存的草稿或 DSH 对话。
-
-在 Desk 里选择包含「我的学习」的那一层，点「继续学习」。英文课件也沿用原来的中文路径名。若当前课不对，先检查 `我的学习/00-学习档案.md` 的交接状态里，教学文档和回答文档是否指向同一课。
-
----
-
-## 常见问题
-
 <details>
-<summary><strong>没有安装 DSH 可以独立使用 STG Desk 吗？</strong></summary>
+<summary><strong>从源码运行和测试</strong></summary>
 
-完全可以。暖纸/经典双主题、Markdown 所见即所得阅读编辑、公式与代码高亮、逐题作答保存和历史备份全部离线可用；仅发送 AI 消息时需要本机运行 DSH 桌面端。
-
-</details>
-
-<details>
-<summary><strong>支持哪些文件格式？</strong></summary>
-
-支持 UTF-8 Markdown 和 TXT（单文件上限 8 MB），可显示工作区内的图片，默认禁用远程图片和原始 HTML。常见的 Mermaid 流程图和时序图可转为教学图，无法识别的图保留源码。PDF 和 DOCX 请先转换为 Markdown。
-
-</details>
-
-<details>
-<summary><strong>Windows 打开便携版时提示未签名怎么办？</strong></summary>
-
-当前便携版尚未做商业代码签名，请务必从本仓库 [Releases](https://github.com/wildcat430524/STG-Desk/releases) 下载，并使用附件 `SHA256SUMS.txt` 校验文件哈希。
-
-</details>
-
----
-
-## 开发、构建与贡献
-
-需要 **Node.js 22.12+**（CI 使用 Node.js 24）。
+推荐 Node.js 24，与 Windows CI 一致。
 
 ```powershell
 git clone https://github.com/wildcat430524/STG-Desk.git
-cd STG-Desk
+Set-Location STG-Desk
 npm ci
 npm start
 ```
 
-<details>
-<summary><strong>展开查看测试命令、构建产物与源码目录结构</strong></summary>
-
 | 命令 | 用途 |
-| :--- | :--- |
-| `npm run dev` | 启动 Vite 前端界面预览（浏览器模式不含桌面文件读写） |
-| `npm run build` | 构建前端产物至 `dist/` |
-| `npm test` | 运行解析、导航、保存、草稿、DSH 协议与高亮/公式单元测试 |
-| `npm run test:desktop` | 构建并运行 Electron 桌面冒烟验收（需清除 `ELECTRON_RUN_AS_NODE`） |
-| `npx electron tests/ui-system-ui.cjs` | 验证分栏拖动、窄屏切换、暗色模式与 DSH 流式渲染 |
-| `npx electron tests/english-ui.cjs` | 验证中英文切换、多窗口同步与窄屏无溢出 |
-| `npx electron tests/answer-code-ui.cjs` | 验证文档与作答框代码字体及语法高亮一致性 |
-| `npm run dist` | 打包生成便携单文件 `release/STG-Desk-<版本号>-Windows.exe` |
+| --- | --- |
+| `npm test` | 运行单元测试 |
+| `npm run test:desktop` | 构建界面，用临时工作区测试导入、编辑、保存和多窗口操作 |
+| `npx electron tests/study-desk-ui.cjs` | 构建后验证首页往返、快捷键、草稿、排版和历史版本 |
+| `npm run dist` | 在 `release/` 下生成 Windows 便携版 |
 
-```text
-electron/          桌面主进程、IPC、主题同步、DSH 控制与独立文档窗口
-src/               专注双联界面、双主题样式、Markdown 阅读器与 Tiptap 编辑器
-lib/               课程导航、文档解析、原子保存、草稿与 DSH 增量上下文服务
-tests/             单元测试与 Electron UI 验收脚本
-demo/              演示课程（StepsToGreat、EditorShowcase）
-docs/              截图、视觉资产、编辑器调研与版本发布说明
-.github/workflows/ Windows CI 验证、构建与发布流程
-```
-
-编辑器基于 **Tiptap / ProseMirror**、**markdown-it**、**KaTeX**、**DOMPurify** 与 **highlight.js**（含 Atom One Light/Dark，BSD-3-Clause）。详见 [编辑器调研](docs/editor-research.md) 与 [渲染整合说明](docs/editor-rendering-handoff.md)。
+界面在 [src](src)，桌面窗口与文件访问在 [electron](electron)，课程解析与保存逻辑在 [lib](lib)。另见 [编辑器设计记录](docs/editor-research.md) 和 [渲染说明](docs/editor-rendering-handoff.md)。
 
 </details>
 
-欢迎提交 [Issue](https://github.com/wildcat430524/STG-Desk/issues) 或 Pull Request！如果 STG Desk 对你的学习有帮助，请点一颗 ⭐ Star 支持。
-
-## 许可证
-
-本项目新增代码采用 [MIT](LICENSE)。第三方组件许可见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 及依赖各自的 LICENSE。
+欢迎[反馈问题](https://github.com/wildcat430524/STG-Desk/issues)或提交 Pull Request。项目代码采用 [MIT 许可证](LICENSE)，第三方组件见 [许可声明](THIRD-PARTY-NOTICES.md)。

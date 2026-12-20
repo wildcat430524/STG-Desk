@@ -42,10 +42,16 @@ function resolveLink(from,target){
 }
 function renderMD(text,path='',keepOriginalHighlight=false){return DOMPurify.sanitize(renderer.render(text,{path,keepOriginalHighlight}),{ADD_TAGS:['annotation','semantics'],ADD_ATTR:['encoding'],ALLOW_UNKNOWN_PROTOCOLS:true});}
 document.querySelector('#app').innerHTML=`
-<div class="native-titlebar">STG Desk <span data-i18n="app.nativeSubtitle">学习工作台</span></div>
+<div class="native-titlebar">STG Desk <span data-i18n="app.nativeSubtitle">学习工作台</span><button id="home-title" data-home data-i18n-title="header.goHome" aria-keyshortcuts="Alt+Home"><span data-i18n="header.home"></span></button></div>
 <header class="workspace-header">
-  <div class="brand"><span class="brand-mark">S<span>↗</span></span><div><strong>STG Desk</strong><small data-i18n="brand.tagline">每一步，都更进一步</small></div><span class="version">α</span></div>
-  <div class="workspace-card"><span class="eyebrow" data-i18n="header.workspaceEyebrow">当前工作区</span><strong id="workspace-name">尚未导入文件夹</strong><div id="workspace-meta">支持 StepsToGreat 与普通 Markdown</div></div>
+  <button id="go-home" class="brand" type="button" data-home data-i18n-title="header.goHome" aria-keyshortcuts="Alt+Home">
+    <span class="brand-mark" aria-hidden="true"></span><strong>STG Desk</strong>
+    <span class="home-caption"><span data-i18n="header.home"></span></span>
+  </button>
+  <button type="button" class="workspace-card" id="browse-workspace" aria-haspopup="dialog" aria-keyshortcuts="Control+k" data-i18n-title="header.browse">
+    <span class="workspace-current"><strong id="workspace-name">尚未导入文件夹</strong><span id="workspace-meta">支持 StepsToGreat 与普通 Markdown</span></span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
   <div class="workspace-actions">
     <button class="import primary" id="import"><span aria-hidden="true">＋</span><span class="import-label" data-i18n="header.import">导入学习文件夹</span><kbd>Ctrl O</kbd></button>
     <button id="open-dsh" class="dsh-launch" data-i18n-title="header.openDshTitle" title="打开 DSH 对话"><span class="dsh-launch-label">打开 DSH</span><span aria-hidden="true">↗</span></button>
@@ -54,12 +60,25 @@ document.querySelector('#app').innerHTML=`
 <section class="document-access"><div class="document-access-label"><span data-i18n="header.pages">学习页面</span><button id="refresh" data-i18n-title="header.refreshTitle" data-i18n-aria-label="header.refreshTitle" title="刷新当前文档和学习进度" aria-label="刷新当前文档和学习进度">↻</button></div><nav id="tree" class="document-tabs" data-i18n-aria-label="header.pagesAria" aria-label="教学、回答和进度页面"><span class="documents-empty" data-i18n="header.emptyDocs">导入后显示教学、回答和进度</span></nav></section>
 <div class="application-body">
 <main class="main">
-  <header class="topbar"><div class="breadcrumb" id="breadcrumb"><span data-i18n="breadcrumb.workspace">工作台</span> <span>/</span> <span data-i18n="breadcrumb.welcome">欢迎</span></div><div class="header-actions"><button id="choose-course" class="header-button" data-i18n="header.chooseCourse">课程与文档</button><div class="local-label"><span class="dot"></span> <span data-i18n="header.localFirst">本地优先</span></div></div></header>
+  <header class="topbar"><div class="breadcrumb" id="breadcrumb"><span data-i18n="breadcrumb.workspace">工作台</span> <span>/</span> <span data-i18n="breadcrumb.welcome">欢迎</span></div><div class="header-actions"><button id="choose-course" class="header-button"><span data-i18n="header.chooseCourse">课程与文档</span></button><div class="local-label"><span class="dot"></span> <span data-i18n="header.localFirst">本地优先</span></div></div></header>
   <section id="welcome" class="welcome">
-    <span class="welcome-tag">STEPS TO GREAT <i></i> <span data-i18n="welcome.tag">本地学习工作台</span></span><h1><span data-i18n="welcome.headline">一个文件夹，</span><br><span data-i18n="welcome.headlineAccent">一张清晰的学习桌面。</span></h1><p><span data-i18n="welcome.lead">让文档、练习和你的思考待在一起。</span><br><span data-i18n="welcome.leadSecond">打开学习文件夹，从上次停下的地方继续。</span></p>
-    <div class="drop-card"><div class="folder-illustration">▱<span>md</span></div><h2 data-i18n="welcome.dropTitle">拖入你的 StepsToGreat 文件夹</h2><p data-i18n="welcome.dropHint">或点击下方按钮，从电脑中选择文件夹</p><button id="welcome-import" class="primary"><span data-i18n="welcome.chooseFolder">选择学习文件夹</span> <span aria-hidden="true">→</span></button><small data-i18n="welcome.noConvert">原有目录直接读取，无需转换格式</small><button id="welcome-demo" class="text-link demo-link" data-i18n="welcome.demo">先试用演示工作区 →</button></div>
-    <div class="feature-grid"><div><span>01</span><strong data-i18n="welcome.feature1Title">阅读与编辑</strong><p data-i18n="welcome.feature1Text">清晰排版、公式、表格，直接在文档中编辑。</p></div><div><span>02</span><strong data-i18n="welcome.feature2Title">专注当前轮</strong><p data-i18n="welcome.feature2Text">关联学生回答，每次只处理当前轮的问题。</p></div><div><span>03</span><strong data-i18n="welcome.feature3Title">留住每次作答</strong><p data-i18n="welcome.feature3Text">答案追加到原文档，保存前自动备份。</p></div></div>
-    <div class="recent" id="recent"></div>
+    <div class="welcome-desk">
+      <div class="welcome-open">
+        <h1><span data-i18n="welcome.headline"></span><br><span data-i18n="welcome.headlineAccent"></span></h1>
+        <p data-i18n="welcome.files"></p>
+        <div class="welcome-actions">
+          <button id="welcome-import" class="primary"><span data-i18n="welcome.chooseFolder"></span> <span aria-hidden="true">→</span></button>
+          <button id="welcome-demo" data-i18n="welcome.tryDemo"></button>
+        </div>
+        <small data-i18n="welcome.local"></small>
+        <div class="recent" id="recent"></div>
+        <div class="home-resume-row">
+          <button id="home-resume"><span data-i18n="header.continue"></span><strong></strong><span aria-hidden="true">→</span></button>
+          <button id="home-browse" data-i18n="home.browse" data-i18n-title="header.browse"></button>
+        </div>
+      </div>
+      <div class="desk-illustration" aria-hidden="true">${deskIllustration}</div>
+    </div>
   </section>
   <section id="document" class="document hidden">
     <div class="document-toolbar"><div><span class="eyebrow" id="document-kind">MARKDOWN</span><div class="document-title-wrap"><h1 id="document-title"></h1><button id="round-switch" class="round-switch hidden" popovertarget="round-menu" data-i18n-title="round.switchTitle" data-i18n-aria-label="round.switchTitle" title="切换本章教学轮次" aria-label="切换本章教学轮次" aria-haspopup="menu" aria-expanded="false" aria-controls="round-menu"><span class="round-switch-chevron"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><div id="round-menu" class="round-menu" popover="auto" role="menu" data-i18n-aria-label="round.menuAria" aria-label="本章教学轮次"></div></div></div><div class="doc-actions"><button id="document-focus" class="document-focus" aria-pressed="false">专注</button><span id="save-status">已保存</span><button id="save" class="primary"><span data-i18n="doc.save">保存</span> <kbd>Ctrl S</kbd></button></div></div>
@@ -74,16 +93,14 @@ document.querySelector('#app').innerHTML=`
 i18n.apply();
 
 const icon=(paths,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-const folderIcon=icon('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M8 13h8m-4-4v8"/>',46);
-$('.folder-illustration').innerHTML=folderIcon;
+$('#welcome-import').insertAdjacentHTML('afterbegin',icon('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6m-3-3h6"/>',18));
 $('.brand-mark').innerHTML=icon('<path d="M4 19h5v-5h5V9h6"/><path d="M14 4h6v6"/>',26);
+for(const selector of ['#home-title','.home-caption'])$(selector).insertAdjacentHTML('afterbegin',icon('<path d="m3 10 9-7 9 7v10h-7v-6h-4v6H3Z"/>',15));
 $('#refresh').innerHTML=icon('<path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/>',16);
-$('.feature-grid>div:nth-child(1)>span').innerHTML=icon('<path d="M4 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-4-2H4Z"/><path d="M13 8a3 3 0 0 1 3-3h5v13h-5a4 4 0 0 0-3 2"/>');
-$('.feature-grid>div:nth-child(2)>span').innerHTML=icon('<path d="m15 5 4 4M5 19l4-1 11-11a2.8 2.8 0 0 0-4-4L5 14Z"/>');
-$('.feature-grid>div:nth-child(3)>span').innerHTML=icon('<path d="M5 3h12l4 4v14H3V3Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>');
 document.documentElement.dataset.theme='mono';
 
 import {mountWorkbench} from './workbench';
+import {mountHomeShortcut} from './study-navigation';
 import {mountDsh} from './dsh-panel';
 import {mountApplicationTheme} from './app-theme';
 import {mountDocumentFooter} from './document-footer';
@@ -107,6 +124,8 @@ import './theme-studio.css';
 import './markdown-reader.css';
 import './desk-studio.css';
 import './learning-flow.css';
+import './study-desk.css';
+import deskIllustration from './study-desk.svg?raw';
 import {mountPaneLayout} from './pane-layout';
 import {mountEditorIcons} from './editor-icons';
 const dshOnly=new URLSearchParams(location.search).has('dsh');
@@ -115,6 +134,7 @@ if(documentOnly)document.body.classList.add('document-only');
 if(dshOnly){document.body.classList.add('dsh-only');document.documentElement.classList.add('dsh-window');}
 if(!dshOnly)mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,highlight:highlightCode,registry:languageRegistry,documentOnly});
 if(!documentOnly)mountDsh({api,renderMD:(text,path)=>renderMD(text,path,true),escape,icon,dshOnly});
+if(dshOnly||documentOnly)mountHomeShortcut({api,dshOnly});
 mountLanguageControl({dshOnly,documentOnly});
 mountNativeLanguageSync(api);
 i18n.apply();

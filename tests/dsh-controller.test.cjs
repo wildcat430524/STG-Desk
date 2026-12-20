@@ -170,7 +170,14 @@ test('DSH native windows share the draft, hide without losing it, and reject ifr
   await call('dsh-minimize');assert.equal(floating.minimized,true);assert.equal(controller.state.visible,true);
   await call('dsh-visible',true);assert.equal(floating.minimized,false);assert.equal(controller.state.draft,'已有的提问草稿');
   let prevented=false;floating.emit('close',{preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(controller.state.visible,false);assert.equal(controller.state.draft,'已有的提问草稿');
-  await call('dsh-visible',true);assert.equal(floating.visible,true);await call('dsh-pin',true);assert.equal(floating.pinned,true);
+  assert.equal(controller.state.mode,'docked');
+  await call('dsh-visible',true);assert.equal(floating.visible,false);assert.equal(controller.state.visible,true);
+  await call('dsh-mode','floating');assert.equal(floating.visible,true);
+  await call('dsh-pin',true);assert.equal(floating.pinned,true);
+  await handlers.get('dsh-visible')({sender:floating.webContents,senderFrame:floating.webContents.mainFrame},false);
+  assert.equal(controller.state.visible,false);assert.equal(controller.state.mode,'docked');
+  await call('dsh-visible',true);assert.equal(floating.visible,false);assert.equal(controller.state.draft,'已有的提问草稿');
+  await call('dsh-mode','floating');assert.equal(floating.visible,true);
   await call('dsh-mode','docked');assert.equal(floating.visible,false);assert.equal(controller.state.draft,'已有的提问草稿');
   await assert.rejects(handlers.get('dsh-state')({sender:window.webContents,senderFrame:{}}),/非法/);
   await assert.rejects(handlers.get('dsh-state')({sender:{},senderFrame:{}}),/非法/);

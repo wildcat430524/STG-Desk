@@ -88,17 +88,48 @@ module.exports=async function smoke(window,app){
     await js('window.stg.dshVisible(true)');assert.equal(floating.isMinimized(),false);
     assert.equal(await floating.webContents.executeJavaScript("document.querySelector('#dsh-input').value"),'保留会话草稿');
     await fs.writeFile(path.join(output,'dsh-native-floating.png'),(await floating.webContents.capturePage(undefined,{stayAwake:true})).toPNG());
-    floating.close();await wait("(window.stg.dshState()).then(s=>!s.visible)");
-    await js("window.stg.dshMode('docked')");await wait("!document.querySelector('#dsh-host').classList.contains('hidden')");
-    assert.equal(await js("document.querySelector('#dsh-input').value"),'保留会话草稿');
+    await floating.webContents.executeJavaScript("document.querySelector('#dsh-more').click();document.querySelector('#dsh-more-menu [data-home]').click()");
+    await wait("document.querySelector('#home-resume').getBoundingClientRect().width>0");
+    for(let i=0;i<30&&!floating.isMinimized();i++)await new Promise(r=>setTimeout(r,80));
+    assert.equal(floating.isMinimized(),true);
+    await js("document.querySelector('#home-resume').click()");
+    await wait("document.querySelector('#document').getBoundingClientRect().width>0");
+    await js("document.querySelector('#open-dsh').click()");
+    for(let i=0;i<30&&floating.isMinimized();i++)await new Promise(r=>setTimeout(r,80));
+    assert.equal(floating.isMinimized(),false);
+    assert.equal(await floating.webContents.executeJavaScript("document.querySelector('#dsh-input').value"),'保留会话草稿');
+    evidence.push('Home from the floating tutor keeps the conversation draft available after resuming');
+    for(const via of ['button','native']){
+      if(via==='button'){
+        await floating.webContents.executeJavaScript("document.querySelector('#dsh-input').value='在小窗里写的草稿';document.querySelector('#dsh-input').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#dsh-close').click()");
+      }else floating.close();
+      await wait("window.stg.dshState().then(s=>!s.visible&&s.mode==='docked')");
+      assert.equal(floating.isVisible(),false);
+      assert.equal(await js("document.querySelector('#dsh-host').classList.contains('hidden')"),true);
+      await js("document.querySelector('#open-dsh').click()");
+      await wait("document.querySelector('#dsh-host').getBoundingClientRect().width>0 && !document.querySelector('#dsh-host').classList.contains('hidden')");
+      assert.equal(floating.isVisible(),false);
+      assert.equal(await js("document.querySelector('#dsh-input').value"),'在小窗里写的草稿');
+      if(via==='button'){
+        await screenshot('tutor-reopened-sidebar.png');
+        await js("document.querySelector('#dsh-detach').click()");
+        await wait("document.querySelector('#dsh-host').classList.contains('hidden')");
+        for(let i=0;i<30&&!floating.isVisible();i++)await new Promise(r=>setTimeout(r,80));
+        assert.equal(floating.isVisible(),true);
+      }
+    }
+    evidence.push('Closing with X or native close reopens the sidebar from the main button, preserving the floating draft');
     assert.equal(await js("!!document.querySelector('#dsh-host aside,#dsh-host nav')"),false);
     evidence.push('Top document navigation excludes old file sidebars; native DSH dock/float preserves draft');
     await screenshot('theme-mono-lesson.png');
     await screenshot('lesson.png');
     await js(`const inputs=document.querySelectorAll('[data-answer-index]');inputs[0].value='price 是变量名，25 是变量值。';inputs[0].dispatchEvent(new Event('input',{bubbles:true}));inputs[1].value='age = 21\\nprint(age)';inputs[1].dispatchEvent(new Event('input',{bubbles:true}));`);
     await wait("window.stg.draftGet('我的学习/学科/Python/01-认识变量/01_学生回答.md').then(d=>Object.values(d?.answers||{}).length===2)");
-    window.webContents.reload();await wait("!!document.querySelector('#welcome-import')");
-    await js(`document.querySelector('#recent-open').click()`);await wait("document.querySelectorAll('[data-answer-index]').length===2");
+    const reloaded=require('node:events').once(window.webContents,'did-finish-load');
+    window.webContents.reload();await reloaded;
+    // The workspace is restored asynchronously after the initial chrome mounts.
+    await wait("!!document.querySelector('#recent-open')&&document.querySelectorAll('[data-answer-index]').length===2");
+    assert.equal(await js("document.querySelector('#recent-open').dataset.root"),await fs.realpath(root));
     assert.equal(await js("document.querySelector('[data-answer-index=\"0\"]').value"),'price 是变量名，25 是变量值。');
     assert.ok(!(await fs.readFile(path.join(root,'我的学习/学科/Python/01-认识变量/01_学生回答.md'),'utf8')).includes('price 是变量名'));
     evidence.push('Unsubmitted answer draft recovered after renderer restart without modifying the original document');
@@ -198,6 +229,13 @@ module.exports=async function smoke(window,app){
     assert.equal(await childJS("!!document.querySelector('#preview')"),false);
     assert.equal(await childJS('typeof require'),'undefined');
     assert.equal(await childJS("document.querySelector('#status-left').textContent"),answerPath);
+    assert.ok(await childJS("document.querySelector('#home-title').getBoundingClientRect().width>0"));
+    await childJS("document.querySelector('#home-title').click()");
+    await wait("document.querySelector('#home-resume').getBoundingClientRect().width>0");
+    await js("document.querySelector('#home-resume').click()");
+    await wait("document.querySelector('#progress-page').getBoundingClientRect().width>0");
+    assert.equal(student.isDestroyed()||teacher.isDestroyed(),false);
+    evidence.push('Home from an independent document returns to the main workspace without closing either document');
     await childJS(`window.stg.documentWindowOpen(${JSON.stringify(answerPath)})`);assert.equal(require('electron').BrowserWindow.getAllWindows().filter(w=>new URL(w.webContents.getURL()||'file:///').searchParams.get('document')===answerPath).length,1);
     const otherRoot=await fs.mkdtemp(path.join(os.tmpdir(),'stg-window-other-'));await fs.cp(app.isPackaged?path.join(process.resourcesPath,'demo/StepsToGreat'):path.join(__dirname,'../demo/StepsToGreat'),otherRoot,{recursive:true});
     await js(`document.querySelector('#recent').innerHTML='<button id="recent-open">切换测试工作区</button>';document.querySelector('#recent-open').dataset.root=${JSON.stringify(otherRoot)};document.querySelector('#recent-open').click()`);await wait(`document.querySelector('#status-left').textContent.includes('教学引导.md')`);

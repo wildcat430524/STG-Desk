@@ -243,30 +243,48 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     await save();
     return {...state};
   }
+  function closeTutor(){
+    // Closing ends the pop-out. Minimizing keeps it available for restore.
+    state.visible=false;
+    state.mode='docked';
+    autoConnect=false;
+    floating?.hide();
+    publish();
+    return {...state};
+  }
   async function ensureFloating(){
     if(floating&&!floating.isDestroyed())return floating;
     floating=new BrowserWindow({width:510,height:740,minWidth:400,minHeight:460,show:false,icon:appIcon(app),title:tr('app.dshWindowTitle'),backgroundColor:'#00000000',transparent:true,hasShadow:false,roundedCorners:true,autoHideMenuBar:true,frame:false,resizable:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
     floating.webContents.setWindowOpenHandler(()=>({action:'deny'}));floating.webContents.on('will-navigate',e=>e.preventDefault());
-    floating.on('close',event=>{if(!app.isQuitting){event.preventDefault();floating.hide();state.visible=false;publish();}});
+    floating.on('close',event=>{if(!app.isQuitting){event.preventDefault();closeTutor();}});
     floating.on('closed',()=>floating=null);
     if(dev)await floating.loadURL(dev+'?dsh=1');else await floating.loadFile(path.join(__dirname,'../dist/index.html'),{query:{dsh:'1'}});
     floating.setAlwaysOnTop(state.pinned);return floating;
   }
+  async function showFloating(){
+    const w=await ensureFloating();
+    if(!state.visible||state.mode!=='floating'||w.isDestroyed())return;
+    if(w.isMinimized?.())w.restore();
+    w.show();w.focus();
+  }
   function handle(name,fn){ipcMain.handle(name,async(event,...args)=>{const owner=[getWindow(),floating].find(w=>w&&!w.isDestroyed()&&w.webContents===event.sender);if(!owner||event.senderFrame!==owner.webContents.mainFrame)throw new Error(tr('error.illegalDsh'));return fn(...args);});}
   handle('dsh-state',()=>({...state}));
   handle('dsh-visible',async(visible,options={})=>{
-    state.visible=!!visible;
-    autoConnect=!!visible&&options?.connect!==false;
-    if(visible&&state.mode==='floating'){
-      const w=await ensureFloating();
-      if(w.isMinimized?.())w.restore();
-      w.show();w.focus();
-    }else if(!visible)floating?.hide();
+    if(!visible)return closeTutor();
+    state.visible=true;
+    autoConnect=options?.connect!==false;
+    if(state.mode==='floating')await showFloating();
     publish();
     if(autoConnect&&state.root&&!state.connected&&!state.busy&&!state.switching&&!smokeTest)connect();
     return {...state};
   });
-  handle('dsh-mode',async mode=>{if(!['docked','floating'].includes(mode))throw new Error(tr('error.unknownWindowMode'));state.mode=mode;state.visible=true;if(mode==='floating'){const w=await ensureFloating();if(w.isMinimized?.())w.restore();w.show();w.focus();}else floating?.hide();publish();return {...state};});
+  handle('dsh-mode',async mode=>{
+    if(!['docked','floating'].includes(mode))throw new Error(tr('error.unknownWindowMode'));
+    state.mode=mode;state.visible=true;
+    if(mode==='floating')await showFloating();
+    else floating?.hide();
+    publish();return {...state};
+  });
   handle('dsh-pin',pinned=>{state.pinned=!!pinned;floating?.setAlwaysOnTop(state.pinned);publish();});
   handle('dsh-minimize',()=>{if(floating&&!floating.isDestroyed())floating.minimize();});
   handle('dsh-draft',(text,target)=>{checkTarget(target);if(typeof text!=='string')throw new Error(tr('error.messageText'));editDraft(text);return save();});
