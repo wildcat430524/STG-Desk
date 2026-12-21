@@ -12,7 +12,7 @@ const localization=require('./localization.cjs');
 const workspace=new Workspace();
 let window,watcher,dirty=false,closing=false;
 let drafts,closeRequested=false;
-let dsh;
+let dsh,openingWorkspace=false;
 let documentWindows;
 let documentWindowNotifications=Promise.resolve();
 let uiLanguage=localization.normalize(process.env.STG_UI_LANGUAGE);
@@ -47,8 +47,7 @@ if(smokeTest) app.commandLine.appendSwitch('disable-backgrounding-occluded-windo
 protocol.registerSchemesAsPrivileged([{scheme:'stg-asset',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
 const settingsPath=()=>path.join(app.getPath('userData'),'settings.json');
 async function settings() { return readSettings(settingsPath()); }
-const provider=process.env.STG_TUTOR_PROVIDER==='dsh'?'dsh':'codex';
-const tr=(key,params)=>localization.translate(uiLanguage,key,params,provider);
+const tr=(key,params)=>localization.translate(uiLanguage,key,params,dsh?.state.provider);
 // The renderer persists its choice through the existing settings file so the
 // native dialogs, window titles and every window agree after a restart.
 async function loadUiLanguage(){const current=await settings();uiLanguage=localization.normalize(process.env.STG_UI_LANGUAGE||current.language);return uiLanguage;}
@@ -67,7 +66,12 @@ async function setUiLanguage(locale){
   return uiLanguage;
 }
 async function open(root) {
-  if(dsh?.state.busy||dsh?.state.switching)throw new Error(tr('error.busyWorkspace'));
+  if(openingWorkspace||dsh?.state.busy||dsh?.state.switching)throw new Error(tr('error.busyWorkspace'));
+  openingWorkspace=true;
+  try{return await openWorkspace(root);}
+  finally{openingWorkspace=false;}
+}
+async function openWorkspace(root){
   const info=decorateTree(await workspace.open(root));
   if(watcher) await watcher.close();
   watcher=chokidar.watch(root,{ignoreInitial:true,ignored:p=>/(?:^|[\\/])(?:\.[^\\/]+|node_modules|vendor|release)(?:[\\/]|$)/.test(p),depth:24,awaitWriteFinish:{stabilityThreshold:350,pollInterval:100}});
@@ -155,8 +159,23 @@ app.whenReady().then(async()=>{
       if(window&&!window.isDestroyed())window.webContents.send('document-windows-changed',state);
     });
   }});
-  dsh=require('./dsh-controller.cjs')({app,ipcMain,BrowserWindow,workspace,getWindow:()=>window,dev,smokeTest,provider,openExternal:url=>shell.openExternal(url),translate:(key,params)=>tr(key,params),getLanguage:()=>uiLanguage});
-  workspace.retention=(await settings()).backupRetention||20;
+  const saved=await settings();
+  const override=process.env.STG_TUTOR_PROVIDER;
+  const tutors=require('../lib/tutors.json');
+  const provider=[override,saved.tutorProvider].find(id=>typeof id==='string'&&Object.hasOwn(tutors,id))||'codex';
+  // Newly created renderers read this process-local value in preload.
+  process.env.STG_TUTOR_PROVIDER=provider;
+  dsh=require('./dsh-controller.cjs')({app,ipcMain,BrowserWindow,workspace,getWindow:()=>window,dev,smokeTest,provider,openExternal:url=>shell.openExternal(url),translate:(key,params,tutor)=>localization.translate(uiLanguage,key,params,tutor)});
+  handle('tutor-provider',async next=>{
+    if(openingWorkspace||closing||closeRequested)throw new Error(tr('error.tutorBusy'));
+    await dsh.setProvider(next,()=>updateSettings(settingsPath(),{tutorProvider:next}));
+    process.env.STG_TUTOR_PROVIDER=next;
+    for(const target of documentWindows.eachWindow()){
+      if(!target.isDestroyed())target.webContents.send('tutor-provider-changed',next);
+    }
+    return next;
+  });
+  workspace.retention=saved.backupRetention||20;
   protocol.handle('stg-asset',async request=>{
     try {
       const url=new URL(request.url);

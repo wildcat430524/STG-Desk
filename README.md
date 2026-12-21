@@ -30,6 +30,25 @@ STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https:/
 
 > **准备换设备或换工具？** 先确认界面显示「本轮作答已保存」。草稿留在当前电脑，保存后的答案才会随学习文件夹一起移动。掌握进度以学习档案中的评估记录为准。
 
+## 在源码版切换导师
+
+首页右上角点 **导师**，上课时点导师按钮旁的箭头。Desk 会记住选择。各导师共用课程目录，分别保存会话和草稿。切换不会发出问题。导师菜单已加入当前源码版，顶部下载链接仍指向 v0.4.0。
+
+| 导师 | 如何提问 |
+| --- | --- |
+| Codex | 使用下文的模型、推理强度和文件权限设置。 |
+| Antigravity（反重力） | 用已登录的 [Antigravity CLI](https://antigravity.google/docs/cli/headless/) 直接对话。也可以从「更多」转到桌面应用。 |
+| ZCode | 使用 Windows 客户端内置的命令行和默认模型。也可以从「更多」转到桌面应用。 |
+| Claude Code | 使用本机 [Claude Code](https://code.claude.com/docs/en/headless) 的登录状态、服务商设置和默认模型。 |
+| 豆包工作 | 点 **复制并打开**，在豆包中选 **工作**，粘贴后发送。复制回答，回到原对话点 **粘贴回复**。 |
+| DSH | 保留原桌面端入口。 |
+
+**发送前请确认内容和权限。** 上述四个新增导师使用本机独立会话。发送或复制时，会附上本课相关的已保存文档和本次对话的近期消息。手动转交会把这些内容放入系统剪贴板。Desk 在本机保存问题和回复，命令行和桌面应用也可能保留记录。点击「粘贴回复」才会读取剪贴板文本，请先确认复制的是导师回复。
+
+「仅对话」会要求导师不改文件，命令行在临时目录运行。「请求写入课程」会提供学习目录，发送前备份相关文档。文件权限由各应用控制，写入后请核对作答记录。无法登录或额度不足时，Desk 会保留草稿。转到桌面端后，点「更多 → 重新连接」可重新检测命令行。
+
+自定义位置可用绝对路径指定 `STG_AGY_BIN`、`STG_ZCODE_BIN`（指向 `zcode.cjs`，不要选图形客户端）、`STG_CLAUDE_BIN` 或 `STG_DOUBAO_DESKTOP`。启动时可设 `STG_TUTOR_PROVIDER` 为 `codex`、`antigravity`、`zcode`、`claude`、`doubao` 或 `dsh`。
+
 ## 用 Codex 辅导这一课
 
 打开课程后点右上角 **打开 Codex**。Desk 会查找本机的 Codex 并使用它的登录状态。如果出现 **登录 Codex**，请在浏览器里完成登录。模型和推理强度取自当前账号可用的选项。
@@ -67,7 +86,7 @@ STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https:/
 
 - 如果提示 **未找到 Codex**，安装 [Codex CLI](https://developers.openai.com/codex/cli/) 后重新打开 Desk。若使用自定义安装位置，将环境变量 `STG_CODEX_BIN` 设为 `codex.exe` 的绝对路径。
 - 如果**会话正在其他窗口使用**，可先查看记录，等原窗口释放会话后重新连接，或在当前文件夹开一个新会话。
-- **从 v0.3.x 升级**时可以直接沿用课程目录和 Markdown 文件。Codex 与 DSH 的会话和草稿分别保存。需要原导师时，完全退出 Desk，设置环境变量 `STG_TUTOR_PROVIDER=dsh` 后重新启动。移除该变量即可恢复 Codex。
+- **从 v0.3.x 升级**时可以直接沿用课程目录和 Markdown 文件。Codex 与 DSH 的会话和草稿分别保存。下载版 v0.4.0 需退出程序，设置 `STG_TUTOR_PROVIDER=dsh` 再重新启动。在有导师菜单的版本中，环境变量优先于上次选择。
 - 如果你用的是默认打开 DSH 的 v0.3.29，可查看 [该版操作说明](https://github.com/wildcat430524/STG-Desk/blob/v0.3.29/README.md) 或 [下载程序和示例课件](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29)。
 
 </details>

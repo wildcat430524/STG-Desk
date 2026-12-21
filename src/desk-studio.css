@@ -110,20 +110,90 @@ html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions
   display: none;
 }
 
-html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions #open-dsh {
+/* At Home the picker shows the tutor name. In a lesson the adjacent
+   launch button already names the tutor, so only the chevron remains. */
+.workspace-actions .tutor-switch {
+  display: inline-flex;
+  align-items: center;
+  order: 3;
   margin-left: 6px;
-  border: 0 !important;
-  background: var(--s-elev) !important;
-  box-shadow: var(--studio-ring-strong), 0 1px 2px rgba(25, 24, 22, 0.05) !important;
-  color: var(--ink-heading) !important;
+  border-radius: 8px;
+  background: var(--s-elev);
+  box-shadow: var(--studio-ring-strong), 0 1px 2px rgba(25, 24, 22, 0.05);
+  color: var(--ink-heading);
+  white-space: nowrap;
 }
-
-html[data-app-palette][data-app-theme] body .workspace-header .workspace-actions #open-dsh:hover,
-html[data-app-palette][data-app-theme] body.dsh-open .workspace-header .workspace-actions #open-dsh {
+body.dsh-open #app:has(#welcome.hidden) .tutor-switch {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+  color: var(--accent-text);
+}
+html[data-app-palette][data-app-theme] body #app .tutor-switch :is(#open-dsh,#tutor-provider) {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  font: 500 14px/1 var(--ui-font, "Segoe UI", "Microsoft YaHei UI", sans-serif);
+  border-radius: 8px 0 0 8px;
+  color: inherit !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  margin: 0;
+  order: 0;
+  cursor: pointer;
+}
+html[data-app-palette][data-app-theme] body #app .tutor-switch :is(#open-dsh:hover,#tutor-provider:enabled:hover,#tutor-provider:open) {
   background: var(--accent-soft) !important;
-  box-shadow: inset 0 0 0 1px var(--accent-border) !important;
   color: var(--accent-text) !important;
 }
+#tutor-provider, #tutor-provider::picker(select) { appearance: base-select; }
+#tutor-provider::picker-icon { display: none; }
+#app #tutor-provider > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  padding: 0 !important;
+  margin: 0;
+  font: inherit;
+  pointer-events: none;
+}
+#tutor-provider span { color: var(--ink-muted); font-size: 13px; }
+html[data-app-palette][data-app-theme] body #app .tutor-switch #tutor-provider {
+  padding-inline: 11px 8px;
+  border-radius: 8px;
+}
+html[data-app-palette][data-app-theme] body #app:has(#welcome.hidden) .tutor-switch #tutor-provider {
+  border-radius: 0 8px 8px 0;
+  padding-inline: 8px;
+  box-shadow: inset 1px 0 var(--hair) !important;
+}
+#app:has(#welcome.hidden) #tutor-provider :is(span,selectedcontent) { display: none; }
+#tutor-provider:disabled { opacity: .6; cursor: default !important; }
+#tutor-provider::picker(select) {
+  position-area: bottom span-left;
+  justify-self: end;
+  min-width: 144px;
+  margin-top: 5px;
+  padding: 4px;
+  background: var(--s-elev);
+  color: var(--ink-heading);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px #18160f1a;
+}
+#tutor-provider option {
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  gap: 9px;
+}
+#tutor-provider option:checked { color: var(--accent-text); }
+#tutor-provider option:is(:hover,:focus-visible) { background: var(--s3); }
 
 /* Language: a quiet segmented track, no outline. */
 html[data-app-palette][data-app-theme] body .workspace-actions .language-switch {

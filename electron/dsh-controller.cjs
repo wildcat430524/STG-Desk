@@ -4,12 +4,14 @@ const {relevantDocuments}=require('../lib/documents.cjs');
 const {atomicRename}=require('../lib/settings-store.cjs');
 const {appIcon}=require('./app-icon.cjs');
 const localization=require('./localization.cjs');
+const tutors=require('../lib/tutors.json');
 
 module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow,dev,smokeTest,serviceFactory,translate,provider='codex',openExternal}){
-  const codex=provider==='codex';
-  const tr=(key,params)=>translate?translate(key,params):localization.translate('zh-CN',key,params,provider);
-  let floating,service,currentPath=null,connecting=null,autoConnect=false;
-  const conversations=new Map();
+  let codex=provider==='codex',changingProvider=false;
+  const local=()=>!!tutors[provider]?.guide;
+  const tr=(key,params)=>translate?translate(key,params,provider):localization.translate('zh-CN',key,params,provider);
+  let floating,service,serviceGeneration=0,currentPath=null,connecting=null,autoConnect=false;
+  let conversations=new Map();
   let pending=null;
   const state={provider,connecting:false,setup:null,effort:null,write:false,locked:false,turnWrite:false,visible:false,mode:'docked',pinned:false,root:null,title:tr('dsh.title.default'),status:tr('dsh.status.importFirst'),draft:'',draftRevision:0,model:null,models:[],messages:[],busy:false,connected:false,switching:false,sessionId:null,sessions:[],archivedSessions:[],contextLabel:null,contextPath:null};
   // Keep the current draft at the original top level for old Desk installations.
@@ -20,7 +22,7 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     state.archivedSessions=sessionList.filter(row=>archived.has(row.id));
   }
   function setDraft(value,segment=null,write=false){
-    state.write=codex&&!!write;
+    state.write=(codex||local())&&!!write;
     state.draft=value;
     prepared=Number.isInteger(segment?.start)&&segment.start>=0&&typeof segment.text==='string'&&value.startsWith(segment.text,segment.start)?segment:null;
     state.draftRevision++;
@@ -42,8 +44,9 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     state.draft=value;
     if(state.write&&!value.trim()){state.write=false;broadcast();}
   }
-  async function prepare({root,text,sessionId,intent}={}){
-    const target=sessionId===undefined?{root}:{root,sessionId};
+  async function prepare({root,text,sessionId,intent,provider:tutor}={}){
+    const target={root,provider:tutor};
+    if(sessionId!==undefined)target.sessionId=sessionId;
     checkTarget(target);
     if(state.switching)throw new Error(tr('error.sessionBusy'));
     if(typeof text!=='string'||!text.trim())throw new Error(tr('error.messageEmpty'));
@@ -77,15 +80,16 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
   }
   function checkTarget(target){
     if(!state.root)throw new Error(tr('error.importFirst'));
-    const stale=target&&(target.root!==state.root||('sessionId' in target&&target.sessionId!==state.sessionId));
+    const stale=target&&(target.root!==state.root||(target.provider!==undefined&&target.provider!==provider)||('sessionId' in target&&target.sessionId!==state.sessionId));
     if(state.root!==workspace.root||stale)throw new Error(tr('error.dshChanged'));
   }
-  const storage=path.join(app.getPath('userData'),codex?'codex-conversations.json':'dsh-conversations.json');
+  const storageFor=tutor=>path.join(app.getPath('userData'),tutor+'-conversations.json');
   let persistence=Promise.resolve();
   const makeId=()=>require('node:crypto').randomUUID();
   const errorText=e=>String(e?.message||e).replace(/(?:Bearer\s+)[^\s]+/gi,tr('dsh.error.credentialsHidden'));
   const save=()=>{
     if(!state.root)return persistence;
+    const storage=storageFor(provider);
     conversations.set(state.root,{draft:state.draft,prepared,write:state.write,model:state.model,effort:state.effort,title:state.title,sessionId:state.sessionId,drafts:Object.fromEntries(drafts),archived:[...archived]});
     const data=JSON.stringify(Object.fromEntries(conversations));
     persistence=persistence.catch(()=>{}).then(async()=>{
@@ -96,7 +100,11 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     });
     return persistence;
   };
-  const restore=fs.readFile(storage,'utf8').then(text=>{for(const [root,value]of Object.entries(JSON.parse(text)))conversations.set(root,value);}).catch(()=>{});
+  async function readConversations(tutor){
+    try{return new Map(Object.entries(JSON.parse(await fs.readFile(storageFor(tutor),'utf8'))));}
+    catch(error){if(error.code==='ENOENT')return new Map();throw error;}
+  }
+  const restore=readConversations(provider).then(records=>{conversations=records;}).catch(()=>{});
   const statusFromCode=(code,fallback)=>code==='connected'?tr('dsh.status.connected'):code==='closed'?tr('dsh.status.closed'):code==='disconnected'?tr('dsh.status.disconnected'):fallback;
   const isLocalizedDefault=(value,key)=>['zh-CN','en'].some(locale=>value===localization.translate(locale,key,undefined,provider));
   const broadcast=()=>{for(const w of [getWindow(),floating])if(w&&!w.isDestroyed())w.webContents.send('dsh-state',{...state});};
@@ -138,7 +146,7 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
       const previousModel=state.model,previousSession=state.sessionId;
       activate(event.sessionId);
       if(Array.isArray(event.messages))state.messages=event.messages;
-      for(const key of ['model','effort','busy','connected','locked'])if(event[key]!==undefined)state[key]=event[key];
+      for(const key of ['model','effort','busy','connected','locked','delivery','awaiting'])if(event[key]!==undefined)state[key]=event[key];
       if(event.title){
         state.title=event.title;
         const row=sessionList.find(row=>row.id===state.sessionId);
@@ -171,9 +179,12 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
   }
   function getService(){
     if(!service){
-      const options={onEvent,tr,storagePath:path.join(app.getPath('userData'),provider+'-desktop-sessions.json')};
+      // A late socket close or login notification belongs to its original service.
+      const generation=++serviceGeneration;
+      const options={app,provider,onEvent:event=>{if(generation===serviceGeneration)onEvent(event);},tr,storagePath:path.join(app.getPath('userData'),provider+'-desktop-sessions.json')};
       if(serviceFactory)service=serviceFactory(options);
       else if(codex)service=new (require('../lib/codex-service.cjs').CodexService)(options);
+      else if(local())service=new (require('../lib/local-tutor-service.cjs').LocalTutorService)(options);
       else service=new (require('../lib/dsh-desktop-service.cjs').DshDesktopService)(options);
     }
     return service;
@@ -204,7 +215,7 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     if(currentPath){const description=require('../lib/learning.cjs').describeFile(currentPath);if(description.lesson)state.title=description.lesson;else if(['guide','answer'].includes(description.kind)&&currentPath.includes('/'))state.title=path.posix.basename(path.posix.dirname(currentPath));}}
     publish();
   }
-  async function connect(){
+  async function connect(desktop=false){
     if(!state.root){state.status=tr('error.importFirst');broadcast();return state;}
     if(connecting)return connecting;
     if(state.switching||state.busy)throw new Error(tr('error.sessionBusy'));
@@ -213,13 +224,14 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
       try{
         state.connecting=true;state.setup=null;
         state.status=tr('dsh.status.connecting');broadcast();
-        const backend=getService(),status=await backend.getStatus();
+        const backend=getService(),status=await backend.getStatus({desktop});
         if(state.root!==root)return;
         if(!status.available){state.setup=status.action||null;throw new Error(status.message||tr('dsh.status.desktopRequired'));}
         const parked=codex?[...drafts].map(([id,item])=>({id,title:item.draft?.trim().slice(0,60)})):[];
         const result=await backend.getModels({cwd:root,sessionId:state.sessionId,model:state.model,effort:state.effort,drafts:parked});
         if(state.root!==root)return;
         state.models=result.models||[];
+        state.delivery=result.delivery||null;state.hasDesktop=!!result.hasDesktop;
         sessionList=result.sessions||[];
         activate(result.sessionId);
         refreshSessions();
@@ -260,7 +272,7 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
       }else{
         const selected=await backend.selectSession({cwd,sessionId});
         checkTarget({root:cwd});
-        if(codex&&selected?.sessionId){
+        if((codex||local())&&selected?.sessionId){
           sessionId=selected.sessionId;
           if(Array.isArray(selected.sessions)){sessionList=selected.sessions;refreshSessions();}
         }
@@ -320,7 +332,15 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     if(w.isMinimized?.())w.restore();
     w.show();w.focus();
   }
-  function handle(name,fn){ipcMain.handle(name,async(event,...args)=>{const owner=[getWindow(),floating].find(w=>w&&!w.isDestroyed()&&w.webContents===event.sender);if(!owner||event.senderFrame!==owner.webContents.mainFrame)throw new Error(tr('error.illegalDsh'));return fn(...args);});}
+  function handle(name,fn){
+    ipcMain.handle(name,async(event,...args)=>{
+      const owner=[getWindow(),floating].find(w=>w&&!w.isDestroyed()&&w.webContents===event.sender);
+      if(!owner||event.senderFrame!==owner.webContents.mainFrame)throw new Error(tr('error.illegalDsh'));
+      if(changingProvider&&name!=='dsh-state')throw new Error(tr('error.tutorBusy'));
+      if(!codex&&name.startsWith('codex-'))throw new Error(tr('error.dshChanged'));
+      return fn(...args);
+    });
+  }
   handle('dsh-state',()=>({...state}));
   handle('dsh-visible',async(visible,options={})=>{
     if(!visible)return closeTutor();
@@ -328,7 +348,7 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     autoConnect=options?.connect!==false;
     if(state.mode==='floating')await showFloating();
     publish();
-    if(autoConnect&&state.root&&!state.connected&&!state.busy&&!state.switching&&!smokeTest)connect();
+    if((autoConnect||local())&&state.root&&!state.connected&&!state.busy&&!state.switching&&!smokeTest)connect();
     return {...state};
   });
   handle('dsh-mode',async mode=>{
@@ -346,50 +366,74 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
   handle('dsh-model',async model=>{
     if(state.busy||state.switching||connecting)throw new Error(tr('error.modelBusy'));
     if(!state.models.some(m=>m.id===model))throw new Error(tr('error.modelUnavailable'));
-    const target={root:state.root,sessionId:state.sessionId};
+    const target={root:state.root,sessionId:state.sessionId,provider};
     const result=await getService().selectModel?.({cwd:state.root,model});
     checkTarget(target);
     state.model=model;state.effort=result?.effort||null;publish();
   });
-  if(codex){
-    handle('codex-effort',async(effort,target)=>{
-      checkTarget(target);
-      if(state.busy||state.switching||connecting||!state.connected)throw new Error(tr('error.modelBusy'));
-      const spec=state.models.find(m=>m.id===state.model);
-      if(!spec?.efforts?.includes(effort))throw new Error(tr('codex.effortUnavailable'));
-      await getService().selectModel({cwd:state.root,model:state.model,effort});
-      checkTarget(target);
-      state.effort=effort;publish();
-    });
-    handle('codex-access',(write,target)=>{
-      checkTarget(target);
-      if(state.busy||state.switching)throw new Error(tr('error.sessionBusy'));
-      state.write=write===true;publish();
-    });
-    handle('dsh-open-desktop',async target=>{
-      checkTarget(target);
-      if(state.busy||state.switching||connecting)throw new Error(tr('error.sessionBusy'));
-      if(!state.connected||!state.messages.length||!/^[0-9a-f-]{36}$/i.test(state.sessionId))throw new Error(tr('error.dshChanged'));
-      state.switching=true;broadcast();
-      try{
-        // Release the writer before the desktop app tries to resume it.
-        await service.dispose();service=null;
-        state.connected=false;state.status=tr('dsh.status.disconnected');
-        await openExternal('codex://threads/'+state.sessionId);
-        state.status=tr('codex.handoff');
-      }finally{state.switching=false;broadcast();}
-    });
-    handle('codex-setup',async()=>{
-      if(state.setup==='install')return openExternal('https://developers.openai.com/codex/cli/');
-      if(state.setup!=='login'||state.connected||connecting)return;
-      await getService().login(openExternal);
-      state.status=tr('codex.loginPending');broadcast();
-    });
+  handle('codex-effort',async(effort,target)=>{
+    checkTarget(target);
+    if(state.busy||state.switching||connecting||!state.connected)throw new Error(tr('error.modelBusy'));
+    const spec=state.models.find(m=>m.id===state.model);
+    if(!spec?.efforts?.includes(effort))throw new Error(tr('codex.effortUnavailable'));
+    await getService().selectModel({cwd:state.root,model:state.model,effort});
+    checkTarget(target);
+    state.effort=effort;publish();
+  });
+  function setAccess(write,target){
+    checkTarget(target);
+    if(state.busy||state.switching)throw new Error(tr('error.sessionBusy'));
+    state.write=write===true;publish();
   }
+  handle('codex-access',setAccess);
+  handle('tutor-access',(write,target)=>{
+    if(!local()||target?.provider!==provider)throw new Error(tr('error.dshChanged'));
+    return setAccess(write,target);
+  });
+  handle('tutor-setup',target=>{
+    checkTarget(target);
+    if(!local()||target?.provider!==provider||state.setup!=='install')throw new Error(tr('error.dshChanged'));
+    return openExternal(tutors[provider].guide);
+  });
+  handle('tutor-import',async target=>{
+    checkTarget(target);
+    if(!local()||target?.provider!==provider||!state.connected||!state.awaiting)throw new Error(tr('error.dshChanged'));
+    if(state.busy||state.switching||connecting)throw new Error(tr('error.sessionBusy'));
+    state.switching=true;broadcast();
+    try{await getService().importReply({cwd:state.root});}
+    finally{state.switching=false;broadcast();}
+  });
+  handle('dsh-open-desktop',async target=>{
+    if(target?.provider&&target.provider!==provider)throw new Error(tr('error.dshChanged'));
+    if(local()){
+      checkTarget(target);
+      if(target?.provider!==provider||!state.hasDesktop)throw new Error(tr('error.dshChanged'));
+      return connect(true);
+    }
+    if(!codex)return openDshDesktop();
+    checkTarget(target);
+    if(state.busy||state.switching||connecting)throw new Error(tr('error.sessionBusy'));
+    if(!state.connected||!state.messages.length||!/^[0-9a-f-]{36}$/i.test(state.sessionId))throw new Error(tr('error.dshChanged'));
+    state.switching=true;broadcast();
+    try{
+      // Release the writer before the desktop app tries to resume it.
+      await service.dispose();service=null;
+      state.connected=false;state.status=tr('dsh.status.disconnected');
+      await openExternal('codex://threads/'+state.sessionId);
+      state.status=tr('codex.handoff');
+    }finally{state.switching=false;broadcast();}
+  });
+  handle('codex-setup',async()=>{
+    if(state.setup==='install')return openExternal('https://developers.openai.com/codex/cli/');
+    if(state.setup!=='login'||state.connected||connecting)return;
+    const backend=getService();
+    await backend.login(openExternal);
+    if(service===backend){state.status=tr('codex.loginPending');broadcast();}
+  });
   handle('dsh-session',sessionId=>{if(!sessionId)throw new Error(tr('error.dshChanged'));return switchSession(sessionId);});
   handle('dsh-archive',id=>archiveSession(id,true));
   handle('dsh-restore',id=>archiveSession(id,false));
-  if(!codex)handle('dsh-open-desktop',async()=>{const discovery=require('../lib/dsh-discovery.cjs');const runtime=process.env.DSH_DESKTOP_HOME||process.env.STG_DSH_RUNTIME||discovery();if(!runtime)throw new Error(tr('error.dshMissing'));const executable=discovery.extractDesktopExecutable(runtime);await fs.access(executable);const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;const child=require('node:child_process').spawn(executable,[],{detached:true,stdio:'ignore',windowsHide:true,env});await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject);});child.unref();return {...state};});
+  async function openDshDesktop(){const discovery=require('../lib/dsh-discovery.cjs');const runtime=process.env.DSH_DESKTOP_HOME||process.env.STG_DSH_RUNTIME||discovery();if(!runtime)throw new Error(tr('error.dshMissing'));const executable=discovery.extractDesktopExecutable(runtime);await fs.access(executable);const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;const child=require('node:child_process').spawn(executable,[],{detached:true,stdio:'ignore',windowsHide:true,env});await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject);});child.unref();return {...state};}
   handle('dsh-connect',()=>{autoConnect=true;return connect();});
   handle('dsh-quote',async()=>{await updateContext();return {...state};});
   handle('dsh-cancel',async()=>{
@@ -400,22 +444,23 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
   handle('dsh-new',()=>switchSession());
   handle('dsh-send',async({text,model,target,write=false}={})=>{
     checkTarget(target);
+    if(local()&&(target?.provider!==provider||target.delivery!==state.delivery))throw new Error(tr('error.dshChanged'));
     if(state.busy||state.switching||connecting)throw new Error(tr('error.dshBusy'));
     if(typeof text!=='string'||!text.trim())throw new Error(tr('error.messageEmpty'));
-    if(codex&&write&&prepared?.document&&prepared.document!==currentPath)throw new Error(tr('codex.lessonChanged'));
-    if((target&&text!==state.draft)||(codex&&write!==state.write))throw new Error(tr('error.dshChanged'));
-    if(!state.connected&&!smokeTest)throw new Error(tr('error.connectFirst'));
+    if((codex||local())&&write&&prepared?.document&&prepared.document!==currentPath)throw new Error(tr('codex.lessonChanged'));
+    if((target&&text!==state.draft)||((codex||local())&&write!==state.write))throw new Error(tr('error.dshChanged'));
+    if(!state.connected&&(!smokeTest||local()))throw new Error(tr('error.connectFirst'));
     if(state.locked)throw new Error(tr('codex.locked'));
     if(model&&!state.models.some(m=>m.id===model))throw new Error(tr('error.modelStale'));
     if(model)state.model=model;
     const root=state.root,segment=text===state.draft?prepared:null;
-    state.turnWrite=codex&&write===true;
+    state.turnWrite=(codex||local())&&write===true;
     pending={text,segment,write,preparing:true};
     setDraft('');state.busy=true;state.status=tr('dsh.status.thinking');publish();
     try{
       const selected=currentPath;
-      const ctx=await context(codex&&write);checkTarget(target);
-      if(codex&&write){
+      const ctx=await context(state.turnWrite);checkTarget(target);
+      if(state.turnWrite){
         for(const doc of ctx.documents){
           if(!pending||pending.cancelled)break;
           if(doc.access==='读写'||doc.role==='teaching-guide')await workspace.backupBeforeTutor(doc.path,doc.content);
@@ -427,29 +472,65 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
         return;
       }
       pending.preparing=false;
-      const result=await getService().send({cwd:root,text,model:model||state.model,effort:state.effort,context:ctx,write:codex&&write===true});
+      const result=await getService().send({cwd:root,text,model:model||state.model,effort:state.effort,context:ctx,write:state.turnWrite});
       activate(result.sessionId);state.replyId=state.busy?result.requestId:null;publish();return result;
     }
     catch(error){recoverPending();report(error);throw error;}
   });
+  function loadConversation(root){
+    state.delivery=null;state.hasDesktop=false;state.awaiting=false;
+    state.root=root;state.setup=null;state.remapped=null;state.locked=false;state.turnWrite=false;
+    const record=conversations.get(root)||{};
+    drafts=new Map(Object.entries(record.drafts||{}));
+    archived=new Set(Array.isArray(record.archived)?record.archived:[]);
+    sessionList=[];refreshSessions();
+    setDraft(record.draft||'',record.prepared,record.write);
+    state.messages=[];state.sessionId=record.sessionId||null;state.replyId=null;
+    state.model=codex?record.model||null:null;state.effort=codex?record.effort||null:null;
+    state.models=[];state.connected=false;state.status=tr(root?'dsh.status.openDesktop':'dsh.status.importFirst');
+    state.title=tr('dsh.title.default');state.busy=false;state.switching=false;
+  }
   return {
+    async setProvider(next,persist){
+      if(typeof next!=='string'||!Object.hasOwn(tutors,next))throw new Error(tr('error.illegalRequest'));
+      if(state.busy||state.switching||connecting||pending)throw new Error(tr('error.tutorBusy'));
+      if(next===provider)return;
+      changingProvider=state.switching=true;
+      broadcast();
+      try{
+        await restore;
+        const records=await readConversations(next);
+        await save();
+        if(state.busy||pending)throw new Error(tr('error.tutorBusy'));
+        const previous=service;
+        serviceGeneration++;
+        service=null;
+        autoConnect=state.connected=false;
+        if(previous)state.status=tr('dsh.status.disconnected');
+        await previous?.dispose?.();
+        await persist();
+        state.provider=provider=next;
+        codex=provider==='codex';
+        conversations=records;
+        // Keep the lesson, answer editor and window placement. A choice alone
+        // must not connect to a service or send any course material.
+        loadConversation(state.root);
+        if(floating&&!floating.isDestroyed())floating.setTitle(tr('app.dshWindowTitle'));
+      }finally{
+        changingProvider=state.switching=false;
+        broadcast();
+      }
+      if(local()&&state.visible&&state.root&&!smokeTest)await connect();
+    },
     async onWorkspaceOpened(root){
-      if(state.busy)throw new Error(tr('error.busyWorkspace'));
+      if(state.busy||changingProvider||state.switching)throw new Error(tr('error.busyWorkspace'));
       await restore;
       await save();
-      if(codex&&state.root!==root&&service){await service.dispose?.();service=null;}
-      state.root=root;currentPath=null;state.setup=null;state.remapped=null;state.locked=false;state.turnWrite=false;
-      const record=conversations.get(root)||{};
-      drafts=new Map(Object.entries(record.drafts||{}));
-      archived=new Set(Array.isArray(record.archived)?record.archived:[]);
-      sessionList=[];refreshSessions();
-      setDraft(record.draft||'',record.prepared,record.write);
-      state.messages=[];state.sessionId=record.sessionId||null;state.replyId=null;
-      state.model=codex?record.model||null:null;state.effort=codex?record.effort||null:null;
-      state.models=[];state.connected=false;state.status=tr('dsh.status.openDesktop');
-      state.title=tr('dsh.title.default');state.busy=false;state.switching=false;
+      if((codex||local())&&state.root!==root&&service){serviceGeneration++;await service.dispose?.();service=null;}
+      currentPath=null;
+      loadConversation(root);
       await updateContext();
-      if(state.visible&&autoConnect&&!smokeTest)connect();
+      if(state.visible&&(autoConnect||local())&&!smokeTest)connect();
     },
     async onDocumentSelected(p){await workspace.resolve(p);currentPath=p;await updateContext();},
     // The floating DSH window must be able to read/update the shared UI language,
@@ -464,12 +545,13 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
       if(!state.title||isLocalizedDefault(state.title,'dsh.title.default'))state.title=tr('dsh.title.default');
       if(!state.root)state.status=tr('dsh.status.importFirst');
       else if(state.connected){
-        if(state.locked)state.status=tr('codex.locked');
+        if(local()&&!state.busy)state.status=tr(state.delivery==='desktop'?'tutor.manual':'tutor.ready');
+        else if(state.locked)state.status=tr('codex.locked');
         else if(state.busy&&isLocalizedDefault(state.status,'dsh.status.replying'))state.status=tr('dsh.status.replying');
         else if(state.busy&&isLocalizedDefault(state.status,'dsh.status.thinking'))state.status=tr('dsh.status.thinking');
         else if(isLocalizedDefault(state.status,'dsh.status.connected'))state.status=tr('dsh.status.connected');
       }else{
-        if(state.setup==='install')state.status=tr('codex.missing');
+        if(state.setup==='install')state.status=tr(local()?'tutor.missing':'codex.missing');
         else if(state.setup==='login')state.status=tr('codex.loginRequired');
         else if(isLocalizedDefault(state.status,'dsh.status.closed'))state.status=tr('dsh.status.closed');
         else if(isLocalizedDefault(state.status,'dsh.status.disconnected'))state.status=tr('dsh.status.disconnected');

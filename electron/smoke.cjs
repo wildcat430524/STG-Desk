@@ -29,6 +29,24 @@ module.exports=async function smoke(window,app){
     assert.equal(require('electron').Menu.getApplicationMenu(),null);
     assert.equal(await js("getComputedStyle(document.querySelector('.native-titlebar')).backgroundColor===getComputedStyle(document.querySelector('.workspace-header')).backgroundColor"),true);
     evidence.push('Native menus removed and title bar shares the workspace background');
+    const tutors=require('../lib/tutors.json');
+    const tutor=tutors[process.env.STG_TUTOR_PROVIDER].name;
+    const other=tutor==='Codex'?'DSH':'Codex';
+    const chooseTutor=async name=>{
+      const id=Object.keys(tutors).find(key=>tutors[key].name===name);
+      await wait("!document.querySelector('#tutor-provider').disabled");
+      await js(`{const picker=document.querySelector('#tutor-provider');picker.value='${id}';picker.dispatchEvent(new Event('change',{bubbles:true}));}`);
+      await wait(`document.querySelector('#dsh-host').dataset.tutor==='${id}'&&!document.querySelector('#tutor-provider').disabled`);
+      assert.equal((await js("window.stg.dshState()")).provider,id);
+      assert.equal(await js("document.querySelector('#tutor-provider').value"),id);
+      assert.equal(JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'settings.json'),'utf8')).tutorProvider,id);
+      assert.equal(await js("document.querySelector('#open-dsh').textContent.includes('"+name+"')"),true);
+    };
+    await wait("document.querySelector('#tutor-provider').getBoundingClientRect().width>60");
+    await chooseTutor(other);
+    for(const {name,guide} of Object.values(tutors))if(guide&&name!==tutor)await chooseTutor(name);
+    await chooseTutor(tutor);
+    evidence.push('Home tutor selector switches between all six tutors and persists the selected tutor');
     await screenshot('theme-mono-welcome.png');
     await screenshot('welcome.png');
     await js(`document.querySelector('#recent').innerHTML='<button id="recent-open">打开测试文件夹</button>';document.querySelector('#recent-open').dataset.root=${JSON.stringify(root)};document.querySelector('#recent-open').click();`);
@@ -71,8 +89,8 @@ module.exports=async function smoke(window,app){
     assert.equal(await js("document.querySelector('#dsh-host').classList.contains('hidden')"),true);
     evidence.push('Tutor panel stays closed at startup and only opens from the explicit entry');
     await js("document.querySelector('#open-dsh').click()");await wait("!document.querySelector('#dsh-host').classList.contains('hidden')");
-    const tutor=process.env.STG_TUTOR_PROVIDER==='dsh'?'DSH':'Codex';
-    assert.equal(await js("document.querySelector('#open-dsh').textContent.includes('连接 "+tutor+"')"),true);
+    const expectedLabel=tutors[process.env.STG_TUTOR_PROVIDER].guide?tutor:'连接 '+tutor;
+    assert.equal(await js("document.querySelector('#open-dsh').textContent.includes('"+expectedLabel+"')"),true);
     if(tutor==='Codex'){
       assert.equal(await js("document.querySelector('#codex-access').value"),'read');
       assert.equal(await js("document.querySelector('#dsh-host').innerText.includes('DSH')"),false);
@@ -88,13 +106,53 @@ module.exports=async function smoke(window,app){
         evidence.push('Real Codex session connected without sending a message, '+tutorState.models.length+' models available');
       }
     }
-    await js("document.querySelector('#dsh-input').value='保留会话草稿';document.querySelector('#dsh-input').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#dsh-detach').click()");
+    const writeDraft=text=>js(`{const input=document.querySelector('#dsh-input');input.value=${JSON.stringify(text)};input.dispatchEvent(new Event('input',{bubbles:true}));}`);
+    for(const [id,{name,guide}] of Object.entries(tutors)){
+      if(!guide||name===tutor)continue;
+      await chooseTutor(name);
+      assert.equal(await js("document.querySelector('#dsh-input').value"),'');
+      assert.equal(await js("document.querySelector('#dsh-model-trigger').getClientRects().length"),0);
+      assert.equal(await js("document.querySelector('#codex-access').selectedOptions[0].textContent"),'仅对话');
+      if(process.env.STG_LOCAL_TUTOR_SMOKE==='1'){
+        const local=await js('window.stg.dshConnect()');
+        assert.ok(local.connected,local.status);
+        assert.equal(local.delivery,id==='doubao'?'desktop':'cli');
+        assert.equal(local.messages.length,0);
+        await wait("!document.querySelector('.tutor-note').hidden");
+        if(id==='doubao')assert.equal(await js("document.querySelector('#dsh-send').textContent"),'复制并打开');
+        await screenshot('tutor-'+id+'.png');
+      }
+      await writeDraft(name+' draft');
+    }
+    for(const {name,guide} of Object.values(tutors)){
+      if(!guide||name===tutor)continue;
+      await chooseTutor(name);
+      assert.equal(await js("document.querySelector('#dsh-input').value"),name+' draft');
+    }
+    await chooseTutor(tutor);
+    evidence.push('The four additional tutors have separate drafts, appropriate controls and no automatic send');
+    await writeDraft('保留会话草稿');
+    await chooseTutor(other);
+    assert.equal(await js("document.querySelector('#dsh-input').value"),'');
+    assert.equal(await js("document.querySelector('.codex-options').hidden"),other==='DSH');
+    await writeDraft('另一个导师的草稿');
+    await chooseTutor(tutor);
+    assert.equal(await js("document.querySelector('#dsh-input').value"),'保留会话草稿');
+    assert.equal(await js("document.querySelector('.codex-options').hidden"),tutor==='DSH');
+    evidence.push('Lesson picker isolates drafts and file permissions without reloading the lesson');
+    await js("document.querySelector('#dsh-detach').click()");
     await wait("document.querySelector('#dsh-host').classList.contains('hidden')");
     assert.equal((await js('window.stg.dshState()')).draft,'保留会话草稿');
     const floating=require('electron').BrowserWindow.getAllWindows().find(w=>w!==window);
     assert.ok(floating,'Tutor opens a separate native window');
     assert.equal(await floating.webContents.executeJavaScript("document.body.classList.contains('dsh-only')"),true);
     assert.equal(await floating.webContents.executeJavaScript("document.querySelector('#dsh-input').value"),'保留会话草稿');
+    await chooseTutor(other);
+    assert.equal(await floating.webContents.executeJavaScript("document.querySelector('#dsh-input').value"),'另一个导师的草稿');
+    assert.equal(await floating.webContents.executeJavaScript("document.querySelector('#dsh-host').dataset.tutor"),other.toLowerCase());
+    await chooseTutor(tutor);
+    assert.equal(await floating.webContents.executeJavaScript("document.querySelector('#dsh-input').value"),'保留会话草稿');
+    evidence.push('The floating tutor follows the main window choice and restores its draft');
     assert.equal(await floating.webContents.executeJavaScript('typeof require'),'undefined');
     assert.equal(await floating.webContents.executeJavaScript("getComputedStyle(document.querySelector('.workspace-header')).display"),'none');
     await floating.webContents.executeJavaScript('window.stg.dshPin(true)');assert.equal(floating.isAlwaysOnTop(),true);

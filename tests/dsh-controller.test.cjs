@@ -58,10 +58,103 @@ async function tutorFixture(t,legacyDraft,provider='dsh'){
   return {
     call,first,second,storage,open,calls,backend,
     emit:event=>events(event),
+    changeTutor:(next,persist=async()=>{})=>controller.setProvider(next,persist),
     restart:async()=>{await controller.dispose();start();},
     state:()=>controller.state,
   };
 }
+
+test('additional tutors isolate permissions, reject stale requests and restore failed drafts',async t=>{
+  const {first,open,changeTutor,state,call,backend}=await tutorFixture(t,null,'codex');
+  await open(first);
+  for(const provider of ['antigravity','claude','zcode','doubao']){
+    await changeTutor(provider);
+    await call('dsh-connect');
+    const target={root:first,provider,sessionId:state().sessionId,delivery:state().delivery};
+    await assert.rejects(call('dsh-send',{text:'旧请求',target:{...target,delivery:'desktop'}}),/切换/);
+    assert.equal(state().write,false);
+    await call('tutor-access',true,target);
+    await call('dsh-draft',provider,target);
+    await assert.rejects(call('tutor-access',false,{...target,provider:'codex'}),/切换/);
+    backend.send=async()=>{throw Error(provider==='claude'?'403':'quota');};
+    await assert.rejects(call('dsh-send',{target,text:provider,write:true}),/quota|403/);
+    assert.equal(state().draft,provider);
+    assert.equal(state().write,true);
+    assert.equal(state().busy,false);
+  }
+  await changeTutor('claude');
+  assert.equal(state().draft,'claude');
+  assert.equal(state().write,true);
+  await changeTutor('codex');
+  assert.equal(state().write,false);
+});
+
+test('Changing tutors keeps the lesson, separates drafts and rejects events for the old tutor',async t=>{
+  const f=await tutorFixture(t,'原导师的草稿','codex');
+  const {call,first,open,state,changeTutor,backend,calls,emit}=f;
+  await open(first);
+  await call('dsh-visible',true,{connect:false});
+  await call('dsh-draft','Codex 草稿');
+  await call('codex-access',true,{root:first,provider:'codex'});
+  await call('dsh-connect');
+  const previous=state().sessionId;
+  const stale={root:first,provider:'codex',sessionId:null};
+  emit({type:'sync',cwd:first,sessionId:previous,connected:true,messages:[{role:'assistant',text:'原会话'}]});
+  let closed=0,saved=0;
+  backend.dispose=async()=>{closed++;};
+  await changeTutor('dsh',async()=>{saved++;});
+  assert.equal(saved,1);
+  assert.equal(closed,1);
+  assert.deepEqual(calls,['status','models']);
+  assert.equal(state().root,first);
+  assert.equal(state().visible,true);
+  assert.equal(state().provider,'dsh');
+  assert.equal(state().draft,'原导师的草稿');
+  assert.equal(state().write,false);
+  assert.equal(state().connected,false);
+  assert.equal(state().sessionId,null);
+  assert.deepEqual(state().messages,[]);
+  assert.deepEqual(state().models,[]);
+  await assert.rejects(call('dsh-draft','过期输入',stale),/已切换/);
+  await assert.rejects(call('dsh-prepare',{...stale,text:'过期提问'}),/已切换/);
+  await assert.rejects(call('codex-access',true,{root:first}),/已切换/);
+  await assert.rejects(call('dsh-open-desktop',stale),/已切换/);
+  await call('dsh-draft','新草稿',{root:first,provider:'dsh'});
+  await changeTutor('codex');
+  assert.equal(state().draft,'Codex 草稿');
+  assert.equal(state().sessionId,previous);
+  assert.equal(state().write,true);
+  emit({type:'sync',cwd:first,sessionId:'stale',messages:[{role:'assistant',text:'过期回复'}]});
+  assert.equal(state().sessionId,previous);
+  assert.deepEqual(state().messages,[]);
+  await changeTutor('dsh');
+  assert.equal(state().draft,'新草稿');
+  assert.equal(state().write,false);
+});
+
+test('Tutor changes are blocked during connection, reply or switch and recover from a failed save',async t=>{
+  const {changeTutor,backend,open,first,state,call,emit}=await tutorFixture(t,null,'codex');
+  await assert.rejects(changeTutor('other'),/非法/);
+  await open(first);
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  backend.getStatus=async()=>{await gate;return {available:true};};
+  const connecting=call('dsh-connect');
+  await assert.rejects(changeTutor('dsh'),/更换导师/);
+  release();await connecting;
+  emit({type:'sync',cwd:first,busy:true});
+  await assert.rejects(changeTutor('dsh'),/更换导师/);
+  emit({type:'sync',cwd:first,busy:false});
+  await call('dsh-draft','保留这条');
+  const switching=changeTutor('dsh',async()=>{throw new Error('disk full');});
+  await assert.rejects(changeTutor('dsh'),/更换导师/);
+  await assert.rejects(switching,/disk full/);
+  assert.equal(state().draft,'保留这条');
+  assert.equal(state().switching,false);
+  assert.equal(state().provider,'codex');
+  await changeTutor('dsh');
+  assert.equal(state().provider,'dsh');
+});
 
 test('Codex isolates legacy chats, checks write mode on send, and restores failed drafts across restart',async t=>{
   const f=await tutorFixture(t,'旧导师草稿','codex');

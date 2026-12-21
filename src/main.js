@@ -8,7 +8,8 @@ import katex from 'katex';
 import texmath from 'markdown-it-texmath';
 import taskLists from 'markdown-it-task-lists';
 import {hljs,highlightCode,languageRegistry} from './editor-highlight.mjs';
-import {i18n} from './i18n.js';
+import {i18n,setTutorProvider} from './i18n.js';
+import tutors from '../lib/tutors.json' with {type:'json'};
 import {mountLanguageControl} from './language-control.js';
 import {mountNativeLanguageSync} from './language-sync.js';
 import {watchDocumentTitle} from './language-sync.js';
@@ -54,7 +55,15 @@ document.querySelector('#app').innerHTML=`
   </button>
   <div class="workspace-actions">
     <button class="import primary" id="import"><span aria-hidden="true">＋</span><span class="import-label" data-i18n="header.import">导入学习文件夹</span><kbd>Ctrl O</kbd></button>
-    <button id="open-dsh" class="dsh-launch" data-i18n-title="header.openDshTitle" title="${i18n.t('header.openDshTitle')}"><span class="dsh-launch-label">${i18n.t('header.openDsh')}</span><span aria-hidden="true">↗</span></button>
+    <div class="tutor-switch">
+      <button id="open-dsh" class="dsh-launch" data-i18n-title="header.openDshTitle"><span class="dsh-launch-label">${i18n.t('header.openDsh')}</span></button>
+      <select id="tutor-provider" data-i18n-aria-label="header.chooseTutor" disabled>
+        <button type="button"><span data-i18n="header.tutor"></span><selectedcontent></selectedcontent>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        ${Object.entries(tutors).map(([id,tutor])=>`<option value="${id}">${tutor.name}</option>`).join('')}
+      </select>
+    </div>
   </div>
 </header>
 <section class="document-access"><div class="document-access-label"><span data-i18n="header.pages">学习页面</span><button id="refresh" data-i18n-title="header.refreshTitle" data-i18n-aria-label="header.refreshTitle" title="刷新当前文档和学习进度" aria-label="刷新当前文档和学习进度">↻</button></div><nav id="tree" class="document-tabs" data-i18n-aria-label="header.pagesAria" aria-label="教学、回答和进度页面"><span class="documents-empty" data-i18n="header.emptyDocs">导入后显示教学、回答和进度</span></nav></section>
@@ -132,6 +141,7 @@ import {mountEditorIcons} from './editor-icons';
 const dshOnly=new URLSearchParams(location.search).has('dsh');
 const documentOnly=new URLSearchParams(location.search).has('document');
 if(documentOnly)document.body.classList.add('document-only');
+if(documentOnly)api?.onTutorProvider?.(setTutorProvider);
 if(dshOnly){document.body.classList.add('dsh-only');document.documentElement.classList.add('dsh-window');}
 if(!dshOnly)mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,highlight:highlightCode,registry:languageRegistry,documentOnly});
 if(!documentOnly)mountDsh({api,renderMD:(text,path)=>renderMD(text,path,true),escape,icon,dshOnly});

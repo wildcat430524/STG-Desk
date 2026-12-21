@@ -117,7 +117,7 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
   api?.onMentalModelsChange?.(()=>{void refreshCatalog();});
   return {show(state){
     lastState=state;
-    const nextScope=JSON.stringify([state.root,state.sessionId]);
+    const nextScope=JSON.stringify([state.provider,state.root,state.sessionId]);
     if(scope!==nextScope){for(const entry of entries.values())clearVisuals(entry);scope=nextScope;entries=new Map();savedCatalog.clear();messages.replaceChildren();pinned=true;lastUserInput=-Infinity;void refreshCatalog();}
     const list=state.messages||[],alive=new Set();
     if(list.length)messages.querySelector('.dsh-empty')?.remove();
@@ -157,32 +157,32 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
           if (keep!==entry.visuals.length || keep!==parsed.visuals.length) {
             clearVisuals(entry,keep);
             for (let i=keep; i<parsed.visuals.length; i++) {
-                const item=parsed.visuals[i];
-                const payload=visualBookmarkPayload(item);
-                const cKey=catalogKey(payload);
-                const card=createVisualCardElement(item,{
-                  compact:true,
-                  saved:savedCatalog.has(cKey),
-                  onBookmark:state.root&&api?.mentalModelsSave?async(bmPayload,currentlySaved)=>{
-                    const existingId=savedCatalog.get(cKey);
-                    if(currentlySaved&&existingId&&api.mentalModelsDelete){
-                      await api.mentalModelsDelete(existingId);
-                      if(scope===nextScope){savedCatalog.delete(cKey);syncBookmarks();}
-                      return false;
-                    }
-                    const saved=await api.mentalModelsSave({
-                      ...bmPayload,
-                      ...(state.contextPath?{sourcePath:state.contextPath}:{}),
-                      ...(state.title?{courseTitle:state.title}:{}),
-                    });
-                    if(!saved?.item?.id)throw new Error(t('visual.saveFailed'));
-                    if(scope===nextScope){savedCatalog.set(cKey,saved.item.id);syncBookmarks();}
-                    return true;
-                  }:null,
-                });
-                if(payload)entry.bookmarks.set(card,cKey);
-                entry.visuals.push({item,card});
-                entry.visualsBox.append(card);
+              const item=parsed.visuals[i];
+              const payload=visualBookmarkPayload(item);
+              const cKey=catalogKey(payload);
+              const card=createVisualCardElement(item,{
+                compact:true,
+                saved:savedCatalog.has(cKey),
+                onBookmark:state.root&&api?.mentalModelsSave?async(bmPayload,currentlySaved)=>{
+                  const existingId=savedCatalog.get(cKey);
+                  if(currentlySaved&&existingId&&api.mentalModelsDelete){
+                    await api.mentalModelsDelete(existingId);
+                    if(scope===nextScope){savedCatalog.delete(cKey);syncBookmarks();}
+                    return false;
+                  }
+                  const saved=await api.mentalModelsSave({
+                    ...bmPayload,
+                    ...(state.contextPath?{sourcePath:state.contextPath}:{}),
+                    ...(state.title?{courseTitle:state.title}:{}),
+                  });
+                  if(!saved?.item?.id)throw new Error(t('visual.saveFailed'));
+                  if(scope===nextScope){savedCatalog.set(cKey,saved.item.id);syncBookmarks();}
+                  return true;
+                }:null,
+              });
+              if(payload)entry.bookmarks.set(card,cKey);
+              entry.visuals.push({item,card});
+              entry.visualsBox.append(card);
             }
             entry.visualsBox.classList.toggle('hidden',!parsed.visuals.length);
           }

@@ -92,6 +92,20 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
   function message(text,error=false){const box=$('#toast');box.textContent=text;box.className=`toast ${error?'error':''}`;clearTimeout(message.timer);message.timer=setTimeout(()=>box.classList.add('hidden'),5000);}
   async function guarded(task){if(state.busy)return;state.busy=true;document.documentElement.dataset.busy='true';try{await task();}catch(e){message(cleanError(e),true);}finally{state.busy=false;document.documentElement.dataset.busy='false';drainWindowEvents();}}
   function cleanError(e){return String(e.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');}
+  if(!documentOnly&&api){
+    const picker=$('#tutor-provider');
+    picker.onchange=async()=>{
+      const next=picker.value;
+      picker.disabled=true;
+      try{await api.setTutorProvider(next);}
+      catch(error){
+        message(cleanError(error),true);
+        const current=await api.dshState();
+        picker.value=current.provider;
+        picker.disabled=current.busy||current.switching||current.connecting;
+      }
+    };
+  }
   function questionKey(q){return JSON.stringify([q.round,q.number,q.title,q.prompt]);}
   function answerValue(q){return state.answers[questionKey(q)]??q.answer?.value??'';}
   function hasAnswers(){const current=state.answer?.questions.current||[];return Object.entries(state.answers).some(([key,value])=>value!==(current.find(q=>questionKey(q)===key)?.answer?.value??''));}
@@ -246,7 +260,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
       if(target.root!==root||!target.sessionId||target.sessionId===parentId)throw Error(t('study.sessionChanged'));
       recordInquiry({root,sessionId:target.sessionId,parentId,kind,title,quote});
     }
-    await api.dshPrepare({text,root,sessionId:target.sessionId,intent});
+    await api.dshPrepare({text,root,provider:target.provider,sessionId:target.sessionId,intent});
     if(document.body.classList.contains('answer-focused'))setAnswerFocused(false);
     if($('#document-focus').getAttribute('aria-pressed')==='true')$('#document-focus').click();
     await api.dshVisible(true,{connect:false});
@@ -381,7 +395,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     mountHomeShortcut({onHome:()=>guarded(showHome)});
     $('#home-resume').onclick=()=>guarded(resumeWorkspace);
     $('#home-browse').onclick=()=>guarded(chooseCourse);
-    onEscape(()=>!!homeView,()=>guarded(resumeWorkspace),10);
+    onEscape(()=>!!homeView&&!$('#tutor-provider').matches(':open'),()=>guarded(resumeWorkspace),10);
   }
   async function showProgress(kind){
     if(page===kind)return;

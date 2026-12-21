@@ -12,7 +12,11 @@ contextBridge.exposeInMainWorld('stg',{
   answerRecords:call('answer-records'),documentWindowOpen:call('document-window-open'),documentWindowInfo:call('document-window-info'),
   documentWindowList:call('document-window-list'),
   onDocumentWindowsChange:fn=>ipcRenderer.on('document-windows-changed',(_e,state)=>fn(state)),
-  tutorProvider:process.env.STG_TUTOR_PROVIDER==='dsh'?'dsh':'codex',
+  // Initial render only. The live choice travels with the rest of dsh-state.
+  tutorProvider:process.env.STG_TUTOR_PROVIDER||'codex',
+  tutorAccess:call('tutor-access'),tutorImport:call('tutor-import'),tutorSetup:call('tutor-setup'),
+  setTutorProvider:call('tutor-provider'),
+  onTutorProvider:fn=>ipcRenderer.on('tutor-provider-changed',(_e,provider)=>fn(provider)),
   codexAccess:call('codex-access'),codexEffort:call('codex-effort'),codexSetup:call('codex-setup'),
   dshPrepareReview:call('dsh-review-prompt'),
   dshPrepare:call('dsh-prepare'),dshArchive:call('dsh-archive'),dshRestore:call('dsh-restore'),

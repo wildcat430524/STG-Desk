@@ -1,0 +1,8 @@
+{
+  "codex": { "name": "Codex", "mark": ">_" },
+  "antigravity": { "name": "Antigravity", "mark": "AG", "cli": "agy", "desktop": "Antigravity", "guide": "https://antigravity.google/docs/getting-started/?tab=cli" },
+  "zcode": { "name": "ZCode", "mark": "Z", "cli": "zcode", "desktop": "ZCode", "guide": "https://zcode.z.ai/cn/docs/install" },
+  "doubao": { "name": "豆包工作", "mark": "豆", "desktop": "豆包", "guide": "https://www.doubao.com/" },
+  "claude": { "name": "Claude Code", "mark": "CC", "cli": "claude", "guide": "https://code.claude.com/docs/en/setup" },
+  "dsh": { "name": "DSH", "mark": "DS" }
+}

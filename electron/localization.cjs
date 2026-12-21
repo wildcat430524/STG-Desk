@@ -37,6 +37,7 @@ const ZH={
   'error.modelBusy':'请等待当前回复结束后切换模型。',
   'error.modelUnavailable':'这个模型当前不可用。',
   'error.sessionBusy':'请等待当前回复结束后切换会话。',
+  'error.tutorBusy':'请等当前连接、回复或会话切换结束后再更换导师。',
   'error.dshChanged':'学习文件夹或导师会话已切换，请重试。',
   'error.dshCurrent':'请先切换到其他会话，再移出当前对话。',
   'error.dshMissing':'未找到 DSH 桌面应用，请先安装或手动打开 DSH。',
@@ -98,6 +99,7 @@ const EN={
   'error.modelBusy':'Wait for the current reply to finish before switching models.',
   'error.modelUnavailable':'That model is not available.',
   'error.sessionBusy':'Wait for the current reply to finish before switching sessions.',
+  'error.tutorBusy':'Wait for the connection, reply or chat switch to finish before changing tutors.',
   'error.dshChanged':'The learning folder or tutor session changed. Try again.',
   'error.dshCurrent':'Switch to another conversation before hiding this one.',
   'error.dshMissing':'DSH desktop was not found. Install it or open it manually.',
@@ -177,7 +179,26 @@ function interpolate(template,params){
   return String(template).replace(/\{(\w+)\}/g,(all,name)=>Object.hasOwn(params,name)?String(params[name]):all);
 }
 
+const LOCAL={
+  'tutor.ready':['{name} 已就绪 · 本机命令行','{name} ready · Local CLI'],
+  'tutor.manual':['{name} · 手动转交','{name} · Manual transfer'],
+  'tutor.missing':['未找到 {name}。请安装或设置 STG_{bin}。','Install {name} or set STG_{bin}.'],
+  'tutor.failed':['{name} 请求失败 · {detail}','{name} request failed · {detail}'],
+  'tutor.invalid':['未收到有效的 {name} 回复，请检查本机版本和登录状态。','Invalid {name} reply. Check the local version and sign-in.'],
+  'tutor.launchFailed':['已复制，但未能打开 {name} · {detail}','Copied, but could not open {name} · {detail}'],
+  'tutor.timeout':['等待 {name} 超时，已停止本次请求。','{name} timed out. The request has stopped.'],
+  'tutor.clipboard':['请先复制导师的文字回复。','Copy the tutor’s text reply first.'],
+  'dsh.status.openDesktop':['准备 {name} 对话后即可使用','Prepare a {name} chat to get started'],
+};
+const tutors=require('../lib/tutors.json');
 function translate(locale,key,params,provider='codex'){
+  if(tutors[provider]?.guide){
+    const index=normalize(locale)==='en'?1:0;
+    const name=tutors[provider].name;
+    const bin=tutors[provider].cli?tutors[provider].cli.toUpperCase()+'_BIN':'DOUBAO_DESKTOP';
+    if(Object.hasOwn(LOCAL,key))return interpolate(LOCAL[key][index],{name,bin,...params});
+    if(Object.hasOwn(CODEX,key))return interpolate(CODEX[key][index].replaceAll('Codex',name),params);
+  }
   if(provider==='codex'&&Object.hasOwn(CODEX,key))return interpolate(CODEX[key][normalize(locale)==='en'?1:0],params);
   const table=TABLES[normalize(locale)];
   const value=table[key]??ZH[key];

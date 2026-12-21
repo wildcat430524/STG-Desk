@@ -30,6 +30,25 @@ STG Desk is a Windows app for studying from a local folder. Open a [StepsToGreat
 
 > **Moving to another computer or app?** Check for “Round saved” first. Drafts stay on this computer. Saved answers travel with the course folder. Mastery changes when an assessment is recorded in the learning profile.
 
+## Choose a tutor in a source build
+
+Use **Tutor** on Home or the arrow beside the tutor button in a lesson. The current source build keeps chats and drafts separate for each tutor and folder. The public download above is still v0.4.0.
+
+| Tutor | How it works |
+| --- | --- |
+| Codex | See the model, reasoning and file controls below. |
+| Antigravity | Uses [Antigravity CLI](https://antigravity.google/docs/cli/headless/). The desktop app is also available from **More**. |
+| ZCode | Uses the CLI bundled with the Windows desktop app. To switch to a manual transfer, use **More**. |
+| Claude Code | Uses your local [Claude Code](https://code.claude.com/docs/en/headless) account, provider and default model. |
+| 豆包工作 (Doubao Work) | Choose **Copy & open**, select Work in Doubao, paste and send. Copy the answer and choose **Paste reply** in the original Desk chat. |
+| DSH | The existing desktop integration remains available. |
+
+The four new integrations include relevant saved documents and recent messages when you send or copy a request. Desk stores questions and replies locally. The tutor apps may keep their own records. Manual transfer puts the request on the system clipboard. **Paste reply** reads the current clipboard text, so check that you have copied the right reply.
+
+**Chat only** asks the tutor to leave files unchanged and runs the CLI in a temporary directory. **Request course edits** shares the folder path and backs up related documents first. Each tutor app controls its own permissions. Check the saved file after an assessment. Failed requests preserve your draft. **More → Reconnect** checks for the CLI again after a manual transfer.
+
+Use absolute paths for custom installations via `STG_AGY_BIN`, `STG_ZCODE_BIN` (the bundled `zcode.cjs`), `STG_CLAUDE_BIN` or `STG_DOUBAO_DESKTOP`. Valid `STG_TUTOR_PROVIDER` values are `codex`, `antigravity`, `zcode`, `claude`, `doubao` and `dsh`.
+
 ## Study with Codex
 
 Open a lesson and select **Open Codex** in the top right. Desk looks for Codex on this computer and uses its sign-in. If prompted, select **Sign in to Codex** and finish in your browser. The model and reasoning effort menus reflect the options your account supports.
@@ -67,7 +86,7 @@ Open a lesson and select **Open Codex** in the top right. Desk looks for Codex o
 
 - If Desk cannot find Codex, install the [Codex CLI](https://developers.openai.com/codex/cli/) and reopen Desk. For a custom installation, set `STG_CODEX_BIN` to the absolute path of `codex.exe`.
 - If a chat is in use elsewhere, you can read it, reconnect after the other window releases it or start a new chat in this folder.
-- Keep your existing course folders and Markdown files. Codex and DSH have separate conversations and drafts. To use the previous tutor, fully quit Desk and set `STG_TUTOR_PROVIDER=dsh` before launching again. Unset it to return to Codex.
+- Keep your existing course folders and Markdown files. Codex and DSH have separate conversations and drafts. In the v0.4.0 download, quit Desk and set `STG_TUTOR_PROVIDER=dsh` before reopening it. In builds with the menu, this variable overrides your saved choice.
 - If you use v0.3.29, which opens DSH by default, see the [v0.3.29 guide](https://github.com/wildcat430524/STG-Desk/blob/v0.3.29/README.en.md) or [download the app and sample workspace](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29).
 
 </details>

@@ -8,16 +8,41 @@
 // The module is deliberately DOM-free at import time so the dictionary, key
 // parity, interpolation and preference logic can be unit tested in plain Node.
 
+import tutors from '../lib/tutors.json' with {type:'json'};
 export const DEFAULT_LOCALE = 'zh-CN';
 export const LOCALES = ['zh-CN', 'en'];
 export const STORAGE_KEY = 'stg-app-language';
 
 // Keys are grouped by surface. {name} placeholders are interpolated by t().
 // Keep zh/en in the same order so a missing translation is obvious in review.
-const legacyTutor = globalThis.window?.stg?.tutorProvider === 'dsh';
-export const TUTOR_NAME = legacyTutor ? 'DSH' : 'Codex';
+export let TUTOR_NAME = tutors[globalThis.window?.stg?.tutorProvider]?.name || 'Codex';
+export let MESSAGES = messagesForTutor(TUTOR_NAME);
 
-export const MESSAGES = {
+export function setTutorProvider(provider) {
+  const name = tutors[provider]?.name || 'Codex';
+  if (name === TUTOR_NAME) return;
+  TUTOR_NAME = name;
+  MESSAGES = messagesForTutor(name);
+  i18n.setLocale(i18n.locale, { persist: false, source: 'tutor' });
+}
+
+function messagesForTutor(TUTOR_NAME) {
+  const legacyTutor = TUTOR_NAME === 'DSH';
+  const local = !legacyTutor && TUTOR_NAME !== 'Codex';
+  return {
+  'tutor.chat': { zh: '仅对话', en: 'Chat only' },
+  'tutor.edit': { zh: '请求写入课程', en: 'Request course edits' },
+  'tutor.chatHint': { zh: '附上本课已保存的文档，请导师只在对话中回答。', en: 'Include saved lesson documents and request an answer in chat.' },
+  'tutor.editHint': { zh: '将提供学习目录。文件操作由导师应用的权限设置控制。', en: 'Shares the folder path. The tutor app controls file access.' },
+  'tutor.cli': { zh: '使用本机默认模型，发送时附上已保存的课件。', en: 'Uses the local default model and includes saved lesson documents when you send.' },
+  'tutor.copy': { zh: '复制并打开', en: 'Copy & open' },
+  'tutor.import': { zh: '粘贴回复', en: 'Paste reply' },
+  'tutor.manual': { zh: `复制问题与已保存的课件，粘贴到${TUTOR_NAME==='豆包工作'?'豆包「工作」模式':TUTOR_NAME}发送。复制回复后回来点「粘贴回复」。`, en: `Paste the copied question and lesson into ${TUTOR_NAME==='豆包工作'?'Doubao Work':TUTOR_NAME}. Copy the answer, then choose Paste reply here.` },
+  'tutor.desktop': { zh: `转到 ${TUTOR_NAME} 桌面端`, en: `Use ${TUTOR_NAME} desktop` },
+  'tutor.prepare': { zh: '准备对话', en: 'Prepare chat' },
+  'header.tutor': { zh: '导师', en: 'Tutor' },
+  'header.chooseTutor': { zh: '选择导师', en: 'Choose tutor' },
+  'header.tutorBusy': { zh: '请等连接、回复或会话切换结束后再更换导师', en: 'Wait for the connection, reply or chat switch to finish' },
   'codex.install': { zh: '安装说明', en: 'Install guide' },
   'codex.login': { zh: '登录 Codex', en: 'Sign in to Codex' },
   'codex.connecting': { zh: '正在连接…', en: 'Connecting…' },
@@ -413,7 +438,7 @@ export const MESSAGES = {
   'dsh.minimize': { zh: '最小化', en: 'Minimize' },
   'dsh.reconnect': { zh: '重新连接', en: 'Reconnect' },
   'dsh.newSession': { zh: '新会话', en: 'New session' },
-  'dsh.openDesktop': legacyTutor ? { zh: '打开 DSH 桌面应用', en: 'Open DSH desktop app' } : { zh: '在 Codex 中继续', en: 'Continue in Codex' },
+  'dsh.openDesktop': local ? {zh:`打开 ${TUTOR_NAME}`,en:`Open ${TUTOR_NAME}`} : legacyTutor ? { zh: '打开 DSH 桌面应用', en: 'Open DSH desktop app' } : { zh: '在 Codex 中继续', en: 'Continue in Codex' },
   'dsh.sessionAria': { zh: `选择同步的 ${TUTOR_NAME} 会话`, en: `Choose the ${TUTOR_NAME} session to sync` },
   'dsh.currentSession': { zh: `当前 ${TUTOR_NAME} 会话`, en: `Current ${TUTOR_NAME} session` },
   'dsh.sessionTitle': { zh: `选择当前学习文件夹的 ${TUTOR_NAME} 会话`, en: `Choose a ${TUTOR_NAME} session for the current learning folder` },
@@ -421,8 +446,8 @@ export const MESSAGES = {
   'dsh.workspace': { zh: '工作区：{path}', en: 'Workspace: {path}' },
   'dsh.noWorkspace': { zh: '请先导入学习文件夹', en: 'Import a learning folder first' },
   'dsh.launch.docked': { zh: `打开 ${TUTOR_NAME}`, en: `Open ${TUTOR_NAME}` },
-  'dsh.launch.connected': { zh: `${TUTOR_NAME} 已连接`, en: `${TUTOR_NAME} connected` },
-  'dsh.launch.connect': { zh: `连接 ${TUTOR_NAME}`, en: `Connect ${TUTOR_NAME}` },
+  'dsh.launch.connected': local ? {zh:TUTOR_NAME,en:TUTOR_NAME} : { zh: `${TUTOR_NAME} 已连接`, en: `${TUTOR_NAME} connected` },
+  'dsh.launch.connect': local ? { zh:TUTOR_NAME, en:TUTOR_NAME } : { zh: `连接 ${TUTOR_NAME}`, en: `Connect ${TUTOR_NAME}` },
   'dsh.launch.floating': { zh: `显示 ${TUTOR_NAME} 小窗`, en: `Show ${TUTOR_NAME} window` },
   'dsh.placeholderDocked': { zh: '提问，或告诉导师你的学习目标…', en: 'Ask a question, or tell your tutor your learning goal…' },
   'dsh.placeholderFloating': { zh: '发消息，或继续当前对话…', en: 'Send a message, or continue this conversation…' },
@@ -433,7 +458,7 @@ export const MESSAGES = {
   'dsh.sendTitle': { zh: '发送消息', en: 'Send message' },
   'dsh.inputAria': { zh: `发送给 ${TUTOR_NAME} 的消息`, en: `Message to ${TUTOR_NAME}` },
   'dsh.contextPrefix': { zh: '引用：{label}', en: 'Context: {label}' },
-  'dsh.connectBar': legacyTutor ? { zh: '打开 DSH，与桌面端共用会话', en: 'Open DSH to share the session with the desktop app' } : { zh: '使用本机 Codex 账号', en: 'Use your local Codex account' },
+  'dsh.connectBar': local ? {zh:`准备本机 ${TUTOR_NAME} 对话`,en:`Prepare a local ${TUTOR_NAME} chat`} : legacyTutor ? { zh: '打开 DSH，与桌面端共用会话', en: 'Open DSH to share the session with the desktop app' } : { zh: '使用本机 Codex 账号', en: 'Use your local Codex account' },
   'dsh.connectNow': { zh: '连接', en: 'Connect' },
   'dsh.newConfirm': { zh: '开始新会话？已有对话与草稿会保留。', en: 'Start a new conversation? Your current chat and draft will be kept.' },
   'dsh.webOnly': { zh: `请使用桌面应用连接 ${TUTOR_NAME}`, en: `Use the desktop app to connect ${TUTOR_NAME}` },
@@ -485,7 +510,8 @@ export const MESSAGES = {
   'doc.remoteImageAlt': { zh: '[远程图片未加载] {alt}', en: '[remote image not loaded] {alt}' },
   'drop.subtitle': { zh: 'StepsToGreat · Markdown 工作区', en: 'StepsToGreat · Markdown workspace' },
 
-};
+  };
+}
 
 const ATTR_KEYS = {
   'data-i18n-title': 'title',

@@ -4,14 +4,16 @@ import {onEscape,isComposing} from './ui-interactions';
 import {mountModelPicker} from './model-picker';
 import {mountSessionMenu} from './dsh-sessions.js';
 import {openInquiryMap} from './inquiry-map.js';
-import {i18n, localizeRoleLabel} from './i18n.js';
+import {i18n, localizeRoleLabel, setTutorProvider} from './i18n.js';
+import tutors from '../lib/tutors.json' with {type:'json'};
 import './model-picker.css';
 
 export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
   const host=document.querySelector('#dsh-host');
   if(!host)return;
-  const codex=api?.tutorProvider!=='dsh';
-  host.dataset.tutor=codex?'codex':'dsh';
+  let codex=(api?.tutorProvider||'codex')==='codex',local=false;
+  const picker=dshOnly?null:document.querySelector('#tutor-provider');
+  host.dataset.tutor=api?.tutorProvider||'codex';
   const t=(key,params)=>i18n.t(key,params);
   const dockIcon=icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/>',16);
   const floatIcon=icon('<rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 19h12V9"/>',16);
@@ -30,14 +32,19 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
   const connectBar=document.createElement('div');connectBar.className='dsh-connect-bar';connectBar.innerHTML=`<span>${t('dsh.connectBar')}</span><button id="dsh-launch-desktop">${t('header.openDsh')}</button><button id="dsh-connect-now">${t('dsh.connectNow')}</button>`;host.querySelector('.dsh-composer').before(connectBar);
   const input=$('dsh-input'),select=$('dsh-model'),messages=$('dsh-messages'),conversation=$('dsh-conversation');
   const options=document.createElement('div');
-  if(codex){
-    options.className='codex-options';
-    options.innerHTML=`<label>${icon('<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h5"/>',14)}
-      <select id="codex-access"><option value="read"></option><option value="write"></option></select></label>
-      <label hidden><span id="codex-effort-label"></span><select id="codex-effort"></select></label>`;
-    host.querySelector('.dsh-input-box').before(options);
-  }
+  options.className='codex-options';
+  options.hidden=!codex;
+  options.innerHTML=`<label>${icon('<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h5"/>',14)}
+    <select id="codex-access"><option value="read"></option><option value="write"></option></select></label>
+    <label hidden><span id="codex-effort-label"></span><select id="codex-effort"></select></label>`;
+  host.querySelector('.dsh-input-box').before(options);
   const access=$('codex-access'),effort=$('codex-effort');
+  const info=document.createElement('div');
+  info.className='tutor-note';info.hidden=true;
+  options.before(info);
+  const paste=document.createElement('button');
+  paste.id='tutor-import';paste.hidden=true;
+  $('dsh-send').before(paste);
   const feed=mountConversation({conversation,messages,renderMD,escape,api});
   $('dsh-status').setAttribute('role','status');
   $('dsh-more').setAttribute('aria-expanded','false');$('dsh-more').setAttribute('aria-controls','dsh-more-menu');
@@ -60,21 +67,20 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
       }catch(error){showError(error);}
     },
   });
-  const draftTarget=()=>({root:current.root,sessionId:current.sessionId});
-  if(codex){
-    access.onchange=()=>api.codexAccess(access.value==='write',draftTarget()).catch(e=>{controls();showError(e);});
-    effort.onchange=()=>api.codexEffort(effort.value,draftTarget()).catch(e=>{controls();showError(e);});
-  }
-  function syncCodex(busy){
+  const draftTarget=()=>({root:current.root,sessionId:current.sessionId,provider:current.provider,delivery:current.delivery});
+  access.onchange=()=>(local?api.tutorAccess:api.codexAccess)(access.value==='write',draftTarget()).catch(e=>{controls();showError(e);});
+  paste.onclick=()=>api.tutorImport(draftTarget()).catch(showError);
+  effort.onchange=()=>api.codexEffort(effort.value,draftTarget()).catch(e=>{controls();showError(e);});
+  function syncOptions(busy){
     const locked=busy||current.switching||current.connecting;
     const write=current.busy?current.turnWrite:current.write;
     access.disabled=locked||current.locked||!current.root;
     access.value=write?'write':'read';
     access.dataset.write=String(!!write);
-    access.title=t(write?'codex.writeHint':'codex.readHint');
+    access.title=t(local?(write?'tutor.editHint':'tutor.chatHint'):(write?'codex.writeHint':'codex.readHint'));
     access.setAttribute('aria-label',t('codex.access'));
-    access.options[0].textContent=t('codex.read');
-    access.options[1].textContent=t('codex.write');
+    access.options[0].textContent=t(local?'tutor.chat':'codex.read');
+    access.options[1].textContent=t(local?'tutor.edit':'codex.write');
     const choices=current.models?.find(m=>m.id===current.model)?.efforts||[];
     effort.parentElement.hidden=!choices.length||!current.connected;
     effort.disabled=locked||current.locked||!current.connected;
@@ -89,30 +95,71 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
     setup.hidden=!current.setup;
     setup.textContent=t(current.setup==='login'?'codex.login':'codex.install');
     connect.disabled=locked||!current.root;
-    connect.textContent=t(current.connecting?'codex.connecting':'dsh.connectNow');
+    connect.textContent=t(current.connecting?'codex.connecting':local?'tutor.prepare':'dsh.connectNow');
     connectBar.querySelector('span').textContent=current.setup?current.status:t('dsh.connectBar');
     openDesktop.disabled=locked||!current.connected||!current.messages?.length;
     openDesktop.title=t('codex.handoff');
     $('dsh-context').title=t('codex.context');
+    if(local){
+      openDesktop.textContent=t('tutor.desktop');
+      openDesktop.disabled=locked;
+      openDesktop.removeAttribute('title');
+      info.textContent=t(current.delivery==='desktop'?'tutor.manual':'tutor.cli')+(write?' '+t('tutor.editHint'):'');
+    }
   }
   function controls(){
     const busy=current.busy||preparing,button=$('dsh-send');
     button.disabled=!!current.locked||!!current.switching||!!current.connecting||!busy&&(!input.value.trim()||!current.root||!current.connected);
-    const key=String(!!busy);if(button.dataset.busy!==key){button.dataset.busy=key;button.innerHTML=busy?icon('<rect x="7" y="7" width="10" height="10" rx="2"/>',18):icon('<path d="M12 19V5m-6 6 6-6 6 6"/>',19);}
-    button.title=busy?t('dsh.stop'):t('dsh.sendTitle');button.setAttribute('aria-label',button.title);host.dataset.busy=key;
+    const manual=current.delivery==='desktop';
+    const key=String(!!busy);
+    if(manual){button.textContent=t('tutor.copy');button.disabled||=!!busy;}
+    else if(button.dataset.busy!==key||button.dataset.manual==='true')button.innerHTML=busy?icon('<rect x="7" y="7" width="10" height="10" rx="2"/>',18):icon('<path d="M12 19V5m-6 6 6-6 6 6"/>',19);
+    button.dataset.busy=key;button.dataset.manual=String(manual);
+    button.title=t(manual?'tutor.copy':busy?'dsh.stop':'dsh.sendTitle');button.setAttribute('aria-label',button.title);host.dataset.busy=key;
+    paste.hidden=!local||!current.awaiting||!current.connected;
+    paste.disabled=!!(busy||current.switching||current.connecting);
+    paste.textContent=t('tutor.import');
+    info.hidden=!local||!current.connected;
+    openDesktop.hidden=local&&(!current.hasDesktop||manual||!current.connected);
     select.disabled=busy||current.locked||current.switching||current.connecting||!current.connected||!(current.models?.length);
-    modelPicker.sync((current.root||'')+'\0'+(current.sessionId||''));
+    modelPicker.sync([current.provider,current.root,current.sessionId].join('\0'));
     input.disabled=preparing||current.switching||!current.root;
     $('dsh-new').disabled=busy||current.switching||current.connecting||!current.connected;
     $('dsh-reconnect').disabled=busy||current.switching||current.connecting||!current.root;
-    if(codex)syncCodex(busy);
+    if(picker){
+      const locked=!!(busy||current.switching||current.connecting);
+      picker.disabled=locked||!api;
+      picker.title=t(locked?'header.tutorBusy':'header.chooseTutor');
+      if(current.provider)picker.value=current.provider;
+    }
+    if(codex||local)syncOptions(busy);
+    else{
+      $('dsh-launch-desktop').hidden=false;
+      $('dsh-connect-now').disabled=busy||current.switching||current.connecting||!current.root;
+      openDesktop.disabled=!!current.switching;
+      openDesktop.removeAttribute('title');
+      $('dsh-context').removeAttribute('title');
+    }
     connectBar.classList.toggle('hidden',!!current.connected);
   }
   function show(state){
-    const changed=state.root!==current.root||state.sessionId!==current.sessionId||state.draftRevision!==current.draftRevision;
+    const switched=state.provider&&state.provider!==current.provider;
+    const changed=switched||state.root!==current.root||state.sessionId!==current.sessionId||state.draftRevision!==current.draftRevision;
     const opening=state.visible&&(!current.visible||state.mode!==current.mode);
     current=state;
-    if(state.connected)clearLaunchRetries();
+    if(switched){
+      closeMenu();
+      codex=state.provider==='codex';
+      local=!!tutors[state.provider]?.guide;
+      host.dataset.tutor=state.provider;
+      host.dataset.localTutor=String(local);
+      options.hidden=!codex&&!local;
+      const logo=host.querySelector('.dsh-logo');
+      if(logo)logo.textContent=tutors[state.provider].mark;
+      lastModels='';
+      setTutorProvider(state.provider);
+    }
+    if(switched||state.connected)clearLaunchRetries();
     workspaceLabel.textContent=state.root?t('dsh.workspace',{path:state.root}):t('dsh.noWorkspace');
     workspaceLabel.title=state.root||'';
     host.dataset.connected=String(!!state.connected);
@@ -152,7 +199,8 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
   const clearLaunchRetries=()=>{for(const id of launchRetryTimers)clearTimeout(id);launchRetryTimers=[];};
   const launchDesktop=()=>{
     clearLaunchRetries();
-    return api.dshOpenDesktop().then(()=>{
+    return api.dshOpenDesktop(draftTarget()).then(()=>{
+      if(codex)return;
       // Cold-starting DSH Desktop (especially 0.2.1/0.2.2+) can take several seconds before
       // its loopback host binds a port; retry gently until connected.
       for(const delay of [1500,3500,6500,10500]){
@@ -163,8 +211,8 @@ export function mountDsh({api,renderMD,escape,icon,dshOnly=false}){
       }
     }).catch(showError);
   };
-  openDesktop.onclick=codex?()=>{closeMenu();api.dshOpenDesktop(draftTarget()).catch(showError);}:launchDesktop;
-  $('dsh-launch-desktop').onclick=codex?()=>api.codexSetup().catch(showError):launchDesktop;
+  openDesktop.onclick=()=>{closeMenu();return codex||local?api.dshOpenDesktop(draftTarget()).catch(showError):launchDesktop();};
+  $('dsh-launch-desktop').onclick=()=>local?api.tutorSetup(draftTarget()).catch(showError):codex?api.codexSetup().catch(showError):launchDesktop();
   $('dsh-connect-now').onclick=()=>api.dshConnect().catch(showError);
   $('dsh-detach').onclick=()=>api.dshMode(dshOnly?'docked':'floating').catch(showError);
   $('dsh-close').onclick=()=>api.dshVisible(false).catch(showError);
