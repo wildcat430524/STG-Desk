@@ -2,9 +2,9 @@
 
 # STG Desk
 
-**Read a lesson, write your answer and ask Codex about the line that tripped you up.**
+**Read the lesson alongside your work. Ask about a line, then revisit your answer with the tutor’s feedback.**
 
-[**Download for Windows x64**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [Release notes](docs/releases/v0.4.0.md) · [Checksums](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [简体中文](README.md)
+[**Download v0.4.0 for Windows x64**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [Get the six-tutor build](#choose-a-tutor) · [Release notes](docs/releases/v0.4.0.md) · [Checksums](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [简体中文](README.md)
 
 [![Release](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
@@ -12,7 +12,10 @@
 
 </div>
 
-STG Desk is a Windows app for studying from a local folder. Open a [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) course to work through exercises alongside the lesson and revisit your answers and feedback. You can also search and edit ordinary Markdown notes. **Reading, writing and saving work offline. Version 0.4.0 uses Codex as the default tutor when you want help.**
+STG Desk puts the lesson, your answers and a tutor chat in one window. Open a local [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) course or use it to read, search and edit Markdown notes. **Reading, writing and saving work offline.**
+
+- **Stable release v0.4.0** uses Codex by default. You can try a lesson right away. This version has no tutor menu.
+- **[Six-tutor preview](#choose-a-tutor)** lets you switch between Codex, Antigravity, ZCode, Doubao Work, Claude Code and DSH. Doubao Work uses copy and paste.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/codex-en-night.png">
@@ -30,37 +33,59 @@ STG Desk is a Windows app for studying from a local folder. Open a [StepsToGreat
 
 > **Moving to another computer or app?** Check for “Round saved” first. Drafts stay on this computer. Saved answers travel with the course folder. Mastery changes when an assessment is recorded in the learning profile.
 
-## Choose a tutor in a source build
+## Choose a tutor
 
-Use **Tutor** on Home or the arrow beside the tutor button in a lesson. The current source build keeps chats and drafts separate for each tutor and folder. The public download above is still v0.4.0.
+**Download the six-tutor preview**
 
-| Tutor | How it works |
-| --- | --- |
-| Codex | See the model, reasoning and file controls below. |
-| Antigravity | Uses [Antigravity CLI](https://antigravity.google/docs/cli/headless/). The desktop app is also available from **More**. |
-| ZCode | Uses the CLI bundled with the Windows desktop app. To switch to a manual transfer, use **More**. |
-| Claude Code | Uses your local [Claude Code](https://code.claude.com/docs/en/headless) account, provider and default model. |
-| 豆包工作 (Doubao Work) | Choose **Copy & open**, select Work in Doubao, paste and send. Copy the answer and choose **Paste reply** in the original Desk chat. |
-| DSH | The existing desktop integration remains available. |
+Sign in to GitHub and open the [Windows builds](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml?query=branch%3Amain). Select the latest successful run on `main`, then download `STG-Desk-Windows` under **Artifacts**. Unzip it and run the executable. You can also [run from source](#run-from-source).
 
-The four new integrations include relevant saved documents and recent messages when you send or copy a request. Desk stores questions and replies locally. The tutor apps may keep their own records. Manual transfer puts the request on the system clipboard. **Paste reply** reads the current clipboard text, so check that you have copied the right reply.
+Select **Tutor** at the top right of Home or the arrow beside the tutor’s name in a lesson. Desk remembers your choice. Your lesson and answer pane stay open, and each tutor keeps separate chats and drafts. **Switching tutors sends no messages.**
 
-**Chat only** asks the tutor to leave files unchanged and runs the CLI in a temporary directory. **Request course edits** shares the folder path and backs up related documents first. Each tutor app controls its own permissions. Check the saved file after an assessment. Failed requests preserve your draft. **More → Reconnect** checks for the CLI again after a manual transfer.
+![STG Desk Home with the six choices visible in the Tutor menu at the top right](docs/screenshots/tutors-en.png)
 
-Use absolute paths for custom installations via `STG_AGY_BIN`, `STG_ZCODE_BIN` (the bundled `zcode.cjs`), `STG_CLAUDE_BIN` or `STG_DOUBAO_DESKTOP`. Valid `STG_TUTOR_PROVIDER` values are `codex`, `antigravity`, `zcode`, `claude`, `doubao` and `dsh`.
-
-## Study with Codex
-
-Open a lesson and select **Open Codex** in the top right. Desk looks for Codex on this computer and uses its sign-in. If prompted, select **Sign in to Codex** and finish in your browser. The model and reasoning effort menus reflect the options your account supports.
-
-| Goal | What to do | Default file access |
+| Tutor | Before you start | Where you chat |
 | --- | --- | --- |
-| Understand a passage | Select the text and ask about it, or start a branch and come back to the main chat later. | Read only |
-| Try it yourself | Select **Get a hint** under a question, or use **Blind retell** to check your understanding. | Read only |
-| Get feedback | Select **Save & request feedback**, or **Ask for feedback** if already saved. After sending, check **Answer history** for feedback written to the file. | Edit learning folder |
-| Start a new subject | Open an empty folder and enter your goal. Choose **Clarify my goal** to talk it through or **Start learning** to prepare the first lesson. | Clarifying is read-only. Starting a lesson enables editing. |
+| Codex | Sign in to Codex on this computer. Pick a model and reasoning effort in Desk. | The Desk sidebar or floating window |
+| Antigravity | Install [Antigravity CLI](https://antigravity.google/docs/cli/headless/) (`agy`) and sign in. | Directly in Desk or by manual transfer to the desktop app |
+| ZCode | Sign in to a [ZCode Windows app](https://zcode.z.ai/en/docs/install) that includes the CLI. | Directly in Desk or by manual transfer to the desktop app |
+| 豆包工作 (Doubao Work) | Sign in to the Doubao desktop app. | Send in Work mode, then paste the reply into Desk |
+| Claude Code | Check that [Claude Code](https://code.claude.com/docs/en/headless) can answer from your terminal. | Directly in Desk with your configured provider and default model |
+| DSH | Open the DSH desktop app. | Connect in Desk to sync the desktop session |
 
-**Check file access before sending.** “Edit learning folder” allows Codex to change files throughout the learning folder for that turn. Choose “Read only” to keep the explanation in chat. Before a writable request, Desk backs up the current guide, answer sheet, profile and course plan when available. Back up other files separately.
+**Using Doubao Work?** Write your question in Desk and select **Copy & open**. Switch to **Work** in Doubao, paste the request, review it and send. Copy the answer, return to the original chat in Desk and select **Paste reply**. You can use the same steps for Antigravity and ZCode when only the desktop app is available.
+
+<details>
+<summary><strong>App detection, reconnecting and custom installation paths</strong></summary>
+
+- For Antigravity and ZCode, use **More** to switch to the desktop app. Select **More → Reconnect** to check for the CLI again. If a request fails because of sign-in or quota, Desk keeps your draft while you check the account in the tutor app.
+- For custom installations, set the appropriate environment variable to an absolute path. Quit and reopen Desk.
+
+| App | Variable | Target |
+| --- | --- | --- |
+| Codex | `STG_CODEX_BIN` | `codex.exe` |
+| Antigravity | `STG_AGY_BIN` | `agy.exe` |
+| ZCode | `STG_ZCODE_BIN` | `resources\glm\zcode.cjs` in the app directory |
+| Claude Code | `STG_CLAUDE_BIN` | `claude.exe` or `cli.js` |
+| Doubao | `STG_DOUBAO_DESKTOP` | `Doubao.exe` |
+
+- To select a tutor at startup, set `STG_TUTOR_PROVIDER` to `codex`, `antigravity`, `zcode`, `doubao`, `claude` or `dsh`. Unset the variable to use the last choice you made in Desk.
+
+</details>
+
+## Ask questions and get feedback
+
+| Goal | What to do |
+| --- | --- |
+| Understand a passage | Select the text and choose **Ask tutor**. Start a branch if you want to explore a related question. |
+| Try it yourself | Select **Get a hint** under the question or use **Blind retell** to test your understanding. |
+| Get feedback | Select **Save & request feedback**, or **Ask for feedback** if already saved. Check the draft and file access before sending. Look in **Answer history** for feedback saved to the file. |
+| Start a new subject | Open an empty folder and enter your goal. Choose **Clarify my goal** to talk it through or **Start learning** to prepare the first lesson. |
+
+**Check file access before sending.** **Get a hint** defaults to chat. **Ask for feedback** and **Start learning** enable editing by default. Choose **Read only** or **Chat only** if you only want suggestions.
+
+- **Codex** offers **Read only** and **Edit learning folder**. The latter allows changes anywhere in the learning folder for that turn.
+- For **Antigravity, ZCode, Claude Code and Doubao Work**, **Chat only** asks the tutor to leave files unchanged. Direct CLI requests run in a temporary directory in this mode. **Request course edits** shares the folder path. Each app controls its own file permissions.
+- Before requesting edits from these tutors, Desk backs up the current guide, answer sheet, profile and course plan when available. Back up other files separately. **Check the file to confirm the tutor saved its feedback.**
 
 <table>
   <tr>
@@ -73,17 +98,21 @@ Open a lesson and select **Open Codex** in the top right. Desk looks for Codex o
   </tr>
 </table>
 
-### Chats, sign-in and privacy
+### Chats and privacy
 
-- **Switch between the sidebar and a floating window.** Close the floating window with **×** and reopen Codex or DSH from the main window. Your draft will be in the right sidebar. To keep the floating window, **minimize** it. Opening the tutor again restores it.
-- **Manage chats.** Use **More** to switch chats in this folder or start a new one. You can stop a reply in progress. After sending a message, use **More → Continue in Codex** to open it in a desktop app that handles [Codex chat links](https://learn.chatgpt.com/docs/reference/commands#deep-links). Select **Reconnect** when you return to Desk.
-- Desk communicates with the local [Codex App Server](https://developers.openai.com/codex/app-server/). **Read-only requests still share lesson content.** When you send a message, Codex receives your question and relevant saved documents, which may include the guide, answers, profile and course rules. Use a trusted folder and remove anything you do not want to share.
-- Codex manages your sign-in and chat history. Desk stores conversation IDs, drafts and preferences locally. It does not store Codex credentials. Requests count toward your account usage. Use your own account and respect usage limits.
-- [OpenAI’s authentication guidance](https://learn.chatgpt.com/docs/app-server#auth-endpoints) allows local or open-source apps to continue using this method and prohibits its use for commercial or hosted services. STG Desk is an independent open-source project.
+- **Sidebar and floating window** share the same draft. Close the floating window with **×** and reopen the tutor to return to the sidebar. To keep the floating window, **minimize** it.
+- **Before sending or copying**, check that you can share the saved guide, answers, profile and course rules. Read-only requests also include lesson content. Manual transfer puts the request on the system clipboard. Check the clipboard before choosing **Paste reply**.
+- For **Antigravity, ZCode, Claude Code and Doubao Work**, Desk saves questions and replies locally and includes recent messages with follow-up questions. The apps may keep their own records. Direct requests count toward your account usage.
 
 <details>
-<summary><strong>Troubleshooting and upgrading from v0.3.x</strong></summary>
+<summary><strong>Codex sign-in, chat handoff and earlier versions</strong></summary>
 
+Open a lesson and select **Open Codex** in the top right. If prompted, select **Sign in to Codex** and finish in your browser. The model and reasoning effort menus reflect your account’s options.
+
+- **Manage chats.** Use **More** to switch chats in this folder or start a new one. You can stop a reply in progress. After sending a message, use **More → Continue in Codex** to open it in a desktop app that handles [Codex chat links](https://learn.chatgpt.com/docs/reference/commands#deep-links). Select **Reconnect** when you return to Desk.
+- Desk communicates with the local [Codex App Server](https://developers.openai.com/codex/app-server/). Only open course folders you trust.
+- Codex manages your sign-in and chat history. Desk stores conversation IDs, drafts and preferences locally. It does not store Codex credentials. Requests count toward your account usage. Use your own account and respect usage limits.
+- [OpenAI’s authentication guidance](https://learn.chatgpt.com/docs/app-server#auth-endpoints) allows local or open-source apps to continue using this method and prohibits its use for commercial or hosted services. STG Desk is an independent open-source project.
 - If Desk cannot find Codex, install the [Codex CLI](https://developers.openai.com/codex/cli/) and reopen Desk. For a custom installation, set `STG_CODEX_BIN` to the absolute path of `codex.exe`.
 - If a chat is in use elsewhere, you can read it, reconnect after the other window releases it or start a new chat in this folder.
 - Keep your existing course folders and Markdown files. Codex and DSH have separate conversations and drafts. In the v0.4.0 download, quit Desk and set `STG_TUTOR_PROVIDER=dsh` before reopening it. In builds with the menu, this variable overrides your saved choice.
@@ -123,7 +152,7 @@ You can create courses with [StepsToGreat](https://github.com/wildcat430524/Step
 
 </details>
 
-## Verify the download and build from source
+## Verify the download
 
 The Windows executable is unsigned. Get it and `SHA256SUMS.txt` from the [GitHub release](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.0). In the download folder, compare the output below with the checksum for the same file.
 
@@ -131,8 +160,7 @@ The Windows executable is unsigned. Get it and `SHA256SUMS.txt` from the [GitHub
 Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.0-Windows.exe
 ```
 
-<details>
-<summary><strong>Run, test and package STG Desk</strong></summary>
+## Run from source
 
 Use Node.js 24 to match Windows CI.
 
@@ -143,16 +171,20 @@ npm ci
 npm start
 ```
 
+<details>
+<summary><strong>Test and package Desk</strong></summary>
+
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Run the unit tests |
 | `npm run test:desktop` | Test importing, editing, saving and multiple windows in a temporary workspace |
 | `npm run test:learning` | Test answers, feedback drafts, branches and review with a simulated tutor |
+| `npx electron tests/local-tutor-ui.cjs` | After `npm run build`, simulate tutor replies, manual transfer and draft recovery. Set `STG_LIVE_ZCODE=1` to send a real sample question to ZCode. **Uses account quota when enabled.** |
 | `npm run test:codex` | Simulate sign-in, model and effort selection, interruption, floating windows and desktop handoff |
 | `npm run test:codex:live` | Send two real requests using a temporary lesson to test questions and saved feedback. **Uses account quota** |
 | `npm run dist` | Build the Windows portable executable in `release/` |
 
-See [src](src) for the UI, [electron](electron) for windows and file access, and [lib](lib) for lesson parsing, backups and Codex communication. The [editor research](docs/editor-research.md) and [rendering notes](docs/editor-rendering-handoff.md) cover the editor.
+See [src](src) for the UI, [electron](electron) for windows and file access, and [lib](lib) for lesson parsing, backups and tutor integrations. The [editor research](docs/editor-research.md) and [rendering notes](docs/editor-rendering-handoff.md) cover the editor.
 
 </details>
 

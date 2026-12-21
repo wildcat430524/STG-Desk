@@ -2,9 +2,9 @@
 
 # STG Desk
 
-**左边读课，右边作答。卡在某一步，就选中那句话问 Codex。**
+**对照讲义做题，选中不懂的那句话提问，再回到原题看自己的答案和导师反馈。**
 
-[**下载 Windows x64 便携版**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [更新说明](docs/releases/v0.4.0.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [English](README.en.md)
+[**下载 Windows x64 便携版 v0.4.0**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [获取六导师版](#选择导师) · [更新说明](docs/releases/v0.4.0.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [English](README.en.md)
 
 [![版本](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![构建状态](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
@@ -12,7 +12,10 @@
 
 </div>
 
-STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 课程，就能对照讲义做题，翻看自己的原答和导师的反馈。普通 Markdown 笔记也能直接打开、搜索和编辑。**阅读、作答和保存都能离线完成。v0.4.0 默认用 Codex 提供可选的 AI 辅导。**
+STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本地 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 课程就能开始学习，也可以直接阅读、搜索和编辑 Markdown 笔记。**阅读、作答和保存都能离线完成。**
+
+- **稳定版 v0.4.0** 默认使用 Codex，适合先试一节课。这个版本没有导师菜单。
+- **[六导师测试版](#选择导师)** 可以切换 Codex、Antigravity（反重力）、ZCode、豆包工作、Claude Code 和 DSH。豆包工作需要手动复制和粘贴。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/codex-zh-night.png">
@@ -30,37 +33,59 @@ STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https:/
 
 > **准备换设备或换工具？** 先确认界面显示「本轮作答已保存」。草稿留在当前电脑，保存后的答案才会随学习文件夹一起移动。掌握进度以学习档案中的评估记录为准。
 
-## 在源码版切换导师
+## 选择导师
 
-首页右上角点 **导师**，上课时点导师按钮旁的箭头。Desk 会记住选择。各导师共用课程目录，分别保存会话和草稿。切换不会发出问题。导师菜单已加入当前源码版，顶部下载链接仍指向 v0.4.0。
+**下载六导师测试版**
 
-| 导师 | 如何提问 |
-| --- | --- |
-| Codex | 使用下文的模型、推理强度和文件权限设置。 |
-| Antigravity（反重力） | 用已登录的 [Antigravity CLI](https://antigravity.google/docs/cli/headless/) 直接对话。也可以从「更多」转到桌面应用。 |
-| ZCode | 使用 Windows 客户端内置的命令行和默认模型。也可以从「更多」转到桌面应用。 |
-| Claude Code | 使用本机 [Claude Code](https://code.claude.com/docs/en/headless) 的登录状态、服务商设置和默认模型。 |
-| 豆包工作 | 点 **复制并打开**，在豆包中选 **工作**，粘贴后发送。复制回答，回到原对话点 **粘贴回复**。 |
-| DSH | 保留原桌面端入口。 |
+登录 GitHub，打开 [Windows 构建记录](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml?query=branch%3Amain)，选择最近一次成功的 `main` 构建。在页面底部的 **Artifacts** 下载 `STG-Desk-Windows`，解压后运行里面的程序。也可以[从源码运行](#从源码运行)。
 
-**发送前请确认内容和权限。** 上述四个新增导师使用本机独立会话。发送或复制时，会附上本课相关的已保存文档和本次对话的近期消息。手动转交会把这些内容放入系统剪贴板。Desk 在本机保存问题和回复，命令行和桌面应用也可能保留记录。点击「粘贴回复」才会读取剪贴板文本，请先确认复制的是导师回复。
+在首页右上角点 **导师**。已经打开课程时，点导师名称旁的下拉箭头。Desk 会记住选择。切换后课程和作答区留在原处，每位导师都有自己的对话和草稿。**切换导师不会发送消息。**
 
-「仅对话」会要求导师不改文件，命令行在临时目录运行。「请求写入课程」会提供学习目录，发送前备份相关文档。文件权限由各应用控制，写入后请核对作答记录。无法登录或额度不足时，Desk 会保留草稿。转到桌面端后，点「更多 → 重新连接」可重新检测命令行。
+![六导师版首页，右上角的导师菜单已展开，可选择 Codex、Antigravity、ZCode、豆包工作、Claude Code 或 DSH](docs/screenshots/tutors-zh.png)
 
-自定义位置可用绝对路径指定 `STG_AGY_BIN`、`STG_ZCODE_BIN`（指向 `zcode.cjs`，不要选图形客户端）、`STG_CLAUDE_BIN` 或 `STG_DOUBAO_DESKTOP`。启动时可设 `STG_TUTOR_PROVIDER` 为 `codex`、`antigravity`、`zcode`、`claude`、`doubao` 或 `dsh`。
-
-## 用 Codex 辅导这一课
-
-打开课程后点右上角 **打开 Codex**。Desk 会查找本机的 Codex 并使用它的登录状态。如果出现 **登录 Codex**，请在浏览器里完成登录。模型和推理强度取自当前账号可用的选项。
-
-| 你想做什么 | 在哪里操作 | 默认文件权限 |
+| 导师 | 使用前准备 | 在哪里收发 |
 | --- | --- | --- |
-| 问清一段话 | 选中原文追问，或另开支线，回来继续主线 | 只读 |
-| 自己先做一遍 | 在题目下点 **给点提示**，或用 **闭卷复述** 检查理解 | 只读 |
-| 请导师批改 | 点 **保存并请导师评估**，已保存时点 **请导师评估**。发送后可在 **作答记录** 看写回的反馈 | 可写入学习目录 |
-| 从零开始学 | 打开空文件夹，写下学习目标。点 **帮我理清目标** 先聊一聊，或点 **直接开始** 准备第一课 | 理清目标只读，直接开始可写 |
+| Codex | 在本机登录 Codex，可在 Desk 里选模型和推理强度 | Desk 侧栏或小窗 |
+| Antigravity（反重力） | 安装并登录 [Antigravity CLI](https://antigravity.google/docs/cli/headless/)（`agy`） | 在 Desk 直接对话，也可转到桌面端 |
+| ZCode | 登录带有内置命令行的 [ZCode Windows 客户端](https://zcode.z.ai/cn/docs/install) | 在 Desk 直接对话，也可转到桌面端 |
+| 豆包工作 | 打开并登录豆包桌面端 | 在豆包「工作」模式发送，把回复粘回 Desk |
+| Claude Code | 先在本机确认 [Claude Code](https://code.claude.com/docs/en/headless) 可以正常回答 | 在 Desk 直接对话，沿用本机服务商和默认模型 |
+| DSH | 打开 DSH 桌面端 | 在 Desk 中连接并同步桌面会话 |
 
-**发送前看一眼权限。** 「可写入学习目录」允许 Codex 在这一轮修改整个学习文件夹。只想在聊天里听解释，就切回「只读」。发送写入请求前，Desk 会备份当前关联的讲义、回答、学习档案和课程路线。其他文件请自行备份。
+**怎么用豆包工作？** 在 Desk 写好问题，点 **复制并打开**。在豆包切到 **工作**，粘贴、检查后发送。复制豆包的回答，回到 Desk 原来的对话，点 **粘贴回复**。Antigravity 和 ZCode 只有桌面端可用时，也可以这样收发。
+
+<details>
+<summary><strong>找不到应用、想切回直连，或要指定安装路径？</strong></summary>
+
+- Antigravity 和 ZCode 都可以在 **更多** 中转到桌面端。想恢复直连，点 **更多 → 重新连接**。如果命令行提示登录失败或额度不足，请先在对应工具里检查账号，草稿会留在 Desk。
+- 自定义安装位置时，给下列环境变量设置绝对路径，完全退出 Desk 后重新打开。
+
+| 程序 | 环境变量 | 指向 |
+| --- | --- | --- |
+| Codex | `STG_CODEX_BIN` | `codex.exe` |
+| Antigravity | `STG_AGY_BIN` | `agy.exe` |
+| ZCode | `STG_ZCODE_BIN` | 客户端目录下的 `resources\glm\zcode.cjs` |
+| Claude Code | `STG_CLAUDE_BIN` | `claude.exe` 或 `cli.js` |
+| 豆包 | `STG_DOUBAO_DESKTOP` | `Doubao.exe` |
+
+- 需要指定启动导师时，可把 `STG_TUTOR_PROVIDER` 设为 `codex`、`antigravity`、`zcode`、`doubao`、`claude` 或 `dsh`。这个设置优先于上次选择，清除后即可沿用菜单里的选择。
+
+</details>
+
+## 提问与批改
+
+| 你想做什么 | 操作 |
+| --- | --- |
+| 看懂一句话 | 选中原文点 **问导师**。想沿着新问题多问几轮，可以另开支线。 |
+| 自己先试试 | 在题目下点 **给点提示**，或用 **闭卷复述** 检查理解。 |
+| 请导师批改 | 点 **保存并请导师评估**，已保存时点 **请导师评估**。检查草稿和写入权限，发送后到 **作答记录** 查看写回的反馈。 |
+| 从零开始学 | 打开空文件夹，写下学习目标。点 **帮我理清目标** 先聊一聊，或点 **直接开始** 准备第一课。 |
+
+**发送前检查文件权限。** 点「给点提示」时，导师默认只在对话里回答。点「请导师评估」或「直接开始」时，Desk 会预选写入。如果只想听建议，可以在发送前改回「只读」或「仅对话」。
+
+- **Codex** 的「只读」限制文件写入。「可写入学习目录」允许它在这一轮修改整个学习文件夹。
+- **Antigravity、ZCode、Claude Code、豆包工作** 的「仅对话」会要求导师不改文件，直连时命令行在临时目录运行。「请求写入课程」会提供学习目录路径，实际权限由对应应用控制。
+- 向以上导师请求写入前，Desk 会备份本课关联的讲义、回答、学习档案和课程路线。其他文件请另行备份。
 
 <table>
   <tr>
@@ -73,20 +98,24 @@ STG Desk 是一款 Windows 学习工作台。用它打开 [StepsToGreat](https:/
   </tr>
 </table>
 
-### 对话、账号与隐私
+### 对话与隐私
 
-- 用 Codex 或 DSH 时，侧栏都可以弹成 **独立小窗**。点 **×** 关闭小窗后，再从主窗口打开导师，草稿会出现在右侧栏。想继续用小窗就点 **最小化**，下次打开时会恢复小窗。
-- 点 **更多** 切换会话或新建对话。要中断生成，点 **停止回复**。已有消息的对话可选 **更多 → 在 Codex 中继续**，需要桌面端支持 [Codex 会话链接](https://learn.chatgpt.com/docs/reference/commands#deep-links)。回到 Desk 后点 **重新连接**。
-- Desk 通过本机 [Codex App Server](https://developers.openai.com/codex/app-server/) 通信。**只读模式也会发送课程内容。** 点击发送后，Codex 会收到问题和本课相关的已保存文档，可能包括讲义、作答、学习档案和课程规则。请使用可信的学习文件夹，发送前移走不应分享的内容。
-- Codex 管理登录和对话。Desk 在本机单独保存会话标识、输入草稿和偏好，不保存 Codex 登录凭据。模型请求会计入当前账号用量。请使用自己的账号，遵守用量限制。
-- 根据 [OpenAI 的认证说明](https://learn.chatgpt.com/docs/app-server#auth-endpoints)，本地或开源应用可以继续使用这种认证，商业或托管服务不得使用。STG Desk 是独立开源项目。
+- **侧栏和小窗**共用当前草稿。点 **×** 关闭小窗，再从主窗口打开导师，草稿会回到右侧栏。想保留小窗就点 **最小化**。
+- **发送或复制前**，请确认可以分享本课已保存的讲义、回答、学习档案和课程规则。只读模式也会附上课程内容。手动转交会把这些内容放入系统剪贴板，点 **粘贴回复** 时请先确认剪贴板里是导师的回答。
+- **Antigravity、ZCode、Claude Code 和豆包工作** 的提问和回复保存在这台电脑上，后续提问会附上近期对话。各应用也可能保留记录。直连请求会使用对应账号的额度。
 
 <details>
-<summary><strong>找不到 Codex、会话被占用，或想继续用原来的 DSH？</strong></summary>
+<summary><strong>Codex 登录、会话接续与旧版使用说明</strong></summary>
 
+打开课程后点右上角 **打开 Codex**。如果出现 **登录 Codex**，请在浏览器里完成登录。模型和推理强度取自当前账号可用的选项。
+
+- 点 **更多** 切换会话或新建对话。要中断生成，点 **停止回复**。已有消息的对话可选 **更多 → 在 Codex 中继续**，需要桌面端支持 [Codex 会话链接](https://learn.chatgpt.com/docs/reference/commands#deep-links)。回到 Desk 后点 **重新连接**。
+- Desk 通过本机 [Codex App Server](https://developers.openai.com/codex/app-server/) 通信。请只打开可信的课程目录。
+- Codex 管理登录和对话。Desk 在本机单独保存会话标识、输入草稿和偏好，不保存 Codex 登录凭据。模型请求会计入当前账号用量。请使用自己的账号，遵守用量限制。
+- 根据 [OpenAI 的认证说明](https://learn.chatgpt.com/docs/app-server#auth-endpoints)，本地或开源应用可以继续使用这种认证，商业或托管服务不得使用。STG Desk 是独立开源项目。
 - 如果提示 **未找到 Codex**，安装 [Codex CLI](https://developers.openai.com/codex/cli/) 后重新打开 Desk。若使用自定义安装位置，将环境变量 `STG_CODEX_BIN` 设为 `codex.exe` 的绝对路径。
 - 如果**会话正在其他窗口使用**，可先查看记录，等原窗口释放会话后重新连接，或在当前文件夹开一个新会话。
-- **从 v0.3.x 升级**时可以直接沿用课程目录和 Markdown 文件。Codex 与 DSH 的会话和草稿分别保存。下载版 v0.4.0 需退出程序，设置 `STG_TUTOR_PROVIDER=dsh` 再重新启动。在有导师菜单的版本中，环境变量优先于上次选择。
+- 从 v0.3.x 升级时可以直接沿用课程目录和 Markdown 文件。若要在稳定版 v0.4.0 使用 DSH，请完全退出 Desk，设置 `STG_TUTOR_PROVIDER=dsh` 后重新启动。清除该变量即可恢复默认导师。
 - 如果你用的是默认打开 DSH 的 v0.3.29，可查看 [该版操作说明](https://github.com/wildcat430524/STG-Desk/blob/v0.3.29/README.md) 或 [下载程序和示例课件](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29)。
 
 </details>
@@ -123,7 +152,7 @@ StepsToGreat/
 
 </details>
 
-## 下载校验与开发
+## 下载校验
 
 Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.0) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
 
@@ -131,8 +160,7 @@ Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildca
 Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.0-Windows.exe
 ```
 
-<details>
-<summary><strong>从源码运行、测试和打包</strong></summary>
+## 从源码运行
 
 推荐 Node.js 24，与 Windows CI 一致。
 
@@ -143,16 +171,20 @@ npm ci
 npm start
 ```
 
+<details>
+<summary><strong>测试和打包</strong></summary>
+
 | 命令 | 用途 |
 | --- | --- |
 | `npm test` | 运行单元测试 |
 | `npm run test:desktop` | 在临时工作区测试导入、编辑、保存和多窗口操作 |
 | `npm run test:learning` | 用模拟导师验证作答、评估草稿、支线与复习 |
+| `npx electron tests/local-tutor-ui.cjs` | 先运行 `npm run build`。默认模拟导师回复、手动转交和草稿恢复。设置 `STG_LIVE_ZCODE=1` 后会用示例课件向 ZCode 发送真实请求，**会消耗额度**。 |
 | `npm run test:codex` | 模拟 Codex 接口，验证登录、模型、推理强度、停止回复、浮窗和会话接续 |
 | `npm run test:codex:live` | 用临时课件发送两次真实请求，验证答疑和评估写回。**会消耗额度** |
 | `npm run dist` | 在 `release/` 生成 Windows 便携版 |
 
-界面在 [src](src)，窗口和文件访问在 [electron](electron)，课程解析、备份和 Codex 通信在 [lib](lib)。另见 [编辑器设计](docs/editor-research.md) 和 [渲染说明](docs/editor-rendering-handoff.md)。
+界面在 [src](src)，窗口和文件访问在 [electron](electron)，课程解析、备份和导师接入在 [lib](lib)。另见 [编辑器设计](docs/editor-research.md) 和 [渲染说明](docs/editor-rendering-handoff.md)。
 
 </details>
 
