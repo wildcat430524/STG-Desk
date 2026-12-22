@@ -68,9 +68,9 @@ html :is(#content-area, #editor, #preview) {
 
 html #editor .visual-document,
 html :is(#preview, #answer-document-preview, .progress-page .markdown-body) {
-  font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  font-family: var(--ui-font);
   color: var(--editor-ink) !important;
-  caret-color: var(--accent-bg);
+  caret-color: var(--ink-heading);
   text-rendering: optimizeLegibility;
   font-kerning: normal;
   font-feature-settings: "kern" 1;
@@ -236,7 +236,7 @@ html :is(#editor .visual-document, #preview, #answer-document-preview, .progress
 }
 
 .visual-document ul[data-type="taskList"] > li input[type="checkbox"]:hover {
-  border-color: var(--accent-bg) !important;
+  border-color: var(--act) !important;
 }
 
 .visual-document ul[data-type="taskList"] > li input[type="checkbox"]:checked,

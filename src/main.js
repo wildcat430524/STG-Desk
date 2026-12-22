@@ -74,6 +74,10 @@ document.querySelector('#app').innerHTML=`
     <div class="welcome-desk">
       <div class="welcome-open">
         <h1><span data-i18n="welcome.headline"></span><br><span data-i18n="welcome.headlineAccent"></span></h1>
+        <div class="home-resume-row">
+          <button id="home-resume"><span data-i18n="header.continue"></span><strong></strong><span aria-hidden="true">→</span></button>
+          <button id="home-browse" data-i18n="home.browse" data-i18n-title="header.browse"></button>
+        </div>
         <p data-i18n="welcome.files"></p>
         <div class="welcome-actions">
           <button id="welcome-import" class="primary"><span data-i18n="welcome.chooseFolder"></span> <span aria-hidden="true">→</span></button>
@@ -81,10 +85,6 @@ document.querySelector('#app').innerHTML=`
         </div>
         <small data-i18n="welcome.local"></small>
         <div class="recent" id="recent"></div>
-        <div class="home-resume-row">
-          <button id="home-resume"><span data-i18n="header.continue"></span><strong></strong><span aria-hidden="true">→</span></button>
-          <button id="home-browse" data-i18n="home.browse" data-i18n-title="header.browse"></button>
-        </div>
       </div>
       <div class="desk-illustration" aria-hidden="true">${deskIllustration}</div>
     </div>

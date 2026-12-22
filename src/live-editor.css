@@ -1,6 +1,6 @@
 .content-area.edit>#editor:has(.visual-host:not(.hidden)){overflow:auto}
 .visual-host{width:100%;min-height:100%;padding:32px;overflow-wrap:anywhere;max-width:calc(var(--reading-width) + 64px);margin:0 auto}
-.visual-host .visual-document{padding:0;outline:none;font-family:"Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif;font-size:var(--reading-font);line-height:var(--reading-line);color:#383838;caret-color:#343e4c;min-height:320px}
+.visual-host .visual-document{padding:0;outline:none;font-family:var(--ui-font);font-size:var(--reading-font);line-height:var(--reading-line);color:#383838;caret-color:#343e4c;min-height:320px}
 .visual-document>*:first-child{margin-top:0}
 .visual-document h1{font-size:1.85em;line-height:1.5}.visual-document h2{font-size:1.35em}.visual-document h3{font-size:1.12em}
 .visual-document p{margin:0 0 1em}.visual-document pre{overflow:auto;max-width:100%;tab-size:4}.visual-document table{width:100%;table-layout:fixed}.visual-document td,.visual-document th{min-width:60px;position:relative}.visual-document .tableWrapper{overflow:auto}.visual-document img{max-width:100%;height:auto}

@@ -1,70 +1,61 @@
+/* The collection of saved models and the closed-book retell dialog. Every colour is a theme
+   token; the !important marks only outrank older button layers. */
 .stgdesk-models{display:flex;flex-direction:column;gap:16px}
 .stgdesk-models-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.stgdesk-models-filters{display:inline-flex;gap:2px;padding:3px;border:0;border-radius:8px;background:var(--s2,#f6f5f0)}
-.stgdesk-models-filters button{border:0;border-radius:6px;padding:5px 11px;background:transparent;color:var(--ink-muted,#625f57);font:500 12px/1.2 inherit;font-variant-numeric:tabular-nums;cursor:pointer}
-.stgdesk-models-filters button[aria-pressed=true]{background:var(--tab-active-bg,#fff);color:var(--ink-heading,#191816);font-weight:600;box-shadow:var(--tab-shadow,0 1px 2px rgba(0,0,0,.07))}
-.stgdesk-models-search{flex:1;min-width:180px;max-width:300px;padding:6px 11px;border:0;border-radius:8px;background:var(--s2,#f6f5f0);color:var(--ink,#32312d);font:12.5px/1.4 inherit}
-.stgdesk-models-search:focus{outline:0;background:var(--s-elev,#fff);box-shadow:var(--composer-ring-focus,0 0 0 2px rgba(198,97,63,.16))}
-.stgdesk-models-retell{margin-left:auto;padding:6px 12px;border:0;border-radius:7px;background:var(--accent-soft,rgba(198,97,63,.11));color:var(--accent-text,#a94a2b);font:500 12.5px/1.3 inherit;cursor:pointer}
-.stgdesk-models-retell:hover{background:color-mix(in srgb,var(--accent-bg,#c6613f) 17%,transparent)}
+.stgdesk-models-filters{display:inline-flex;gap:2px;padding:3px;border:0;border-radius:9px;background:var(--track-bg)}
+.stgdesk-models-filters button{border:0!important;border-radius:7px;padding:4px 12px;background:transparent!important;color:var(--ink-muted)!important;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer}
+.stgdesk-models-filters button:hover{color:var(--ink-heading)!important}
+.stgdesk-models-filters button[aria-pressed=true]{background:var(--tab-active-bg)!important;color:var(--ink-heading)!important;font-weight:600;box-shadow:var(--tab-shadow)}
+.stgdesk-models-search{flex:1;min-width:180px;max-width:300px;padding:6px 11px;border:0!important;border-radius:8px;background:var(--s1)!important;color:var(--ink)!important}
+.stgdesk-models-search:focus{outline:0;background:var(--s-elev)!important;box-shadow:var(--composer-ring-focus)}
+.stgdesk-models-retell{margin-left:auto;padding:6px 12px;border:0!important;background:transparent!important;color:var(--ink-heading)!important;font-weight:600;box-shadow:inset 0 0 0 1px var(--hair-strong);cursor:pointer}
+.stgdesk-models-retell:hover{background:var(--s3)!important}
 .stgdesk-models-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
-.stgdesk-model-card{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;gap:8px;padding:15px 17px 12px;border:0;border-radius:14px;background:var(--s2,#f6f5f0);box-shadow:inset 0 0 0 1px var(--hair-subtle,rgba(25,24,22,.06))}
+.stgdesk-model-card{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;gap:8px;padding:15px 17px 12px;border:0;border-radius:14px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--hair-subtle)}
 .stgdesk-model-card .dshv-card{border:0;padding:2px 0 4px;background:transparent;box-shadow:none;border-radius:0}
 .stgdesk-model-card .dshv-eyebrow{display:none}
-.stgdesk-model-meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-muted,#625f57)}
-.stgdesk-model-kind{padding:0;border-radius:0;font-weight:600;background:transparent;color:var(--accent-text,#a94a2b)}
-.stgdesk-model-kind[data-kind=retell]{background:transparent;color:var(--warn-text,#a56422)}
+.stgdesk-model-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-muted)}
+.stgdesk-model-kind{font-weight:500;color:var(--ink)}
 .stgdesk-model-course{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.stgdesk-model-date{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.75}
-.stgdesk-model-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:auto;padding-top:10px;border-top:0;box-shadow:inset 0 1px 0 var(--hair-subtle,rgba(25,24,22,.06))}
-.stgdesk-model-foot .dshv-bookmark-error{flex-basis:100%;color:var(--danger-text,#b64940);font-size:12px}
-.stgdesk-model-foot button{padding:4px 9px;border:0;border-radius:6px;background:transparent;color:var(--ink-muted,#625f57);font:12px/1.3 inherit;cursor:pointer}
-.stgdesk-model-foot button:hover{background:var(--s3,#eceae2);color:var(--ink-heading,#191816)}
+.stgdesk-model-date{margin-left:auto;font-variant-numeric:tabular-nums}
+.stgdesk-model-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:auto;padding-top:10px;border-top:0;box-shadow:inset 0 1px 0 var(--hair-subtle)}
+.stgdesk-model-foot .dshv-bookmark-error{flex-basis:100%;color:var(--danger-text);font-size:12px}
+.stgdesk-model-foot button{padding:4px 9px;border:0!important;border-radius:6px;background:transparent!important;color:var(--ink-muted)!important;cursor:pointer}
+.stgdesk-model-foot button:hover{background:var(--s3)!important;color:var(--ink-heading)!important}
 .stgdesk-model-del{margin-left:auto}
-.stgdesk-model-del.armed{color:#c14545!important;background:rgba(193,69,69,.12)!important}
-html[data-app-theme=dark] .stgdesk-model-del.armed{color:#f6a6a6!important;background:rgba(239,138,138,.18)!important}
-.stgdesk-models-empty{grid-column:1/-1;padding:36px 24px;text-align:center;border:0;border-radius:12px;background:var(--s2,#f6f5f0);color:var(--ink-muted,#625f57)}
-.stgdesk-models-empty h3{margin:0 0 6px;font-size:16px;color:var(--ink-heading,#191816)}
+.stgdesk-model-foot button.stgdesk-model-del.armed{color:var(--danger-text)!important;background:var(--danger-soft)!important}
+.stgdesk-models-empty{grid-column:1/-1;padding:36px 24px;text-align:center;border:0;border-radius:12px;background:var(--s2);color:var(--ink-muted)}
+.stgdesk-models-empty h3{margin:0 0 6px;font-size:16px;color:var(--ink-heading)}
 .stgdesk-models-empty p{margin:0;font-size:13px;line-height:1.7}
 
-.stgdesk-modal-dialog{padding:0;border:1px solid var(--hair,#e6e3da);border-radius:14px;background:var(--s-elev,#fff);color:var(--ink,#32312d);width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:var(--popover-shadow,0 24px 64px rgba(15,23,42,.22));overflow:hidden}
+.stgdesk-modal-dialog{padding:0;border:0;border-radius:16px;background:var(--s-elev);color:var(--ink);width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:var(--popover-shadow);overflow:hidden}
+html[data-app-theme=dark] .stgdesk-modal-dialog{background:var(--s1)}
 .stgdesk-zoom-dialog{width:min(880px,calc(100vw - 32px))}
 .stgdesk-modal-dialog:modal{overscroll-behavior:contain}
 .stgdesk-modal-dialog::backdrop{background:rgba(20,18,16,.44);backdrop-filter:blur(10px);overflow:hidden;overscroll-behavior:contain}
+/* The lesson is covered on purpose here: this is a closed-book exercise. */
 .stgdesk-retell-dialog::backdrop{background:rgba(22,20,18,.58);backdrop-filter:blur(14px)}
 .stgdesk-dialog-shell{display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
-.stgdesk-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 12px;border-bottom:0;box-shadow:inset 0 -1px 0 var(--hair-subtle,rgba(25,24,22,.06))}
-.stgdesk-dialog-eyebrow{display:block;font-size:11.5px;font-weight:500;color:var(--ink-faint,#868278);margin-bottom:2px}
-.stgdesk-dialog-head h2{margin:0;font-size:17px;font-weight:600;color:var(--ink-heading,#191816)}
-.stgdesk-dialog-close{width:30px;height:30px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--ink-muted,#625f57);font-size:20px;line-height:1;cursor:pointer}
-.stgdesk-dialog-close:hover{background:var(--s3,#eceae2);color:var(--ink-heading,#191816)}
-.stgdesk-dialog-body{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
-.stgdesk-field{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink-muted,#625f57)}
-.stgdesk-field input,.stgdesk-field textarea{width:100%;box-sizing:border-box;padding:10px 13px;border:0;border-radius:8px;background:var(--s2,#f6f5f0);color:var(--ink,#32312d);font:13.5px/1.65 inherit;transition:background-color .14s,box-shadow .14s}
-.stgdesk-field textarea{resize:vertical;min-height:130px}
-.stgdesk-field input:focus,.stgdesk-field textarea:focus{outline:0;background:var(--s-elev,#fff);box-shadow:var(--composer-ring-focus,0 0 0 3px rgba(198,97,63,.14))}
-.stgdesk-retell-peek{border:0;border-radius:8px;padding:9px 12px;background:var(--s2,#f6f5f0);font-size:12px}
-.stgdesk-retell-peek summary{cursor:pointer;color:var(--ink-muted,#625f57);font-weight:500}
-.stgdesk-retell-peek pre{margin:8px 0 0;white-space:pre-wrap;font:12px/1.6 inherit;color:var(--ink,#32312d);max-height:140px;overflow:auto}
-.stgdesk-retell-note{margin:0;font-size:11.5px;color:var(--ink-muted,#625f57);text-wrap:pretty}
-.stgdesk-dialog-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:0;box-shadow:inset 0 1px 0 var(--hair-subtle,rgba(25,24,22,.06));background:var(--s2,#f6f5f0)}
-.stgdesk-dialog-foot button{padding:7px 14px;border-radius:7px;border:0;background:var(--s-elev,#fff);color:var(--ink-heading,#191816);font:500 12.5px/1.3 inherit;cursor:pointer}
-.stgdesk-dialog-foot button:hover:not(:disabled){background:var(--s3,#eceae2)}
-.stgdesk-dialog-foot button.primary{border:0;background:var(--accent-bg,#c6613f);color:var(--accent-on,#fffcf9)}
-.stgdesk-dialog-foot button.primary:hover:not(:disabled){background:var(--accent-hover,#b35232)}
-.stgdesk-dialog-foot button:disabled{background:var(--s3,#eceae2);color:var(--ink-faint,#868278);opacity:1;cursor:default}
+.stgdesk-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px 12px}
+.stgdesk-dialog-eyebrow{display:block;font-size:12px;font-weight:500;color:var(--ink-faint);margin-bottom:2px}
+.stgdesk-dialog-head h2{margin:0;font-size:17px;font-weight:600;color:var(--ink-heading)}
+.stgdesk-dialog-close{width:30px;height:30px;padding:0;border:0!important;border-radius:999px;background:transparent!important;color:var(--ink-muted)!important;font-size:20px;line-height:1;cursor:pointer}
+.stgdesk-dialog-close:hover{background:var(--s3)!important;color:var(--ink-heading)!important}
+.stgdesk-dialog-body{padding:6px 22px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.stgdesk-field{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink-muted)}
+.stgdesk-field input,.stgdesk-field textarea{width:100%;box-sizing:border-box;padding:10px 13px;border:0!important;border-radius:10px;background:var(--s2)!important;color:var(--ink)!important;font-family:inherit;transition:background-color .14s,box-shadow .14s}
+.stgdesk-field textarea{min-height:168px;max-height:42vh;resize:none;field-sizing:content}
+.stgdesk-field input:focus,.stgdesk-field textarea:focus{outline:0;background:var(--s-elev)!important;box-shadow:var(--composer-ring-focus)}
+.stgdesk-retell-peek{border:0;border-radius:10px;padding:10px 13px;background:var(--s2);font-size:13px}
+.stgdesk-retell-peek summary{color:var(--ink-muted);font-weight:500}
+.stgdesk-retell-peek summary:hover{color:var(--ink-heading)}
+.stgdesk-retell-peek pre{margin:10px 0 0;white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.7;color:var(--ink);max-height:140px;overflow:auto}
+.stgdesk-retell-note{margin:0;font-size:12px;line-height:1.7;color:var(--ink-muted);text-wrap:pretty}
+.stgdesk-dialog-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 22px;border:0;box-shadow:inset 0 1px 0 var(--hair-subtle)}
+.stgdesk-dialog-foot button{padding:7px 14px;border:0!important;border-radius:9px;background:transparent!important;color:var(--ink-heading)!important;box-shadow:inset 0 0 0 1px var(--hair-strong);cursor:pointer}
+.stgdesk-dialog-foot button:hover:not(:disabled){background:var(--s3)!important}
+.stgdesk-dialog-foot button.primary{background:var(--accent-bg)!important;color:var(--accent-on)!important;box-shadow:none}
+.stgdesk-dialog-foot button.primary:hover:not(:disabled){background:var(--accent-hover)!important}
+.stgdesk-dialog-foot button:disabled{background:var(--s3)!important;color:var(--ink-faint)!important;box-shadow:none;opacity:1;cursor:default}
 
-.tab-count-pill{display:inline;min-width:0;height:auto;margin-left:4px;padding:0;border-radius:0;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;background:transparent;color:var(--ink-faint,#868278)}
-
-/* Protect Mental Models & Blind Retell controls from app-theme.css global dark button !important (specificity 0,3,2) */
-html[data-app-theme=dark]:root body .stgdesk-models-bar .stgdesk-models-filters button{background:transparent!important;color:var(--ink-muted)!important;border:0!important}
-html[data-app-theme=dark]:root body .stgdesk-models-bar .stgdesk-models-filters button[aria-pressed=true]{background:var(--tab-active-bg)!important;color:var(--ink-heading)!important;box-shadow:var(--tab-shadow)!important}
-html[data-app-theme=dark]:root body .stgdesk-models-bar button.stgdesk-models-retell{background:var(--accent-soft)!important;color:var(--accent-text)!important;border:0!important}
-html[data-app-theme=dark]:root body .stgdesk-models-bar button.stgdesk-models-retell:hover{background:color-mix(in srgb,var(--accent-bg) 24%,transparent)!important;color:var(--accent-text)!important}
-html[data-app-theme=dark]:root body .stgdesk-model-card .stgdesk-model-foot button,
-html[data-app-theme=dark]:root body .stgdesk-dialog .stgdesk-dialog-close{background:transparent!important;color:var(--ink-muted)!important;border:0!important}
-html[data-app-theme=dark]:root body .stgdesk-model-card .stgdesk-model-foot button:hover,
-html[data-app-theme=dark]:root body .stgdesk-dialog .stgdesk-dialog-close:hover{background:var(--s3)!important;color:var(--ink-heading)!important}
-html[data-app-theme=dark]:root body .stgdesk-model-card .stgdesk-model-foot button.stgdesk-model-del.armed{background:rgba(218,86,74,.18)!important;color:#f3a39b!important}
-html[data-app-theme=dark]:root body .stgdesk-dialog .stgdesk-dialog-foot button.primary:not(:disabled){background:var(--accent-bg)!important;color:var(--accent-on)!important}
-html[data-app-theme=dark]:root body .stgdesk-dialog .stgdesk-dialog-foot button:disabled{background:var(--s3)!important;color:var(--ink-faint)!important}
+.tab-count-pill{display:inline;min-width:0;height:auto;margin-left:4px;padding:0;border-radius:0;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;background:transparent;color:var(--ink-faint)}

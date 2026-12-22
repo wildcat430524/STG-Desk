@@ -98,7 +98,7 @@ body:not(.dsh-only) .main .question-card .question-prompt { color: #646b75; }
 body:not(.dsh-only) .main .question-card label { color: #7d838c; font-weight: 500; }
 body:not(.dsh-only) .main .question-card textarea::placeholder { color: #9aa1aa; }
 body:not(.dsh-only) .main .answer-empty { color: var(--wp-faint); }
-body:not(.dsh-only) .main #answer-footer p { color: #838992; font-weight: 500; }
+body:not(.dsh-only) .main #answer-footer p { color: var(--ink-muted); font-weight: 500; }
 
 /* Editor gutters: the line numbers were the lightest text on the page at 2.17:1.
    #878e98 brings them to ~3.19:1 — still quieter than the code itself, and just

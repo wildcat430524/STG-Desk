@@ -10,63 +10,82 @@
 
 :root,
 html[data-app-palette="warm"] {
-  --s0: #f0eee6;
-  --s1: #faf9f5;
-  --s2: #f5f4ef;
-  --s3: #ebe9e1;
-  --s-elev: #fffefa;
-  --track-bg: #eceae2;
+  --s0: #efece8;
+  --s1: #fbfaf7;
+  --s2: #f6f4f0;
+  --s3: #eae7e1;
+  --s-elev: #ffffff;
+  --track-bg: #e6e3dd;
   --tab-active-bg: #ffffff;
 
-  --ink-heading: #1f1e1d;
-  --ink: #353531;
-  --ink-muted: #66655f;
-  --ink-faint: #797870;
+  --ink-heading: #1f1b18;
+  --ink: #38332f;
+  --ink-muted: #5f5953;
+  --ink-faint: #6f6963;
 
-  --hair: #e3e1d8;
-  --hair-strong: #d3d1c8;
-  --hair-subtle: rgba(25, 24, 22, 0.06);
+  --hair: #e3dfda;
+  --hair-strong: #d0cbc4;
+  --hair-subtle: rgba(46, 41, 37, 0.06);
 
-  --accent-bg: #d97757;
-  --accent-hover: #c66547;
-  --accent-soft: rgba(217, 119, 87, 0.11);
-  --accent-border: rgba(217, 119, 87, 0.28);
-  --accent-text: #984b33;
+  --accent-bg: #ba4d2e;
+  --accent-hover: #a74024;
+  --accent-soft: rgba(186, 77, 46, 0.10);
+  --accent-border: rgba(186, 77, 46, 0.30);
+  --accent-text: #993f24;
   --accent-on: #ffffff;
+  --accent-draw: #ba4d2e;
 
-  --ok: #357057;
-  --ok-soft: rgba(53, 112, 87, 0.12);
-  --warn-text: #a56422;
-  --warn-bg: #faf4e8;
+  /* The learner's own actions are ink; the accent is kept for the tutor and the next step. */
+  --act: #2e2925;
+  --act-hover: #45403b;
+  --act-press: #1f1b18;
+  --act-on: #fbfaf7;
 
-  --selection-bg: rgba(217, 119, 87, 0.19);
-  --scrollbar-thumb: rgba(25, 24, 22, 0.16);
-  --scrollbar-thumb-hover: rgba(25, 24, 22, 0.28);
+  --ok: #296e50;
+  --ok-soft: rgba(41, 110, 80, 0.12);
+  --warn-text: #8d5912;
+  --warn-bg: #faf3e6;
+  --danger-text: #a32b2b;
+  --danger-soft: rgba(163, 43, 43, 0.09);
 
-  --card-shadow: 0 1px 2px rgba(25, 24, 22, 0.04), 0 8px 24px rgba(25, 24, 22, 0.035);
-  --tab-shadow: 0 1px 2px rgba(25, 24, 22, 0.07), 0 0 0 0.5px rgba(25, 24, 22, 0.06);
-  --composer-ring: 0 0 0 1px rgba(25, 24, 22, 0.10), 0 2px 6px rgba(25, 24, 22, 0.04), 0 8px 20px rgba(25, 24, 22, 0.03);
-  --composer-ring-hover: 0 0 0 1px rgba(25, 24, 22, 0.17), 0 3px 10px rgba(25, 24, 22, 0.05);
-  --composer-ring-focus: 0 0 0 1px var(--ui-focus), 0 0 0 4px rgba(217, 119, 87, 0.13), 0 4px 16px rgba(25, 24, 22, 0.05);
-  --popover-shadow: 0 0 0 1px rgba(25, 24, 22, 0.08), 0 12px 36px rgba(25, 24, 22, 0.13), 0 3px 10px rgba(25, 24, 22, 0.05);
-  --toast-bg: #2a2723;
-  --toast-ink: #faf8f4;
+  --selection-bg: rgba(186, 77, 46, 0.19);
+  --scrollbar-thumb: rgba(46, 41, 37, 0.16);
+  --scrollbar-thumb-hover: rgba(46, 41, 37, 0.28);
+
+  --card-shadow: 0 1px 2px rgba(46, 41, 37, 0.04), 0 8px 24px rgba(46, 41, 37, 0.035);
+  --tab-shadow: 0 1px 2px rgba(46, 41, 37, 0.07), 0 0 0 0.5px rgba(46, 41, 37, 0.06);
+  --composer-ring: 0 0 0 1px rgba(46, 41, 37, 0.10), 0 2px 6px rgba(46, 41, 37, 0.04), 0 8px 20px rgba(46, 41, 37, 0.03);
+  --composer-ring-hover: 0 0 0 1px rgba(46, 41, 37, 0.17), 0 3px 10px rgba(46, 41, 37, 0.05);
+  --composer-ring-focus: 0 0 0 1px var(--ui-focus), 0 0 0 4px rgba(186, 77, 46, 0.13), 0 4px 16px rgba(46, 41, 37, 0.05);
+  --popover-shadow: 0 0 0 1px rgba(46, 41, 37, 0.08), 0 12px 36px rgba(46, 41, 37, 0.13), 0 3px 10px rgba(46, 41, 37, 0.05);
+  --toast-bg: #2e2925;
+  --toast-ink: #fbfaf7;
 
   /* Editor / Markdown Reader Tokens (Warm Paper Light) */
-  --editor-paper: #faf9f5;
-  --editor-heading: #1f1e1d;
-  --editor-ink: #30302e;
-  --editor-quote: #64635d;
-  --editor-quote-bg: #f2f1ea;
-  --editor-quote-border: #d6d2c5;
-  --editor-code-bg: #f3f2ec;
-  --editor-code-header: #eeece4;
-  --editor-code-line: #e1dfd6;
-  --editor-inline-code-bg: #efede5;
-  --editor-inline-code-ink: #48463f;
-  --editor-link: #984b33;
-  --editor-link-underline: rgba(152, 75, 51, 0.34);
-  --editor-blue: #984b33;
+  --editor-paper: #fbfaf7;
+  --editor-heading: #1f1b18;
+  --editor-ink: #38332f;
+  --editor-quote: #5f5953;
+  --editor-quote-bg: #f6f4f0;
+  --editor-quote-border: #d0cbc4;
+  --editor-code-bg: #f5f3ee;
+  --editor-code-header: #f0ede7;
+  --editor-code-line: #e3dfda;
+  --editor-inline-code-bg: #f0ede7;
+  --editor-inline-code-ink: #45403b;
+  --editor-link: #993f24;
+  --editor-link-underline: rgba(153, 63, 36, 0.34);
+  --editor-blue: #993f24;
+
+  /* Code: the same colours on every surface, all at least 4.5:1 on the code background. */
+  --syn-keyword: #8f3a65;
+  --syn-name: #a8412a;
+  --syn-literal: #216f85;
+  --syn-string: #3d6e44;
+  --syn-number: #8f5412;
+  --syn-title: #2f5f94;
+  --syn-builtin: #7d5a0c;
+  --syn-comment: #6f6963;
 
   /* Sync shared legacy --ui-* tokens */
   --ui-canvas: var(--s0);
@@ -80,7 +99,7 @@ html[data-app-palette="warm"] {
   --ui-border-strong: var(--hair-strong);
   --ui-hover: var(--s3);
   --ui-selected: var(--s3);
-  --ui-focus: #c46747;
+  --ui-focus: #ba4d2e;
   --ui-primary: var(--accent-bg);
   --ui-on-primary: var(--accent-on);
   --ui-shadow: var(--card-shadow);
@@ -106,184 +125,258 @@ html[data-app-palette="warm"] {
 
 html[data-app-theme="dark"]:not([data-app-palette="classic"]),
 html[data-app-palette="warm"][data-app-theme="dark"] {
-  --s0: #242422;
-  --s1: #2b2b29;
-  --s2: #272725;
-  --s3: #393936;
-  --s-elev: #323230;
-  --track-bg: #21211f;
-  --tab-active-bg: #41413e;
+  --s0: #191714;
+  --s1: #221f1d;
+  --s2: #1d1b19;
+  --s3: #3a3631;
+  --s-elev: #2d2926;
+  --track-bg: #12100e;
+  --tab-active-bg: #3a3631;
 
-  --ink-heading: #faf9f5;
-  --ink: #e7e6df;
-  --ink-muted: #b6b5ac;
-  --ink-faint: #a3a299;
+  --ink-heading: #f6f3ef;
+  --ink: #dcd9d3;
+  --ink-muted: #ada8a1;
+  --ink-faint: #96918a;
 
-  --hair: #41413d;
-  --hair-strong: #585852;
-  --hair-subtle: rgba(255, 250, 240, 0.06);
+  --hair: #3c3834;
+  --hair-strong: #59544f;
+  --hair-subtle: rgba(246, 243, 239, 0.06);
 
-  --ui-focus: #e58c6e;
-  --accent-bg: #d97757;
-  --accent-hover: #c66547;
-  --accent-soft: rgba(217, 119, 87, 0.16);
-  --accent-border: rgba(217, 119, 87, 0.36);
-  --accent-text: #eea48b;
+  --ui-focus: #df8261;
+  --accent-bg: #bf5133;
+  --accent-hover: #ad472c;
+  --accent-soft: rgba(223, 130, 97, 0.15);
+  --accent-border: rgba(223, 130, 97, 0.36);
+  --accent-text: #efa487;
   --accent-on: #ffffff;
+  --accent-draw: #df8261;
 
-  --ok: #79b89b;
-  --ok-soft: rgba(121, 184, 155, 0.14);
-  --warn-text: #e2b172;
+  /* The learner's own actions are ink; the accent is kept for the tutor and the next step. */
+  --act: #e6e2dc;
+  --act-hover: #f7f5f1;
+  --act-press: #cfcac2;
+  --act-on: #191714;
+
+  --ok: #82c4a0;
+  --ok-soft: rgba(130, 196, 160, 0.14);
+  --warn-text: #e0b16f;
   --warn-bg: #262016;
+  --danger-text: #f2a59e;
+  --danger-soft: rgba(242, 140, 130, 0.14);
 
-  --selection-bg: rgba(217, 119, 87, 0.28);
-  --scrollbar-thumb: rgba(255, 250, 240, 0.14);
-  --scrollbar-thumb-hover: rgba(255, 250, 240, 0.24);
+  --selection-bg: rgba(223, 130, 97, 0.28);
+  --scrollbar-thumb: rgba(246, 243, 239, 0.14);
+  --scrollbar-thumb-hover: rgba(246, 243, 239, 0.24);
 
-  --card-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.045), 0 8px 28px rgba(0, 0, 0, 0.32);
-  --tab-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.08), 0 1px 3px rgba(0, 0, 0, 0.24);
-  --composer-ring: inset 0 0 0 1px rgba(255, 250, 240, 0.09), inset 0 1px 0 rgba(255, 250, 240, 0.06), 0 4px 16px rgba(0, 0, 0, 0.24);
-  --composer-ring-hover: inset 0 0 0 1px rgba(255, 250, 240, 0.15), 0 4px 18px rgba(0, 0, 0, 0.28);
-  --composer-ring-focus: inset 0 0 0 1px var(--ui-focus), 0 0 0 3px rgba(217, 119, 87, 0.18), 0 6px 20px rgba(0, 0, 0, 0.30);
-  --popover-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.09), 0 16px 46px rgba(0, 0, 0, 0.56);
+  --card-shadow: inset 0 1px 0 rgba(246, 243, 239, 0.045), 0 8px 28px rgba(0, 0, 0, 0.32);
+  --tab-shadow: inset 0 1px 0 rgba(246, 243, 239, 0.08), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --composer-ring: inset 0 0 0 1px rgba(246, 243, 239, 0.09), inset 0 1px 0 rgba(246, 243, 239, 0.06), 0 4px 16px rgba(0, 0, 0, 0.24);
+  --composer-ring-hover: inset 0 0 0 1px rgba(246, 243, 239, 0.15), 0 4px 18px rgba(0, 0, 0, 0.28);
+  --composer-ring-focus: inset 0 0 0 1px var(--ui-focus), 0 0 0 3px rgba(223, 130, 97, 0.18), 0 6px 20px rgba(0, 0, 0, 0.30);
+  --popover-shadow: inset 0 0 0 1px rgba(246, 243, 239, 0.09), 0 16px 46px rgba(0, 0, 0, 0.56);
   --toast-bg: #2a2723;
   --toast-ink: #f3f0ea;
 
-  --editor-paper: #2b2b29;
-  --editor-heading: #faf9f5;
-  --editor-ink: #e7e6df;
-  --editor-quote: #a49f95;
-  --editor-quote-bg: #333330;
-  --editor-quote-border: #5c5b54;
-  --editor-code-bg: #242422;
-  --editor-code-header: #20201e;
-  --editor-code-line: #41413e;
-  --editor-inline-code-bg: #20201e;
-  --editor-inline-code-ink: #e8e5da;
-  --editor-link: #eea48b;
-  --editor-link-underline: rgba(238, 164, 139, 0.36);
-  --editor-blue: #eea48b;
+  --editor-paper: #221f1d;
+  --editor-heading: #f6f3ef;
+  --editor-ink: #dcd9d3;
+  --editor-quote: #ada8a1;
+  --editor-quote-bg: #2d2926;
+  --editor-quote-border: #59544f;
+  --editor-code-bg: #1d1b19;
+  --editor-code-header: #191714;
+  --editor-code-line: #3c3834;
+  --editor-inline-code-bg: #191714;
+  --editor-inline-code-ink: #e6e2dc;
+  --editor-link: #efa487;
+  --editor-link-underline: rgba(239, 164, 135, 0.36);
+  --editor-blue: #efa487;
+
+  /* Code: the same colours on every surface, all at least 4.5:1 on the code background. */
+  --syn-keyword: #d69fd1;
+  --syn-name: #e48573;
+  --syn-literal: #77c0c8;
+  --syn-string: #9dc98b;
+  --syn-number: #dfb074;
+  --syn-title: #8ab8e3;
+  --syn-builtin: #e6c47e;
+  --syn-comment: #96918a;
 }
 
 /* Classic Original Theme (Light) */
 html[data-app-palette="classic"] {
-  --s0: #f1f2f4;
+  --s0: #eef0f3;
   --s1: #ffffff;
-  --s2: #f6f7f9;
-  --s3: #eceff3;
+  --s2: #f5f6f8;
+  --s3: #e6e9ed;
   --s-elev: #ffffff;
-  --track-bg: #e9ecf1;
+  --track-bg: #e2e5ea;
   --tab-active-bg: #ffffff;
 
-  --ink-heading: #232932;
-  --ink: #343a43;
-  --ink-muted: #626c78;
-  --ink-faint: #7d8794;
+  --ink-heading: #181c22;
+  --ink: #2f343c;
+  --ink-muted: #545b65;
+  --ink-faint: #656c76;
 
-  --hair: #e2e6ec;
-  --hair-strong: #c4ccd7;
-  --hair-subtle: rgba(32, 38, 48, 0.06);
+  --hair: #e0e3e8;
+  --hair-strong: #c9ced5;
+  --hair-subtle: rgba(39, 45, 54, 0.06);
 
-  --ui-focus: var(--accent-bg);
-  --accent-bg: #3d434c;
-  --accent-hover: #2d3239;
-  --accent-soft: rgba(61, 67, 76, 0.09);
-  --accent-border: rgba(61, 67, 76, 0.22);
-  --accent-text: #343a43;
+  --ui-focus: #3868b0;
+  --accent-bg: #335e9f;
+  --accent-hover: #26508e;
+  --accent-soft: rgba(51, 94, 159, 0.10);
+  --accent-border: rgba(51, 94, 159, 0.28);
+  --accent-text: #295697;
   --accent-on: #ffffff;
+  --accent-draw: #335e9f;
 
-  --ok: #387259;
-  --ok-soft: rgba(56, 114, 89, 0.12);
-  --warn-text: #9b6a24;
+  /* The learner's own actions are ink; the accent is kept for the tutor and the next step. */
+  --act: #272d36;
+  --act-hover: #3d444f;
+  --act-press: #1a1e25;
+  --act-on: #ffffff;
+
+  --ok: #296e50;
+  --ok-soft: rgba(41, 110, 80, 0.12);
+  --warn-text: #8d5912;
   --warn-bg: #f8f5ec;
+  --danger-text: #ac2f33;
+  --danger-soft: rgba(172, 47, 51, 0.08);
 
-  --selection-bg: rgba(74, 118, 176, 0.20);
-  --scrollbar-thumb: rgba(32, 38, 48, 0.16);
-  --scrollbar-thumb-hover: rgba(32, 38, 48, 0.28);
+  --selection-bg: rgba(51, 94, 159, 0.20);
+  --scrollbar-thumb: rgba(39, 45, 54, 0.16);
+  --scrollbar-thumb-hover: rgba(39, 45, 54, 0.28);
 
-  --card-shadow: 0 1px 3px rgba(32, 38, 48, 0.04), 0 10px 26px rgba(32, 38, 48, 0.04);
-  --tab-shadow: 0 1px 2px rgba(32, 38, 48, 0.07), 0 0 0 0.5px rgba(32, 38, 48, 0.06);
-  --composer-ring: 0 0 0 1px rgba(32, 38, 48, 0.11), 0 2px 6px rgba(32, 38, 48, 0.04), 0 8px 20px rgba(32, 38, 48, 0.03);
-  --composer-ring-hover: 0 0 0 1px rgba(32, 38, 48, 0.19), 0 3px 10px rgba(32, 38, 48, 0.05);
-  --composer-ring-focus: 0 0 0 1px #5c6f88, 0 0 0 4px rgba(92, 111, 136, 0.14), 0 4px 16px rgba(32, 38, 48, 0.05);
-  --popover-shadow: 0 0 0 1px rgba(32, 38, 48, 0.09), 0 14px 38px rgba(32, 38, 48, 0.14), 0 3px 10px rgba(32, 38, 48, 0.05);
-  --toast-bg: #363c46;
+  --card-shadow: 0 1px 3px rgba(39, 45, 54, 0.04), 0 10px 26px rgba(39, 45, 54, 0.04);
+  --tab-shadow: 0 1px 2px rgba(39, 45, 54, 0.07), 0 0 0 0.5px rgba(39, 45, 54, 0.06);
+  --composer-ring: 0 0 0 1px rgba(39, 45, 54, 0.11), 0 2px 6px rgba(39, 45, 54, 0.04), 0 8px 20px rgba(39, 45, 54, 0.03);
+  --composer-ring-hover: 0 0 0 1px rgba(39, 45, 54, 0.19), 0 3px 10px rgba(39, 45, 54, 0.05);
+  --composer-ring-focus: 0 0 0 1px var(--ui-focus), 0 0 0 4px rgba(56, 104, 176, 0.14), 0 4px 16px rgba(39, 45, 54, 0.05);
+  --popover-shadow: 0 0 0 1px rgba(39, 45, 54, 0.09), 0 14px 38px rgba(39, 45, 54, 0.14), 0 3px 10px rgba(39, 45, 54, 0.05);
+  --toast-bg: #272d36;
   --toast-ink: #ffffff;
 
-  --editor-paper: #fcfcfd;
-  --editor-heading: #232932;
-  --editor-ink: #303640;
-  --editor-quote: #5d6775;
-  --editor-quote-bg: #f5f7fa;
-  --editor-quote-border: #cbd3de;
-  --editor-code-bg: #f5f7f9;
-  --editor-code-header: #edf0f4;
-  --editor-code-line: #e1e5ec;
-  --editor-inline-code-bg: #eff2f6;
-  --editor-inline-code-ink: #353f4d;
-  --editor-link: #2c6cb0;
-  --editor-link-underline: rgba(44, 108, 176, 0.34);
-  --editor-blue: #2c6cb0;
+  --editor-paper: #ffffff;
+  --editor-heading: #181c22;
+  --editor-ink: #2f343c;
+  --editor-quote: #545b65;
+  --editor-quote-bg: #f5f6f8;
+  --editor-quote-border: #c9ced5;
+  --editor-code-bg: #f5f6f8;
+  --editor-code-header: #eef0f3;
+  --editor-code-line: #e0e3e8;
+  --editor-inline-code-bg: #eef0f3;
+  --editor-inline-code-ink: #2f343c;
+  --editor-link: #295697;
+  --editor-link-underline: rgba(41, 86, 151, 0.34);
+  --editor-blue: #295697;
+
+  /* Code: the same colours on every surface, all at least 4.5:1 on the code background. */
+  --syn-keyword: #95219a;
+  --syn-name: #b93a30;
+  --syn-literal: #046c98;
+  --syn-string: #2f7540;
+  --syn-number: #865a00;
+  --syn-title: #2c5fc4;
+  --syn-builtin: #7a5d00;
+  --syn-comment: #656c76;
 }
 
 /* Classic Original Theme (Dark) */
 html[data-app-palette="classic"][data-app-theme="dark"] {
-  --s0: #171d26;
-  --s1: #202630;
-  --s2: #262f3b;
-  --s3: #323e4e;
-  --s-elev: #2b3544;
-  --track-bg: #19202a;
-  --tab-active-bg: #323f50;
+  --s0: #111418;
+  --s1: #191c20;
+  --s2: #15181c;
+  --s3: #2f343c;
+  --s-elev: #22262c;
+  --track-bg: #0b0d10;
+  --tab-active-bg: #2f343c;
 
-  --ink-heading: #eef2f8;
-  --ink: #c9d2df;
-  --ink-muted: #9fb0c5;
-  --ink-faint: #7e90a6;
+  --ink-heading: #eef0f4;
+  --ink: #d2d6dd;
+  --ink-muted: #a2a8b2;
+  --ink-faint: #8a919c;
 
-  --hair: #354050;
-  --hair-strong: #4d5d72;
-  --hair-subtle: rgba(226, 236, 248, 0.07);
+  --hair: #31363d;
+  --hair-strong: #4b525b;
+  --hair-subtle: rgba(230, 236, 245, 0.07);
 
-  --accent-bg: #527d75;
-  --accent-hover: #5e8f86;
-  --accent-soft: rgba(137, 201, 188, 0.15);
-  --accent-border: rgba(137, 201, 188, 0.34);
-  --accent-text: #89c9bc;
-  --accent-on: #f1faf7;
+  --accent-bg: #3f70b8;
+  --accent-hover: #3463a6;
+  --accent-soft: rgba(107, 153, 223, 0.15);
+  --accent-border: rgba(107, 153, 223, 0.34);
+  --accent-text: #97bbf0;
+  --accent-on: #ffffff;
+  --accent-draw: #6b99df;
 
-  --ok: #89c9bc;
-  --ok-soft: rgba(137, 201, 188, 0.15);
-  --warn-text: #e2bc7c;
+  /* The learner's own actions are ink; the accent is kept for the tutor and the next step. */
+  --act: #dce0e6;
+  --act-hover: #f1f4f8;
+  --act-press: #c2c8d1;
+  --act-on: #111418;
+
+  --ok: #82c4a0;
+  --ok-soft: rgba(130, 196, 160, 0.14);
+  --warn-text: #e0b16f;
   --warn-bg: #2e2a20;
+  --danger-text: #f3a6a6;
+  --danger-soft: rgba(243, 140, 140, 0.14);
 
-  --selection-bg: rgba(117, 156, 206, 0.32);
-  --scrollbar-thumb: rgba(201, 210, 223, 0.16);
-  --scrollbar-thumb-hover: rgba(201, 210, 223, 0.28);
+  --selection-bg: rgba(107, 153, 223, 0.32);
+  --scrollbar-thumb: rgba(230, 236, 245, 0.16);
+  --scrollbar-thumb-hover: rgba(230, 236, 245, 0.28);
 
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 28px rgba(0, 0, 0, 0.28);
   --tab-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 3px rgba(0, 0, 0, 0.24);
-  --composer-ring: inset 0 0 0 1px rgba(210, 226, 245, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.24);
-  --composer-ring-hover: inset 0 0 0 1px rgba(210, 226, 245, 0.18), 0 4px 18px rgba(0, 0, 0, 0.28);
-  --composer-ring-focus: inset 0 0 0 1px #89c9bc, 0 0 0 3px rgba(137, 201, 188, 0.18), 0 6px 20px rgba(0, 0, 0, 0.30);
-  --popover-shadow: inset 0 0 0 1px rgba(210, 226, 245, 0.10), 0 16px 46px rgba(0, 0, 0, 0.52);
-  --toast-bg: #2f4643;
-  --toast-ink: #eef9f6;
+  --composer-ring: inset 0 0 0 1px rgba(230, 236, 245, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.24);
+  --composer-ring-hover: inset 0 0 0 1px rgba(230, 236, 245, 0.18), 0 4px 18px rgba(0, 0, 0, 0.28);
+  --composer-ring-focus: inset 0 0 0 1px var(--ui-focus), 0 0 0 3px rgba(107, 153, 223, 0.18), 0 6px 20px rgba(0, 0, 0, 0.30);
+  --popover-shadow: inset 0 0 0 1px rgba(230, 236, 245, 0.10), 0 16px 46px rgba(0, 0, 0, 0.52);
+  --toast-bg: #2f343c;
+  --toast-ink: #eef0f4;
 
-  --editor-paper: #202630;
-  --editor-heading: #eef2f8;
-  --editor-ink: #c9d2df;
-  --editor-quote: #9aa9bc;
-  --editor-quote-bg: #252e3a;
-  --editor-quote-border: #435368;
-  --editor-code-bg: #252d39;
-  --editor-code-header: #2c3543;
-  --editor-code-line: #374354;
-  --editor-inline-code-bg: #2b3544;
-  --editor-inline-code-ink: #dce4f0;
-  --editor-link: #89c9bc;
-  --editor-link-underline: rgba(137, 201, 188, 0.38);
-  --editor-blue: #89c9bc;
+  --editor-paper: #191c20;
+  --editor-heading: #eef0f4;
+  --editor-ink: #d2d6dd;
+  --editor-quote: #a2a8b2;
+  --editor-quote-bg: #22262c;
+  --editor-quote-border: #4b525b;
+  --editor-code-bg: #15181c;
+  --editor-code-header: #111418;
+  --editor-code-line: #31363d;
+  --editor-inline-code-bg: #22262c;
+  --editor-inline-code-ink: #dce0e6;
+  --editor-link: #97bbf0;
+  --editor-link-underline: rgba(151, 187, 240, 0.36);
+  --editor-blue: #97bbf0;
+
+  /* Code: the same colours on every surface, all at least 4.5:1 on the code background. */
+  --syn-keyword: #c678dd;
+  --syn-name: #e06c75;
+  --syn-literal: #56b6c2;
+  --syn-string: #98c379;
+  --syn-number: #d19a66;
+  --syn-title: #61aeee;
+  --syn-builtin: #e6c07b;
+  --syn-comment: #8a919c;
+
+  /* ui-system.css sets literal --ui-* values for dark; keep Classic on the tokens. */
+  --ui-focus: #6b99df;
+  --ui-canvas: var(--s0);
+  --ui-surface: var(--s1);
+  --ui-secondary: var(--s2);
+  --ui-overlay: var(--s-elev);
+  --ui-ink: var(--ink);
+  --ui-muted: var(--ink-muted);
+  --ui-faint: var(--ink-faint);
+  --ui-border: var(--hair);
+  --ui-border-strong: var(--hair-strong);
+  --ui-hover: var(--s3);
+  --ui-selected: var(--s3);
+  --ui-primary: var(--accent-bg);
+  --ui-on-primary: var(--accent-on);
+  --ui-shadow: var(--card-shadow);
 }
 
 /* --------------------------------------------------------------------------
@@ -299,7 +392,7 @@ body,
 #app {
   background: var(--s0);
   color: var(--ink);
-  font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  font-family: var(--ui-font);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -324,27 +417,26 @@ li {
   text-wrap: pretty;
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
-}
-
+/* scrollbar-width/-color would bring back the system bar with its arrows, so leave them unset. */
 *::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 11px;
+  height: 11px;
 }
 
-*::-webkit-scrollbar-track {
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
   background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
+  min-height: 40px;
+  border: 3px solid transparent;
   border-radius: 999px;
+  background: var(--scrollbar-thumb) padding-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
+  background: var(--scrollbar-thumb-hover) padding-box;
 }
 
 html body button:active:not(:disabled) {
@@ -667,49 +759,6 @@ html body .application-body > .main {
   color: var(--ink-muted) !important;
 }
 
-/* Direct-click Quick Round Pills beside Title */
-.round-quick-pills {
-  order: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--track-bg);
-  border: 0 !important;
-  flex: 0 0 auto;
-}
-
-.round-quick-pill {
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--ink-muted) !important;
-  font-size: 11px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  padding: 5px 8px;
-  border-radius: 6px;
-  min-width: 28px;
-  transition: background-color 140ms var(--ease-snappy), color 140ms var(--ease-snappy);
-}
-
-.round-quick-pill:hover:not(:disabled) {
-  background: var(--s3) !important;
-  color: var(--ink-heading) !important;
-}
-
-.round-quick-pill[aria-pressed="true"] {
-  background: var(--tab-active-bg) !important;
-  color: var(--accent-text) !important;
-  box-shadow: var(--tab-shadow) !important;
-}
-
-.round-quick-pill:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-
 #document .document-heading #document-kind {
   order: 2;
   margin-left: auto;
@@ -734,15 +783,20 @@ html body .application-body > .main {
   flex-wrap: nowrap;
 }
 
+/* One save control: a quiet note at rest, an ink button in the same place once something changed. */
 #document .document-heading #save-status {
+  order: 8;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 106px;
+  height: 28px;
+  margin-left: 3px;
+  padding: 0 4px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--ink-faint) !important;
-  padding: 0 6px;
-  margin-right: 2px;
+  color: var(--ink-muted) !important;
   white-space: nowrap;
 }
 
@@ -755,13 +809,16 @@ html body .application-body > .main {
   opacity: 0.78;
 }
 
+/* The button says it for the eye; the wording stays for screen readers. */
 #document .document-heading #save-status.unsaved {
-  color: var(--warn-text) !important;
-}
-
-#document .document-heading #save-status.unsaved::before {
-  background: var(--warn-text);
-  opacity: 1;
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 html body:not(.dsh-only) #document .document-heading .doc-actions button {
@@ -794,24 +851,25 @@ html body:not(.dsh-only) #document .document-heading .doc-actions button svg {
 }
 
 html body:not(.dsh-only) #document .document-heading .doc-actions #save {
-  border: 0 !important;
-  background: var(--s2) !important;
-  color: var(--ink-heading) !important;
+  order: 9;
+  display: none;
+  min-width: 106px;
   margin-left: 3px;
   padding: 0 10px;
-}
-
-html body:not(.dsh-only) #document .document-heading .doc-actions #save:hover {
-  background: var(--s3) !important;
+  background: var(--act) !important;
+  color: var(--act-on) !important;
 }
 
 html body:not(.dsh-only) #document .document-heading .doc-actions:has(#save-status.unsaved) #save {
-  background: var(--accent-bg) !important;
-  color: var(--accent-on) !important;
+  display: inline-flex;
 }
 
-html body:not(.dsh-only) #document .document-heading .doc-actions:has(#save-status.unsaved) #save:hover {
-  background: var(--accent-hover) !important;
+html body:not(.dsh-only) #document .document-heading .doc-actions #save:hover {
+  background: var(--act-hover) !important;
+}
+
+html body:not(.dsh-only) #document .document-heading .doc-actions #save:active {
+  background: var(--act-press) !important;
 }
 
 #document .document-heading .doc-actions kbd {
@@ -821,8 +879,8 @@ html body:not(.dsh-only) #document .document-heading .doc-actions:has(#save-stat
 }
 
 html body.document-focused #document .document-heading #document-focus {
-  background: var(--accent-soft) !important;
-  color: var(--accent-text) !important;
+  background: var(--s3) !important;
+  color: var(--ink-heading) !important;
 }
 
 #document .document-heading .document-pane-switch {
@@ -890,13 +948,13 @@ html[data-app-theme="dark"] #round-menu .round-menu-mark {
 html #round-menu button[aria-checked="true"] .round-menu-mark,
 html[data-app-theme="dark"] #round-menu button[aria-checked="true"] .round-menu-mark {
   background: var(--s-elev) !important;
-  border-color: var(--accent-border) !important;
-  color: var(--accent-text) !important;
+  border-color: var(--hair-strong) !important;
+  color: var(--ink-heading) !important;
 }
 
 html #round-menu .round-menu-check,
 html[data-app-theme="dark"] #round-menu .round-menu-check {
-  color: var(--accent-text) !important;
+  color: var(--ink-heading) !important;
 }
 
 html #round-menu .round-menu-divider,
@@ -906,9 +964,6 @@ html[data-app-theme="dark"] #round-menu .round-menu-divider {
 
 /* Responsive Document Heading */
 @container document-pane (max-width: 860px) {
-  #document .round-quick-pills {
-    display: none;
-  }
   #document .document-heading .doc-actions kbd {
     display: none;
   }
@@ -929,10 +984,6 @@ html[data-app-theme="dark"] #round-menu .round-menu-divider {
   #document .document-heading .doc-actions {
     flex: 1 1 auto;
     justify-content: flex-end;
-  }
-  #document .document-heading #save-status {
-    margin-right: auto;
-    padding-left: 0;
   }
 }
 
@@ -992,12 +1043,6 @@ html[data-app-theme="dark"] #round-menu .round-menu-divider {
   color: var(--ink-heading) !important;
 }
 
-#document .document-footer .header-actions #app-theme-toggle[aria-pressed="true"],
-.topbar .header-actions #app-theme-toggle[aria-pressed="true"] {
-  background: var(--accent-soft) !important;
-  color: var(--accent-text) !important;
-}
-
 /* Palette Segmented Switch (Warm Paper vs Classic Original) */
 .palette-switch {
   display: inline-flex;
@@ -1012,40 +1057,40 @@ html[data-app-theme="dark"] #round-menu .round-menu-divider {
 
 .palette-switch[data-placement="menu"] {
   display: flex;
-  width: 100%;
-  margin-bottom: 5px;
+  border-radius: 9px;
 }
 
 .palette-switch[data-placement="menu"] .palette-option {
+  display: flex;
   flex: 1;
   justify-content: center;
   height: 30px;
-  font-size: 12px;
+  border-radius: 7px !important;
 }
 
 .palette-option {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 22px;
-  padding: 0 7px !important;
+  height: 24px;
+  padding: 0 8px !important;
   border: 0 !important;
   border-radius: 6px !important;
   background: transparent !important;
   color: var(--ink-muted) !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   box-shadow: none !important;
 }
 
-.palette-option:hover {
+.palette-switch .palette-option:hover {
   color: var(--ink-heading) !important;
   background: var(--hair-subtle) !important;
 }
 
-.palette-option[aria-pressed="true"] {
+.palette-switch .palette-option[aria-pressed="true"] {
   background: var(--tab-active-bg) !important;
   color: var(--ink-heading) !important;
   box-shadow: var(--tab-shadow) !important;
@@ -1060,11 +1105,11 @@ html[data-app-theme="dark"] #round-menu .round-menu-divider {
 }
 
 .palette-swatch-warm {
-  background: #d97757;
+  background: #ba4d2e;
 }
 
 .palette-swatch-classic {
-  background: #4b5563;
+  background: #335e9f;
 }
 
 /* --------------------------------------------------------------------------
@@ -1076,7 +1121,7 @@ html[data-app-theme="dark"] #round-menu .round-menu-divider {
 }
 
 .pane-separator::before {
-  background: var(--accent-bg) !important;
+  background: var(--ink-faint);
 }
 
 html body .answers-panel {
@@ -1132,8 +1177,8 @@ body:not(.answer-focused):not(.document-focused) #document[data-has-answer="true
 }
 
 .answer-heading #answer-focus[aria-pressed="true"] {
-  background: var(--accent-soft) !important;
-  color: var(--accent-text) !important;
+  background: var(--s3) !important;
+  color: var(--ink-heading) !important;
 }
 
 /* Segmented Tabs inside Focus Bay */
@@ -1276,7 +1321,7 @@ html body .answers-panel .answer-prompt > .question-prompt {
   border-radius: var(--r-composer);
   background: var(--s-elev);
   box-shadow: var(--composer-ring);
-  overflow: hidden;
+  overflow: clip;
   transition: box-shadow 180ms var(--ease-snappy), background-color 180ms var(--ease-snappy);
 }
 
@@ -1303,7 +1348,7 @@ html #answers-panel .answer-well .answer-editor > textarea {
   padding: 13px 14px !important;
   min-height: 240px;
   height: clamp(240px, calc(100cqh - 210px), 360px);
-  caret-color: var(--accent-bg);
+  caret-color: var(--ink-heading);
 }
 
 html #answers-panel .question-card:has(.answer-prompt[open]) .answer-well .answer-editor > textarea {
@@ -1426,8 +1471,8 @@ html body .answer-well .answer-input-tools button:hover {
   background: var(--ok) !important;
 }
 
-/* Only filled actions use white type. The outlined Save action shares .primary. */
-html[data-app-palette="warm"] body :is(
+/* Filled actions carry one weight in every palette. */
+html body :is(
   #answer-footer > .primary:not(#submit),
   #answer-footer:not(:has(#assess)) > #submit,
   #welcome-import, #study-start button.primary, .modal-card button.primary,
@@ -1435,7 +1480,6 @@ html[data-app-palette="warm"] body :is(
   .doc-actions:has(#save-status.unsaved) #save
 ):enabled {
   font-weight: 600 !important;
-  text-shadow: 0 1px 2px rgba(92, 34, 15, .36);
 }
 html[data-app-palette="warm"] body :is(#study-start, .stgdesk-dialog-foot) button.primary:enabled:hover {
   background: var(--accent-hover) !important;
@@ -1450,7 +1494,7 @@ html body #submit {
   padding: 9px 15px !important;
   font-size: 13px !important;
   font-weight: 500;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
   transition: background-color 140ms var(--ease-snappy), transform 100ms var(--ease-snappy);
 }
 
@@ -1459,9 +1503,19 @@ html body #submit:hover:not(:disabled) {
   background: var(--accent-hover) !important;
 }
 
+/* Saving is the learner's own step, so it is ink wherever it stands alone. */
+html body #answer-footer > :is(#submit, #answer-save-source) {
+  background: var(--act) !important;
+  color: var(--act-on) !important;
+}
+
+html body #answer-footer > :is(#submit, #answer-save-source):hover:not(:disabled) {
+  background: var(--act-hover) !important;
+}
+
 html body #answer-footer > .primary:disabled,
-html body #submit:disabled,
-html body .modal-card button.primary:disabled {
+html body #answer-footer > :is(#submit, #answer-save-source):disabled,
+html body #modal .modal-card button.primary:disabled {
   background: var(--s3) !important;
   border-color: transparent !important;
   color: var(--ink-faint) !important;
@@ -1753,7 +1807,7 @@ html body .model-picker {
 
 .topbar {
   background: var(--s1) !important;
-  border-bottom: 1px solid var(--hair) !important;
+  border-bottom: 0;
   height: 38px;
   padding: 0 20px;
 }
@@ -1764,7 +1818,7 @@ html body .model-picker {
 
 .statusbar {
   background: var(--s2) !important;
-  border-top: 1px solid var(--hair) !important;
+  border-top: 0;
   color: var(--ink-faint) !important;
 }
 
@@ -1896,7 +1950,7 @@ html body .model-picker {
 }
 
 .recent button:hover {
-  color: var(--accent-text) !important;
+  color: var(--ink-heading) !important;
   background: transparent !important;
 }
 
@@ -1914,30 +1968,6 @@ html body .model-picker {
   font-weight: 600;
   letter-spacing: -0.02em;
   margin-top: 0;
-}
-
-.progress-card {
-  --progress-line: var(--hair-subtle);
-  --progress-surface: var(--s2);
-  --progress-ink: var(--ink-heading);
-  --progress-muted: var(--ink-muted);
-  --progress-accent: var(--accent-text);
-  --progress-accent-ink: var(--accent-text);
-  --progress-track: var(--s3);
-  --progress-chip: var(--accent-soft);
-  border: 0 !important;
-  border-radius: 12px;
-  background: var(--s2) !important;
-  box-shadow: none;
-}
-
-.progress-card__bar {
-  background: linear-gradient(90deg, var(--accent-bg), var(--ok));
-}
-
-.progress-card__pending {
-  background: var(--s1) !important;
-  border: 0 !important;
 }
 
 /* Modals */
@@ -1975,14 +2005,32 @@ html body .model-picker {
   color: var(--ink-heading) !important;
 }
 
-.modal-card button.primary {
-  background: var(--accent-bg) !important;
+html body #modal .modal-card button.primary {
+  background: var(--act) !important;
   border-color: transparent !important;
-  color: var(--accent-on) !important;
+  color: var(--act-on) !important;
 }
 
-.modal-card button.primary:hover:not(:disabled) {
-  background: var(--accent-hover) !important;
+html body #modal .modal-card button.primary:hover:not(:disabled) {
+  background: var(--act-hover) !important;
+}
+
+html body #modal .modal-card button.primary:active:not(:disabled) {
+  background: var(--act-press) !important;
+}
+
+/* A failure must not look like a confirmation. */
+.toast.error::before {
+  content: "!" / "";
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #c93c30;
+  color: #fff;
+  font: 700 12px/1 var(--ui-font);
 }
 
 .course-list button {
@@ -1996,12 +2044,13 @@ html body .model-picker {
 }
 
 .preferences-form input[type="range"] {
-  accent-color: var(--accent-bg);
+  accent-color: var(--act);
 }
 
 .toast {
   background: var(--toast-bg) !important;
   color: var(--toast-ink) !important;
+  border: 0 !important;
   border-radius: 11px;
   box-shadow: var(--popover-shadow);
 }
@@ -2013,7 +2062,7 @@ html body .model-picker {
 }
 
 .change-banner button {
-  color: var(--accent-text) !important;
+  color: var(--ink-heading) !important;
   background: transparent !important;
   border: 0 !important;
 }
@@ -2027,29 +2076,6 @@ html body .model-picker {
 /* --------------------------------------------------------------------------
    8. Narrow Viewport Polish (760px / 960px / 1100px / 1280px & 125% Zoom)
    -------------------------------------------------------------------------- */
-
-@media (max-width: 1180px) {
-  .workspace-header {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px 18px;
-    padding: 6px 16px 8px;
-  }
-  .workspace-header .workspace-card {
-    border-left: 0;
-    padding-left: 0;
-    text-align: right;
-  }
-  .workspace-header .workspace-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .document-access {
-    padding: 2px 16px 8px;
-  }
-}
 
 @media (max-width: 820px) {
   .workspace-header .workspace-actions > button {
@@ -2071,7 +2097,6 @@ html body .model-picker {
 @media (prefers-reduced-motion: reduce) {
   html body button:active:not(:disabled),
   .answer-well,
-  .round-quick-pill,
   .document-tabs .file {
     transition: none !important;
     transform: none !important;

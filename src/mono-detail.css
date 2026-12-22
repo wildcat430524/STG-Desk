@@ -112,10 +112,4 @@ button.primary:hover, .sidebar .primary:hover { background:#1e1e1e; border-color
 .cm-selectionBackground { background:#dedede!important; }
 .drop-overlay { color:#666; background:#f2f2f2f0; border-color:#aaa; }
 .drop-overlay span { color:#999; }
-/* Syntax uses subdued colored letters, while all surrounding surfaces stay gray. */
-.hljs-keyword, .hljs-selector-tag { color:#8c70a6; }
-.hljs-string, .hljs-regexp { color:#729077; }
-.hljs-number, .hljs-literal { color:#b18464; }
-.hljs-built_in, .hljs-title, .hljs-type { color:#688ca8; }
-.hljs-comment { color:#aaa; font-style:italic; }
-.hljs-attr, .hljs-params { color:#8a8580; }
+/* Syntax colours for every surface live in editor-syntax.css. */

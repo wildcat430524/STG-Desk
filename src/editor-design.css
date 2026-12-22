@@ -11,7 +11,7 @@ html :is(#editor .visual-document,#editor .markdown-body,#preview,#answer-docume
 .visual-document h3{font-size:1.25em;margin:1.15em 0 .6em}
 .visual-document h4{font-size:1.12em}.visual-document h5{font-size:1em}.visual-document h6{font-size:.95em}
 .visual-document :is(h1,h2,h3){position:relative}
-.visual-document :is(h1,h2,h3)::before{position:absolute;right:calc(100% + 12px);top:.65em;font:500 9px/1 "Segoe UI",sans-serif;letter-spacing:0;color:#ccc;pointer-events:none}
+.visual-document :is(h1,h2,h3)::before{position:absolute;right:calc(100% + 12px);top:.65em;font:500 9px/1 var(--ui-font);letter-spacing:0;color:#ccc;pointer-events:none}
 .visual-document h1::before{content:'H1'}.visual-document h2::before{content:'H2'}.visual-document h3::before{content:'H3'}
 .visual-document p{margin:.65em 0}.visual-document li{margin:.15em 0}.visual-document li::marker{color:var(--editor-quote)}
 html :is(#editor .visual-document,#editor .markdown-body,#preview,#answer-document-preview) blockquote{border:0!important;border-left:2px solid var(--editor-blue)!important;background:transparent!important;color:var(--editor-quote)!important;border-radius:0;padding:0 16px;margin:1em 0 1em 14px;font-size:1em}
@@ -35,7 +35,7 @@ html :is(#editor .visual-document,#editor .markdown-body,#preview,#answer-docume
 .modal-card:has(#formula-source){width:min(720px,calc(100vw - 40px))}
 .modal-card:has(#formula-source) .preferences-form{max-width:none;margin:0}
 #formula-display{min-height:32px;padding:5px 9px;border:1px solid var(--editor-code-line);border-radius:5px;background:var(--editor-code-bg);color:var(--editor-ink)}
-#editor .edh-code-tools{font:500 11px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--editor-quote);padding:4px 2px;gap:8px;letter-spacing:0;margin-top:1.1em}
+#editor .edh-code-tools{font:500 11px/1.6 var(--ui-font);color:var(--editor-quote);padding:4px 2px;gap:8px;letter-spacing:0;margin-top:1.1em}
 #editor .edh-code-tools:first-child{margin-top:0}
 #editor .edh-code-language-label{display:none}
 html #editor .edh-code-tools :is(select,button){font:inherit;color:var(--editor-quote)!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none;padding:3px 7px;border-radius:4px;min-height:24px}

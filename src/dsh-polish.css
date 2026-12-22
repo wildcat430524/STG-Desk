@@ -9,7 +9,7 @@
 .dsh-window-actions button:active,.dsh-leading-actions button:active{transform:scale(.94)}
 .dsh-window-actions button.active,.dsh-leading-actions button.active{background:#edf1f7;color:#3f526c;box-shadow:inset 0 0 0 1px #e1e7ef}
 .dsh-host[data-connected="true"] #dsh-status::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#8a9aaf;margin-right:5px;vertical-align:2px}
-.dsh-conversation{padding:24px 22px 18px;scrollbar-color:#d9dfe7 transparent;scrollbar-width:thin}
+.dsh-conversation{padding:24px 22px 18px}
 .dsh-context{background:#f7f8fa;border-color:#edf0f4;border-radius:12px;padding:7px 11px;font-size:10px}
 .dsh-message{gap:8px;margin-bottom:28px}
 .dsh-message.user .dsh-message-text{background:#f3f5f8;border-color:#ebeff5;color:#515c6c;border-radius:18px 18px 6px 18px;box-shadow:0 2px 4px #27334302}

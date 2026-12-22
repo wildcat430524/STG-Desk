@@ -16,6 +16,8 @@
    unit-tested in plain Node, so it must not depend on the DOM/i18n bootstrap. */
 
 const UNRECORDED='尚未记录';
+// Up to this many planned lessons are drawn as steps; a longer route keeps the plain bar.
+const MOST_STEPS=24;
 const MASTERY=/^([^\r\n]+) · (\d+) \/ (\d+) ([^（\s]+)已掌握(?:（(\d+) ([^（\s）]+)待记录）)?$/;
 
 // Chinese defaults for callers that do not pass `t` (kept in sync with the
@@ -99,12 +101,17 @@ export function renderProgressSummary({label,status,chapter=false,escape,t}={}){
   const shown=count?localizedStatus(text,count,tr):(text===UNRECORDED?tr('progress.unrecorded'):text);
   const head=`<div class="progress-card__head"><span class="progress-card__label" id="${labelId}">${safe(heading)}</span><p class="progress-card__status" id="${id}">${safe(shown)}</p></div>`;
   const body=count?meter(count,shown,safe,labelId,tr):`<p class="progress-card__note">${safe(chapter?tr('progress.noteChapter'):tr('progress.noteOverall'))}</p>`;
-  return `<section class="progress-card" data-progress-state="${count?'counted':'unrecorded'}" role="group" aria-labelledby="${labelId}">${head}${body}</section>`;
+  const steps=count&&count.total<=MOST_STEPS?` data-steps style="--steps:${count.total}"`:'';
+  return `<section class="progress-card" data-progress-state="${count?'counted':'unrecorded'}"${steps} role="group" aria-labelledby="${labelId}">${head}${body}</section>`;
 }
 
 function meter(count,text,safe,labelId,tr){
   const pending=count.pending==null?'':`<span class="progress-card__pending">${tr('progress.pendingShort',{n:count.pending,unit:safe(unitText(count.pendingUnit,tr))})}</span>`;
-  const bar=`<div class="progress-card__meter" role="progressbar" aria-labelledby="${labelId}" aria-valuemin="0" aria-valuemax="${count.total}" aria-valuenow="${count.complete}" aria-valuetext="${safe(text)}"><span class="progress-card__track"><span class="progress-card__bar" style="width:${count.percent}%"></span></span></div>`;
+  // One step per planned lesson. The steps show how many are mastered, not which ones:
+  // the record holds only the count.
+  const steps=count.total>MOST_STEPS?'':Array.from({length:count.total},(_,n)=>`<i data-step="${n<count.complete?'done':n===count.complete?'next':'ahead'}" style="--n:${n}"></i>`).join('');
+  const track=steps?`<span class="progress-card__track" data-stairs>${steps}</span>`:`<span class="progress-card__track"><span class="progress-card__bar" style="width:${count.percent}%"></span></span>`;
+  const bar=`<div class="progress-card__meter" role="progressbar" aria-labelledby="${labelId}" aria-valuemin="0" aria-valuemax="${count.total}" aria-valuenow="${count.complete}" aria-valuetext="${safe(text)}">${track}</div>`;
   const meta=`<div class="progress-card__meta"><p class="progress-card__figures"><span class="progress-card__value">${count.complete}</span><span class="progress-card__total">/ ${count.total} ${safe(unitText(count.unit,tr))}</span></p><span class="progress-card__percent">${count.percentLabel}</span>${pending}</div>`;
   return bar+meta;
 }

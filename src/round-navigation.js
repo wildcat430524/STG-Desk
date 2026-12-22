@@ -5,12 +5,13 @@ import {i18n} from './i18n.js';
 export function mountRoundNavigation({escape,icon,onSelect}){
   const trigger=document.querySelector('#round-switch'),menu=document.querySelector('#round-menu');
   const strip=document.querySelector('.document-access-label');
-  const caption=document.createElement('span');trigger.prepend(caption);
-  strip.after(trigger,menu);
+  const caption=document.createElement('span');caption.className='round-switch-label';trigger.prepend(caption);
   const quickPills=document.createElement('div');
   quickPills.className='round-quick-pills hidden';
   quickPills.setAttribute('role','group');
-  menu.after(quickPills);
+  // One control: the numbered rounds, then the menu that lists everything.
+  const control=document.createElement('div');control.className='round-control';
+  strip.after(control);control.append(quickPills,trigger,menu);
   const check=icon('<path d="m5 12 4 4L19 6"/>',15);
   const book=icon('<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4Z"/><path d="M13 7a3 3 0 0 1 3-3h4v15h-4a4 4 0 0 0-3 2"/>',17);
   const items=()=>[...menu.querySelectorAll('[role=menuitemradio]:not(:disabled)')];
@@ -26,7 +27,7 @@ export function mountRoundNavigation({escape,icon,onSelect}){
   function close(restoreFocus=false){if(isOpen())menu.hidePopover();if(restoreFocus)trigger.focus({preventScroll:true});}
   onEscape(isOpen,()=>close(true),500);
   function placeAndFocus(edge){
-    const anchor=trigger.getBoundingClientRect(),bounds=menu.getBoundingClientRect();
+    const anchor=control.getBoundingClientRect(),bounds=menu.getBoundingClientRect();
     menu.style.left=Math.max(12,Math.min(anchor.left,innerWidth-bounds.width-12))+'px';
     menu.style.top=Math.max(12,anchor.bottom+8+bounds.height>innerHeight-12?anchor.top-bounds.height-8:anchor.bottom+8)+'px';
     const choices=items();
@@ -71,7 +72,7 @@ export function mountRoundNavigation({escape,icon,onSelect}){
     quickPills.innerHTML=showQuick?rounds.map(file=>{
       const selected=active(file),detached=isDetached(file.path);
       const label=t('round.item',{n:file.number});
-      return `<button data-shared="${file.shared?file.number:''}" type="button" class="round-quick-pill" data-quick-round="${escape(file.path)}" aria-pressed="${selected}" ${detached?'disabled':''} title="${escape(detached?t('round.inWindow'):label)}">R${file.number}</button>`;
+      return `<button data-shared="${file.shared?file.number:''}" type="button" class="round-quick-pill" data-quick-round="${escape(file.path)}" aria-pressed="${selected}" aria-label="${escape(label)}" ${detached?'disabled':''} title="${escape(detached?t('round.inWindow'):label)}">${selected?escape(label):file.number}</button>`;
     }).join(''):'';
   }
   function update(next){

@@ -88,7 +88,7 @@ require.cache[smoke]={id:smoke,filename:smoke,loaded:true,exports:async win=>{
         return {weight:getComputedStyle(btn).fontWeight,saveInk:getComputedStyle(document.querySelector('#submit')).color,bg:getComputedStyle(btn).backgroundColor,ink:getComputedStyle(btn).color,
           overflow:bar.scrollWidth-bar.clientWidth,bounds:{x:Math.floor(x),y:Math.floor(y),width:Math.floor(width),height:Math.floor(height)}};
       })()`);
-      assert.equal(style.bg,'rgb(217, 119, 87)');
+      assert.equal(style.bg,mode==='light'?'rgb(186, 77, 46)':'rgb(191, 81, 51)');
       assert.equal(style.ink,'rgb(255, 255, 255)');
       assert.equal(style.weight,'600');
       assert.notEqual(style.saveInk,style.ink);

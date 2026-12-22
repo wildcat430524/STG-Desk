@@ -149,7 +149,7 @@ function messagesForTutor(TUTOR_NAME) {
   'doc.save': { zh: '保存', en: 'Save' },
   'doc.changeBanner': { zh: '文件夹中的文档有更新。', en: 'A document in this folder changed.' },
   'doc.reload': { zh: '重新加载当前文档', en: 'Reload this document' },
-  'doc.popout': { zh: '开窗口 ↗', en: 'Open window ↗' },
+  'doc.popout': { zh: '开窗口', en: 'Open window' },
   'doc.popoutTitle': { zh: '移到独立窗口，主应用切换到另一份文档', en: 'Open in its own window; the main app switches to the other document' },
   'doc.formula': { zh: '公式', en: 'Formula' },
   'doc.formulaTitle': { zh: '插入数学公式', en: 'Insert a math formula' },

@@ -156,7 +156,7 @@
   min-width: 0;
   padding: 0 14px 8px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   flex-shrink: 0;
 }
 
@@ -201,7 +201,6 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
   /* Size textarea from the actual available content area, including in focus. */
   container-type: size;
 }
@@ -255,7 +254,7 @@
   transform: rotate(-45deg);
 }
 
-.answers-panel .answer-prompt[open] > summary::before { transform: rotate(45deg); }
+.answers-panel .answer-prompt[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
 
 .answer-prompt-hint {
   margin-left: auto;
@@ -413,21 +412,6 @@ body.answer-focused .answers-panel .question-card textarea {
    !important is required exactly where app-theme.css itself declares it.
    -------------------------------------------------------------------------- */
 
-html[data-app-theme="dark"] .answer-question-nav button[aria-pressed="true"] {
-  background: #2d403f !important;
-  border-color: #4a7069 !important;
-  color: #a7ddd1 !important;
-  box-shadow: none !important;
-}
-
-html[data-app-theme="dark"] .answer-question-position { color: #a7b3c3 !important; }
-
-html[data-app-theme="dark"] #answer-focus[aria-pressed="true"] {
-  background: #2d403f !important;
-  border-color: #4a7069 !important;
-  color: #a7ddd1 !important;
-}
-
 html[data-app-theme="dark"] .answers-panel .answer-prompt {
   background: #29323e;
   border-color: #384250;
@@ -438,7 +422,7 @@ html[data-app-theme="dark"] .answers-panel .answer-prompt > summary { color: #a7
 html[data-app-theme="dark"] .answer-prompt-hint { color: #8191a6; }
 
 html[data-app-theme="dark"] .answers-panel :is(button, summary):focus-visible {
-  outline-color: #89c9bc;
+  outline-color: var(--ui-focus);
 }
 
 

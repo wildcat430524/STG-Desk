@@ -125,7 +125,7 @@ body:not(.answer-focused):not(.document-focused) #document[data-has-answer="true
   display:flex;flex:0 0 auto;width:var(--answer-pane-width,420px);min-width:300px;max-width:none;
 }
 .document-pane-switch { display:none;flex:0 0 auto;align-items:center;gap:2px;padding:3px;border-radius:9px;background:var(--ui-hover); }
-.document-pane-switch button { border:0;border-radius:6px;background:transparent;color:var(--ui-muted);font:500 var(--ui-font-small,13px)/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;padding:5px 11px;white-space:nowrap; }
+.document-pane-switch button { border:0;border-radius:6px;background:transparent;color:var(--ui-muted);font:500 var(--ui-font-small,13px)/1.5 var(--ui-font);padding:5px 11px;white-space:nowrap; }
 .document-pane-switch button[aria-pressed="true"] { background:var(--ui-surface);color:var(--ui-ink);box-shadow:0 1px 3px #2026300c; }
 #document[data-pane-narrow="true"][data-has-answer="true"] .document-pane-switch { display:flex; }
 #document[data-pane-narrow="true"][data-has-answer="true"] #document-kind { display:none; }
@@ -167,7 +167,7 @@ html[data-app-theme=dark] #document .document-pane-switch button[aria-pressed="t
 html[data-app-theme=dark] #dsh-host .dsh-code-tools button:hover,
 html[data-app-theme=dark] #dsh-host .dsh-message-actions button:hover { background:var(--ui-hover)!important; }
 html[data-app-theme=dark] #dsh-host .dsh-code-tools button[data-copy-state="copied"],
-html[data-app-theme=dark] #dsh-host .dsh-message-actions button[data-copy-state="copied"] { color:#a7ddd1!important; }
+html[data-app-theme=dark] #dsh-host .dsh-message-actions button[data-copy-state="copied"] { color:var(--ok)!important; }
 html[data-app-theme=dark] #dsh-jump-latest { background:var(--ui-overlay)!important;color:var(--ui-ink)!important;border-color:var(--ui-border-strong)!important; }
 html[data-app-theme=dark] #document .answers-panel .answer-prompt { background:var(--ui-surface);border:0; }
 

@@ -72,26 +72,7 @@
 .workspace-actions .language-option[aria-pressed="true"] {
   box-shadow: 0 1px 3px #20263018;
 }
-/* Secondary windows retain the same readable language labels. */
-.language-switch[data-placement="detached"] .language-option,
-.language-switch[data-placement="menu"] .language-option {
-  min-height: 32px;
-  font-size: 13px;
-  padding-inline: 10px;
-}
 @media (max-width: 1180px) {
-  .workspace-header {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px 24px;
-    padding: 12px 20px;
-  }
-  .workspace-header .workspace-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
-  .workspace-header .workspace-card { text-align: right; }
   .workspace-header .workspace-card #workspace-meta { display: block; }
 }
 @media (max-width: 760px) {

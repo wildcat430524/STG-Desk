@@ -17,21 +17,20 @@
 }
 #dsh-host .codex-options select {
   font:inherit;
-  color:inherit;
-  background:transparent;
-  border:1px solid transparent;
+  color:inherit!important;
+  background-color:transparent!important;
+  border:1px solid transparent!important;
   border-radius:7px;
   cursor:pointer;
   padding:4px 2px;
   max-width:100%;
 }
-#dsh-host .codex-options select:hover { background:var(--s2); }
+#dsh-host .codex-options select:hover { background-color:var(--s3)!important; }
 #dsh-host .codex-options select:focus-visible { outline:2px solid var(--accent-bg); }
 #dsh-host .codex-options select option { background:var(--s-elev); color:var(--ink); }
 #dsh-host .codex-options [data-write="true"] {
-  color:var(--accent-text);
-  background:var(--accent-soft);
-  border-color:var(--hair-strong);
+  color:var(--accent-text)!important;
+  background-color:var(--accent-soft)!important;
 }
 #dsh-host .codex-options[hidden], #dsh-host .codex-options [hidden], #dsh-host .dsh-connect-bar button[hidden] { display:none!important; }
 #dsh-host .codex-options svg { flex:none; }
@@ -46,13 +45,13 @@
   padding-inline:14px;
   height:42px;
   white-space:nowrap;
-  font:600 16px/1 "Segoe UI",sans-serif;
+  font:600 16px/1 var(--ui-font);
 }
 #dsh-host[data-tutor="codex"] .dsh-logo { font:600 13px/1 ui-monospace,monospace; }
 #dsh-host [hidden]:is(.tutor-note,#tutor-import,#dsh-open-desktop),
 #dsh-host[data-local-tutor="true"] :is(#dsh-model-trigger,.dsh-model-icon) { display:none!important; }
 #dsh-host .tutor-note {
-  font: 12px/1.6 var(--ui-font,sans-serif);
+  font: 12px/1.6 var(--ui-font);
   color: var(--ink-muted);
   margin: 0 4px 7px;
   overflow-wrap: anywhere;
@@ -65,5 +64,5 @@
   font-size:13px;
   white-space:nowrap;
 }
-#dsh-host #tutor-import { color:var(--accent-text);background:var(--accent-soft);border:0;height:35px;cursor:pointer; }
+#dsh-host #tutor-import { color:var(--accent-text)!important;background:var(--accent-soft)!important;border:0;height:35px;cursor:pointer; }
 #dsh-host #tutor-import:disabled { opacity:.6;cursor:default; }

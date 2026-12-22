@@ -1,51 +1,51 @@
-/* Language selector: a quiet segmented control in the workspace header and the
-   detached document toolbar, and a full-width row inside the floating DSH menu. */
+/* Language selector: plain text in the workspace header (desk-studio.css), and
+   the same track as the palette in a document window and in the tutor menu. */
 .language-switch {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   padding: 2px;
-  border: 1px solid var(--ui-border, #e1e5ea);
-  border-radius: 9px;
-  background: var(--ui-secondary, #f6f7f9);
+  border-radius: 999px;
+  background: var(--track-bg);
   flex-shrink: 0;
   white-space: nowrap;
 }
-.language-option {
-  border: 0;
-  background: transparent;
-  color: var(--ui-muted, #626c78);
-  font-size: 10px;
-  line-height: 1.6;
-  padding: 3px 8px;
-  border-radius: 6px;
+.language-switch .language-option {
+  height: 24px;
   min-width: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent !important;
+  color: var(--ink-muted) !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
 }
-.language-option[aria-pressed="true"] {
-  background: var(--ui-surface, #fff);
-  color: var(--ui-ink, #343a43);
-  box-shadow: 0 1px 3px #20263012;
+.language-switch .language-option:hover {
+  background: var(--hair-subtle) !important;
+  color: var(--ink-heading) !important;
 }
-.language-option:hover { background: var(--ui-hover, #eceff3); }
-.language-option[aria-pressed="true"]:hover { background: var(--ui-surface, #fff); }
+.language-switch .language-option[aria-pressed="true"] {
+  background: var(--tab-active-bg) !important;
+  color: var(--ink-heading) !important;
+  box-shadow: var(--tab-shadow);
+}
+/* The document footer styles its buttons through an id. */
+.language-switch[data-placement="detached"] .language-option {
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+}
 .language-switch[data-placement="header"] { order: -1; }
 .language-switch[data-placement="menu"] {
   display: flex;
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 4px;
-  border-color: var(--ui-border, #e1e5ea);
+  border-radius: 9px;
 }
-.language-switch[data-placement="menu"] .language-option { flex: 1; padding: 6px 8px; }
+.language-switch[data-placement="menu"] .language-option { flex: 1; height: 30px; border-radius: 7px; text-align: center; }
 #document .document-footer .header-actions .language-switch { order: 0; margin-left: 2px; }
-html[data-app-theme="dark"] .language-switch { border-color: #3c4757; background: #29323e; }
-html[data-app-theme="dark"] .language-option { color: #b0bdce; }
-html[data-app-theme="dark"] .language-option[aria-pressed="true"] { background: #354656; color: #eef2f8; }
-html[data-app-theme="dark"] .language-switch[data-placement="menu"] { border-color: #3c4757; }
-@media (max-width: 1250px) {
-  /* English labels are longer; keep the selector from crowding the header row. */
-  .language-option { min-width: 28px; padding: 3px 6px; }
-}
 /* Longer English copy must not wrap the fixed-height workspace header. */
 body:not(.dsh-only) .workspace-header .workspace-card #workspace-meta {
   white-space: nowrap;
@@ -55,7 +55,4 @@ body:not(.dsh-only) .workspace-header .workspace-card #workspace-meta {
 @media (max-width: 1100px) {
   body:not(.dsh-only) .workspace-header .workspace-card #workspace-meta { display: none; }
   body:not(.dsh-only) .workspace-header .workspace-card #workspace-name { max-width: 100%; }
-}
-@media (max-width: 900px) {
-  .language-switch[data-placement="header"] .language-option { min-width: 24px; padding: 3px 5px; font-size: 9px; }
 }

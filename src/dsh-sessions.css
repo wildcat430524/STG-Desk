@@ -8,11 +8,13 @@
   display:flex;
   margin-bottom:5px;
   padding:3px;
-  background:var(--s2);
-  border-radius:8px;
+  gap:2px;
+  background:var(--track-bg);
+  border-radius:9px;
 }
-#dsh-session .session-stages button {flex:1;min-width:0;padding:5px 1px;text-align:center;font-size:11px}
-#dsh-session .session-stages button[aria-pressed=true] {background:var(--s-elev)!important;color:var(--ink-heading)!important;box-shadow:0 1px 3px #0001}
+#dsh-session .session-stages button {flex:1;min-width:0;padding:5px 1px;text-align:center;font-size:12px;color:var(--ink-muted)!important}
+#dsh-session .session-stages button:hover {color:var(--ink-heading)!important}
+#dsh-session .session-stages button[aria-pressed=true] {background:var(--tab-active-bg)!important;color:var(--ink-heading)!important;font-weight:600;box-shadow:var(--tab-shadow)}
 #dsh-session .session-pin {padding:4px;font-size:15px}
 #dsh-session .session-pin[aria-pressed=true] {color:var(--accent-text)!important}
 #dsh-session .session-phase {
@@ -22,10 +24,11 @@
   font-size:11px;
   padding:3px;
   color:var(--ink-muted)!important;
-  background:var(--s1)!important;
-  border:1px solid var(--hair)!important;
+  background-color:transparent!important;
+  border:1px solid transparent!important;
   border-radius:6px;
 }
+#dsh-session .session-phase:hover {color:var(--ink-heading)!important;background-color:var(--s3)!important}
 #dsh-session {
   border-bottom: 1px solid var(--hair);
   padding: 3px 2px 7px;
@@ -71,13 +74,14 @@
   overflow: hidden;
 }
 #dsh-session .session-row[aria-current] {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: 500;
+  background: var(--s3);
+  color: var(--ink-heading);
 }
+#dsh-session .session-row[aria-current] .session-name { font-weight: 600; }
+#dsh-session .session-row[aria-current] small { color: var(--ink-muted); }
 #dsh-session .session-action { color: var(--ink-muted) !important; }
 #dsh-session .session-action:hover,
-#dsh-archived[aria-pressed="true"] { color: var(--accent-text) !important; }
+#dsh-archived[aria-pressed="true"] { color: var(--ink-heading) !important; }
 #dsh-session p {
   margin: 6px 8px;
   color: var(--ink-muted);

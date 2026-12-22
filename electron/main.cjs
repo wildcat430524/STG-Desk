@@ -19,8 +19,8 @@ let uiLanguage=localization.normalize(process.env.STG_UI_LANGUAGE);
 let appThemeMode='light';
 let appThemePalette='warm';
 const THEME_CHROME={
-  warm:{light:{bg:'#f0eee6',symbolColor:'#66655f'},dark:{bg:'#242422',symbolColor:'#e7e6df'}},
-  classic:{light:{bg:'#f1f2f4',symbolColor:'#58616e'},dark:{bg:'#171d26',symbolColor:'#c9d2df'}},
+  warm:{light:{bg:'#efece8',symbolColor:'#5f5953'},dark:{bg:'#191714',symbolColor:'#dcd9d3'}},
+  classic:{light:{bg:'#eef0f3',symbolColor:'#545b65'},dark:{bg:'#111418',symbolColor:'#d2d6dd'}},
 };
 const normalizeThemeMode=value=>value==='dark'?'dark':'light';
 const normalizeThemePalette=value=>value==='classic'?'classic':'warm';

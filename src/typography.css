@@ -27,6 +27,7 @@
 
 :root {
   --ui-font-micro: 11px;
+  --ui-font: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
   --ui-font-caption: 12px;
   --ui-font-small: 13px;
   --ui-font-body: 14px;

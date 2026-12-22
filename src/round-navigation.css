@@ -13,7 +13,7 @@
   position:fixed; inset:auto; margin:0; padding:6px; box-sizing:border-box;
   width:264px; max-width:calc(100vw - 24px); max-height:min(420px,calc(100vh - 24px)); overflow:auto;
   border:1px solid #e2e6ec; border-radius:14px; background:#fff; color:#354153;
-  box-shadow:0 14px 42px #24304720,0 3px 10px #24304708; font:12px/1.5 "Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif;
+  box-shadow:0 14px 42px #24304720,0 3px 10px #24304708; font:12px/1.5 var(--ui-font);
 }
 .round-menu:popover-open { animation:round-menu-enter 140ms ease-out; }
 .round-menu button {
