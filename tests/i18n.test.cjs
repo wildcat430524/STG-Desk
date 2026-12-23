@@ -179,14 +179,14 @@ test('static markup is translated through explicit keys, and unknown elements ar
   assert.equal(paramsNode.textContent, '7 字');
   assert.equal(titleNode.attrs.get('title'), '刷新当前文档和学习进度');
   assert.equal(ariaNode.attrs.get('aria-label'), '界面语言');
-  assert.equal(placeholder.attrs.get('placeholder'), '写下你的理解，或粘贴代码…');
+  assert.equal(placeholder.attrs.get('placeholder'), '写下解答、作品片段或练习记录…');
   assert.equal(userContent.textContent, '用户的真实文档内容');
   assert.equal(doc.documentElement.lang, 'zh-CN');
 
   i18n.setLocale('en');
   assert.equal(textNode.textContent, 'Import learning folder');
   assert.equal(paramsNode.textContent, '7 characters');
-  assert.equal(placeholder.attrs.get('placeholder'), 'Write your understanding, or paste code…');
+  assert.equal(placeholder.attrs.get('placeholder'), 'Write your answer, a draft or practice notes…');
   assert.equal(userContent.textContent, '用户的真实文档内容', 'unkeyed user text is never translated');
   assert.equal(doc.documentElement.lang, 'en');
   assert.equal(doc.documentElement.dataset.language, 'en');

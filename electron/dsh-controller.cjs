@@ -56,7 +56,7 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
       prefix=state.draft.slice(0,prepared.start);
       suffix=state.draft.slice(prepared.start+prepared.text.length);
     }
-    setDraft(prefix+text+suffix,{text,start:prefix.length,document:intent==='assess'?currentPath:null},intent==='assess'||intent==='start');
+    setDraft(prefix+text+suffix,{text,...(intent==='start'?{intent}:{}),start:prefix.length,document:intent==='assess'?currentPath:null},intent==='assess'||intent==='start');
     broadcast();
     await save();
     checkTarget(target);
@@ -472,7 +472,8 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
         return;
       }
       pending.preparing=false;
-      const result=await getService().send({cwd:root,text,model:model||state.model,effort:state.effort,context:ctx,write:state.turnWrite});
+      const result=await getService().send({cwd:root,text,model:model||state.model,effort:state.effort,context:ctx,write:state.turnWrite,
+        ...(codex&&segment?.intent==='start'&&segment.text===text?{intent:'start'}:{})});
       activate(result.sessionId);state.replyId=state.busy?result.requestId:null;publish();return result;
     }
     catch(error){recoverPending();report(error);throw error;}

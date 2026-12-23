@@ -13,6 +13,23 @@ const DEMO = path.join(__dirname, '../demo/StepsToGreat');
 const REAL = 'E:\\StepsToGreat';
 const REAL_PROFILE = path.join(REAL, '我的学习', '00-学习档案.md');
 
+test('legacy active status supplies a round only when it is unambiguous and no round is set', async t => {
+  for (const [progress, expected, round = ''] of [
+    ['第一轮已发布，待作答', '第一轮'],
+    ['第一轮已通过；第二轮独立变式已发布，待作答', '第二轮'],
+    ['Round 2 published, awaiting answer', 'Round 2'],
+    ['第二轮待作答', '第三轮', '第三轮'],
+    ['第一轮未发布', null],
+    ['第一轮已作答，第二轮待作答', null],
+    ['第一轮已通过，第二轮待发布', null],
+  ]) {
+    const { workspace } = await synthWorkspace(t, templateProfile({ progress, round }), LESSON_FILES);
+    const state = await getLearningState(workspace);
+    assert.equal(state.round, expected, progress);
+    assert.equal(state.status, progress);
+  }
+});
+
 // 把 demo 复制到临时目录，永不改动源仓库。
 async function demoWorkspace(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'stg-learning-'));

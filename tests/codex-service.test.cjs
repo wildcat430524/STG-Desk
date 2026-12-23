@@ -69,11 +69,13 @@ test('Codex resolves account models, filters threads by exact folder and resumes
   assert.deepEqual(selected.models.map(m => m.id), ['m', 'lite']);
   assert.deepEqual(selected.sessions.map(s => s.id), ['new1', 'old']);
   assert.equal(calls.find(c => c.method === 'thread/start').args.sandbox, 'read-only');
+  assert.match(calls.find(c => c.method === 'thread/start').args.developerInstructions, /one primary outcome/);
   assert.equal(calls.find(c => c.method === 'thread/list').args.cwd, cwd);
   assert.equal(service.selectModel({ cwd, model: 'lite' }).effort, 'low');
   assert.throws(() => service.selectModel({ cwd, model: 'hidden' }), /modelUnavailable/);
   await assert.rejects(service.selectSession({ cwd, sessionId: 'external' }), /Changed/);
   await service.selectSession({ cwd, sessionId: 'old' });
+  assert.match(calls.find(c => c.method === 'thread/resume').args.developerInstructions, /missing evidence as unverified/);
   assert.deepEqual(events.at(-1).messages.map(m => m.text), ['why?', 'because']);
   await service.selectSession({ cwd, sessionId: 'new1' });
   assert.equal(calls.at(-1).method, 'thread/unsubscribe');

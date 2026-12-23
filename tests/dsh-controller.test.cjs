@@ -156,6 +156,27 @@ test('Tutor changes are blocked during connection, reply or switch and recover f
   assert.equal(state().provider,'dsh');
 });
 
+test('Codex passes the start intent only for the intact course request, including a restored draft',async t=>{
+  const {first,open,call,backend,state,emit,restart}=await tutorFixture(t,null,'codex');
+  await open(first);
+  const text=require('../lib/tutor-prompt.mjs').tutorPrompt('start',{goal:'练习按类别求和'});
+  await call('dsh-prepare',{root:first,text,intent:'start'});
+  await restart();await open(first);
+  await call('dsh-connect');
+  const target={root:first,sessionId:'s1'};
+  const sent=[];
+  backend.send=async options=>{sent.push(options);return {sessionId:'s1',requestId:'x'};};
+  assert.equal(state().write,true);
+  await call('dsh-send',{target,text,write:true});
+  assert.equal(sent[0].intent,'start');
+  emit({type:'sync',cwd:first,sessionId:'s1',connected:true,busy:false});
+  await call('dsh-prepare',{root:first,text,intent:'start'});
+  const modified=text+'\n先看我的笔记。';
+  await call('dsh-draft',modified,target);
+  await call('dsh-send',{target,text:modified,write:true});
+  assert.equal(sent[1].intent,undefined);
+});
+
 test('Codex isolates legacy chats, checks write mode on send, and restores failed drafts across restart',async t=>{
   const f=await tutorFixture(t,'旧导师草稿','codex');
   const {first,open,call,state,backend,emit}=f;

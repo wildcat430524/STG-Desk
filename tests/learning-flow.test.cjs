@@ -45,3 +45,44 @@ test('tutor requests separate formal assessment, quote, hint and first goal',asy
   assert.match(tutorPrompt('start',{goal:'写一个解析器'}),/写一个解析器/);
   assert.match(tutorPrompt('clarify',{},'en'),/one question at a time/);
 });
+
+test('a saved single task starts in chat and uses a published first round', async () => {
+  const {tutorPrompt}=await import('../src/learning-flow.mjs');
+  assert.match(tutorPrompt('start'),/先在对话里.*再保存.*没有在学课.*正式第一轮.*更新档案/);
+  assert.match(tutorPrompt('start',{},'en'),/in chat before saving.*no active lesson.*formal Round 1/);
+  assert.match(tutorPrompt('continue'),/分轮引导和作答区.*教学总入口.*当前轮次/);
+  assert.match(tutorPrompt('continue',{},'en'),/round guide and answer sheet.*guide index.*Current round/);
+  const instructions=require('../lib/tutor-instructions.cjs');
+  assert.match(instructions,/established basics directly.*common syntax.*Verify specific sources/);
+  assert.match(instructions,/casual chat, skip formal verdicts/);
+  assert.match(instructions,/In text chat.*Never require an upload to start/);
+  assert.match(instructions,/Do not combine unpublished introductory status/);
+});
+
+test('skill practice drafts respect the task, evidence limits and read-only review',async()=>{
+  const {tutorPrompt}=await import('../src/learning-flow.mjs');
+  const goal='用英语介绍自己的摄影作品，最后回答听众的问题';
+  const start=tutorPrompt('start',{goal});
+  assert.ok(start.startsWith(goal));
+  assert.match(start,/练什么、交什么、怎样算做到/);
+  assert.doesNotMatch(tutorPrompt('clarify',{goal}),/Markdown/);
+  assert.match(tutorPrompt('start',{goal:'Compare two data sets'},'en'),/what to share and how to check/);
+  assert.match(tutorPrompt('assess'),/实际看到的和我的自述/);
+  assert.match(tutorPrompt('assess',{},'en'),/what you observed from what I reported/);
+  assert.match(tutorPrompt('review'),/换个条件.*不改记录/);
+  assert.match(tutorPrompt('review',{},'en'),/one changed condition.*records unchanged/);
+  assert.match(tutorPrompt('continue'),/缺证据就先补证据/);
+});
+
+test('performance notes and draft comparisons round-trip as attempts without changing the rubric or feedback',()=>{
+  const {parseQuestions,appendAnswers}=require('../lib/stg.cjs');
+  const worksheet='## 第一轮\n### 问题 1：跟拍\n记录哪一拍开始失准。\n**我的回答**\n\n### 问题 2：修改旁白\n对照两版开头。\n**我的回答**\n';
+  const first='节拍器 80。第 3 拍慢了。\n录音 take1.wav 00:04';
+  const second='初稿：我走了。\n改稿：门合上，我没有回头。';
+  const [one,two]=parseQuestions(worksheet).current;
+  const recorded=appendAnswers(worksheet,{[one.id]:first,[two.id]:second})+'\n## 导师反馈\n录音尚未核实。\n';
+  const edited=appendAnswers(recorded,{[one.id]:'重试时降到 72，第三拍跟上了。'});
+  assert.ok(edited.includes(first));
+  assert.ok(edited.endsWith('## 导师反馈\n录音尚未核实。\n'));
+  assert.deepEqual(parseQuestions(edited).current.map(q=>q.answer.value),['重试时降到 72，第三拍跟上了。',second]);
+});

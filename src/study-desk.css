@@ -217,6 +217,14 @@ html[data-app-palette] body #app #answers-panel .answer-tabs button { border-rad
 }
 #app #answer-content .question-card h3 { font-size:16px!important; line-height:1.5; overflow-wrap:anywhere }
 #app #answer-content .question-card label { font-size:13px; color:var(--ink-muted)!important }
+#app #answer-content .answer-writing { display:grid; align-items:start; margin:10px 0 6px; font-size:13px; line-height:1.6 }
+#app #answer-content .answer-writing label { grid-area:1/1; justify-self:start; z-index:1; margin:0!important }
+#app #answer-content .practice-help { grid-area:1/1; color:var(--ink-muted) }
+#app #answer-content .practice-help summary { width:fit-content; margin-left:auto; cursor:pointer }
+#app #answer-content .practice-help summary:hover { color:var(--ink-heading) }
+#app #answer-content .practice-help ul { margin:6px 0; padding-left:1.3em; color:var(--ink) }
+#app #answer-content .practice-help li+li { margin-top:4px }
+#app #answer-content .practice-help p { margin:6px 0; font-size:12px }
 #app #answer-content .question-prompt { font-size:14px; line-height:1.75 }
 #app #answer-content .question-prompt p { overflow-wrap:anywhere }
 #app #answer-content .answer-prompt summary { padding-block:7px; font-size:13px }

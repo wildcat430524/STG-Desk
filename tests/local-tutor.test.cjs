@@ -32,6 +32,7 @@ test('local chats restore by folder, include only this thread and never persist 
   assert.equal(requests.length,0);
   await service.send(request);
   assert.match(requests[0].prompt,/只在附件中的测试讲义/);
+  assert.match(requests[0].prompt,/independent attempt/);
   assert.match(requests[0].prompt,/Chat only/);
   assert.ok(!requests[0].prompt.includes(cwd));
   assert.doesNotMatch(await fs.readFile(storagePath,'utf8'),/只在附件中的测试讲义/);
@@ -60,6 +61,7 @@ test('Doubao transfers only after a request and imports a copied reply into its 
   assert.equal(events.at(-1).delivery,'desktop');
   assert.equal(events.at(-1).awaiting,true);
   assert.match(electron.clipboard.readText(),/只在附件中的测试讲义/);
+  assert.match(electron.clipboard.readText(),/missing evidence as unverified/);
   assert.deepEqual(opened,['installed.lnk']);
   assert.throws(()=>service.importReply({cwd}),/复制导师/);
   await service.newSession({cwd});

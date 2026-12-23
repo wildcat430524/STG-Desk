@@ -516,7 +516,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     $('#study-start')?.remove();
     $('#welcome').insertAdjacentHTML('afterend',`<section id="study-start">
       <div><span data-i18n="study.noFiles"></span><h1 data-i18n="study.title"></h1>
-      <textarea id="study-goal" rows="4" maxlength="4000" data-i18n-aria-label="study.goal" data-i18n-placeholder="study.goal"></textarea>
+      <textarea id="study-goal" rows="4" maxlength="4000" data-i18n-aria-label="study.goal" data-i18n-placeholder="study.goalExample"></textarea>
       <div class="study-choices"><button data-stage="clarify" data-i18n="study.clarify"></button><button class="primary" data-stage="start" data-i18n="study.start" disabled></button></div>
       <p data-i18n="study.hint"></p></div></section>`);
     i18n.apply($('#study-start'));
@@ -672,8 +672,21 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     if(!current.length||current.length>3){$('#answer-content').innerHTML=`<div class="answer-empty"><p>${t('answer.fallback')}</p><button id="answer-edit-fallback">${t('answer.editFull')}</button></div>`;return;}
     const known=new Set(current.map(questionKey));
     const orphan=Object.entries(state.answers).filter(([k,v])=>v&& !known.has(k));
-    $('#answer-content').innerHTML=current.map((q,i)=>`<section class="question-card"><div class="question-number">${t('answer.question',{n:escape(q.number)})} <span>${i+1} / ${current.length}</span></div><h3>${escape(q.title.replace(/(?:.*(?:问题|题目|练习题)|^(?:Feynman round\s*·\s*)?Question\s+)\s*\d+\s*[:：·]?/i,''))||t('answer.currentQuestion')}</h3><details class="answer-prompt"><summary>${t('answer.prompt')} <span class="answer-prompt-hint"></span></summary><div class="question-prompt markdown-body"></div></details><label for="answer-${i}">${t('answer.yourAnswer')}</label><textarea id="answer-${i}" data-answer-index="${i}" placeholder="${escape(t('answer.placeholder'))}" spellcheck="false">${escape(answerValue(q))}</textarea></section>`).join('')+orphan.map(([key,value])=>`<section class="orphan-draft"><strong>${t('answer.orphanTitle')}</strong><p>${t('answer.orphanText')}</p><textarea readonly>${escape(value)}</textarea><button data-discard-answer="${escape(key)}">${t('answer.discard')}</button></section>`).join('');
+    $('#answer-content').innerHTML=current.map((q,i)=>`<section class="question-card"><div class="question-number">${t('answer.question',{n:escape(q.number)})} <span>${i+1} / ${current.length}</span></div><h3>${escape(q.title.replace(/(?:.*(?:问题|题目|练习题)|^(?:Feynman round\s*·\s*)?Question\s+)\s*\d+\s*[:：·]?/i,''))||t('answer.currentQuestion')}</h3><details class="answer-prompt"><summary>${t('answer.prompt')} <span class="answer-prompt-hint"></span></summary><div class="question-prompt markdown-body"></div></details><div class="answer-writing">
+        <label for="answer-${i}">${t('answer.yourAnswer')}</label>
+        <details class="practice-help">
+          <summary data-i18n="answer.practiceHelp"></summary>
+          <ul>
+            <li data-i18n="answer.practiceWork"></li>
+            <li data-i18n="answer.practiceProcess"></li>
+            <li data-i18n="answer.practiceDialogue"></li>
+            <li data-i18n="answer.practicePerformance"></li>
+          </ul>
+          <p data-i18n="answer.practiceFiles"></p>
+        </details>
+      </div><textarea id="answer-${i}" data-answer-index="${i}" placeholder="${escape(t('answer.placeholder'))}" spellcheck="false">${escape(answerValue(q))}</textarea></section>`).join('')+orphan.map(([key,value])=>`<section class="orphan-draft"><strong>${t('answer.orphanTitle')}</strong><p>${t('answer.orphanText')}</p><textarea readonly>${escape(value)}</textarea><button data-discard-answer="${escape(key)}">${t('answer.discard')}</button></section>`).join('');
     $('#answer-content').querySelectorAll('.question-card').forEach((card,i)=>{
+      i18n.apply(card.querySelector('.practice-help'));
       const q=current[i],guideQuestion=/教学引导\.md$/i.test(state.doc.path)?state.doc.questions?.questions?.find(g=>g.number===q.number&&g.round===q.round):null;
       const prompt=guideQuestion&&(!q.prompt.trim()||/^[\s<>→-]+$/.test(q.prompt))?guideQuestion.prompt:q.prompt;
       studyMarkdown(card.querySelector('.question-prompt'),prompt,prompt===q.prompt?answer.path:state.doc.path);

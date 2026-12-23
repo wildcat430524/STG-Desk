@@ -66,7 +66,7 @@ const ZH={
   'dsh.error.credentialsHidden':'[已隐藏凭据]',
   'dsh.status.desktopRequired':'请先打开 DSH 桌面应用',
   'dsh.status.sendFailed':'发送失败，请重试。',
-  'dsh.reviewPrompt':'本轮作答已保存。请重新读取回答文档，一次评完本轮全部题目并追加评估；未全部通过就留在本轮。',
+  'dsh.reviewPrompt':'本轮作答已保存。请重新读取回答文档，按任务标准一次评完本轮已提交的题目，逐题追加依据与反馈。说明哪些表现无法核实，证据不足或未全部通过就留在本轮。',
 };
 
 const EN={
@@ -128,7 +128,7 @@ const EN={
   'dsh.error.credentialsHidden':'[credentials hidden]',
   'dsh.status.desktopRequired':'Open the DSH desktop app first',
   'dsh.status.sendFailed':'Sending failed; try again.',
-  'dsh.reviewPrompt':'My answer for this round is saved. Re-read the answer document, assess every question in this round at once and append the assessment; stay on this round until all pass.',
+  'dsh.reviewPrompt':'My work is saved. Re-read the answer file. Assess all submitted tasks this round against their criteria and append evidence and feedback for each. Identify what you could not verify and stay on this round until all pass.',
 };
 
 const TABLES={'zh-CN':ZH,en:EN};
@@ -154,6 +154,8 @@ const CODEX={
   'dsh.error.interrupted':['Codex 连接中断','Codex connection interrupted'],
   'dsh.status.desktopRequired':['请安装并登录 Codex。','Install Codex and sign in.'],
   'codex.lessonChanged':['当前课件已切换，请回到原课或重新点「请导师评估」。','The lesson changed. Return to the original lesson or request feedback again.'],
+  'codex.lessonSaved':['第一轮已保存，可以在作答区开始练习。','Round 1 is ready in the answer sheet.'],
+  'codex.lessonUnsaved':['第一轮未保存。请检查学习目录是否变动，确认后重试。对话里的练习仍然可看。','Round 1 was not saved. Check the learning folder and retry. The exercise remains in chat.'],
   'codex.draft':['草稿 · {title}','Draft · {title}'],
   'codex.locked':['此会话正由其他窗口使用。关闭那边的会话后再重连，或新开会话。','This chat is in use elsewhere. Close it there and reconnect, or start a new chat.'],
   'codex.handoff':['在 Codex 中继续，返回时请重新连接。','Continue in Codex. Reconnect here when you return.'],

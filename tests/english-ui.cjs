@@ -53,7 +53,8 @@ require.cache[smokePath]={id:smokePath,filename:smokePath,loaded:true,exports:as
     assert.equal(await text('#submit'),'Save this round →');
     assert.equal(await js("document.querySelector('#answer-0').value"),'','a new answer starts empty');
     assert.equal(await text('#answer-content .question-card label'),'Your answer');
-    assert.equal(await js("document.querySelector('#answer-0').getAttribute('placeholder')"),'Write your understanding, or paste code…');
+    assert.equal(await js("document.querySelector('#answer-0').getAttribute('placeholder')"),'Write your answer, a draft or practice notes…');
+    assert.equal(await text('.practice-help summary'),'What can I share?');
     await shot('workspace-en.png');
     const headerRect=await js("(()=>{const r=document.querySelector('.workspace-header').getBoundingClientRect();return {x:Math.floor(r.x),y:Math.floor(r.y),width:Math.floor(r.width),height:Math.floor(r.height)}})()");
     await fs.writeFile(path.join(out,'header-en.png'),(await win.webContents.capturePage(headerRect)).toPNG());

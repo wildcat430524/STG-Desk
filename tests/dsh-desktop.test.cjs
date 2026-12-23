@@ -78,6 +78,8 @@ test('Desktop send deduplicates unchanged documents per session, resends on edit
   await s.send({cwd:home,text:'第一问',context:ctx});
   await s.send({cwd:home,text:'追问为什么',context:ctx});
   assert.ok(prompts[0].includes(guideBody),'first turn includes full guide');
+  assert.match(prompts[0],/missing evidence as unverified/);
+  assert.doesNotMatch(prompts[1],/missing evidence as unverified/);
   assert.ok(!prompts[1].includes(guideBody),'second turn omits unchanged guide body');
   assert.ok(prompts[1].includes('内容与本会话前文一致，未重复附带'));
   assert.ok(prompts[1].length<prompts[0].length/4,'deduplicated prompt shrinks significantly');
@@ -89,8 +91,14 @@ test('Desktop send deduplicates unchanged documents per session, resends on edit
   s.accept({type:'event',event:{seq:99,type:'assistant/message',surfaceOp:{kind:'replace',seqs:[1,2]},data:{message:{content:[{type:'text',text:'summary'}]}}}})
   await s.send({cwd:home,text:'压缩后再问',context:editedCtx});
   assert.ok(prompts[3].includes(guideBody),'compaction triggers fresh full context');
+  assert.match(prompts[3],/missing evidence as unverified/);
   // New session starts with clean cache.
   await s.newSession({cwd:home});
   await s.send({cwd:home,text:'新会话首问',context:editedCtx});
   assert.ok(prompts[4].includes(guideBody),'new session sends full documents');
+  await s.newSession({cwd:home});
+  await s.send({cwd:home,text:'我想练吉他换和弦'});
+  await s.send({cwd:home,text:'从哪一拍开始？'});
+  assert.match(prompts[5],/independent attempt/);
+  assert.equal(prompts[6],'从哪一拍开始？');
 });

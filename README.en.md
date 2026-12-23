@@ -81,6 +81,8 @@ Select **Tutor** at the top right of Home or the arrow beside the tutor’s name
 | Get feedback | Select **Save & request feedback**, or **Ask for feedback** if already saved. Check the draft and file access before sending. Look in **Answer history** for feedback saved to the file. |
 | Start a new subject | Open an empty folder and enter your goal. Choose **Clarify my goal** to talk it through or **Start learning** to prepare the first lesson. |
 
+**Name a skill you want to practice.** Try “I can read music, but I rush after a rest. Help me practice four bars.” Choose **What can I share?** above your answer for examples of practice notes. This field saves text. A filename does not attach a recording. The tutor can check your written count and leave timing unverified until audio is available.
+
 **Check file access before sending.** **Get a hint** defaults to chat. **Ask for feedback** and **Start learning** enable editing by default. Choose **Read only** or **Chat only** if you only want suggestions.
 
 - **Codex** offers **Read only** and **Edit learning folder**. The latter allows changes anywhere in the learning folder for that turn.
