@@ -4,7 +4,7 @@
 
 **Read the lesson alongside your work. Ask about a line, then revisit your answer with the tutor’s feedback.**
 
-[**Download v0.4.0 for Windows x64**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [Get the six-tutor build](#choose-a-tutor) · [Release notes](docs/releases/v0.4.0.md) · [Checksums](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [简体中文](README.md)
+[**Download v0.4.1 for Windows x64**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.1/STG-Desk-0.4.1-Windows.exe) · [Choose a tutor](#choose-a-tutor) · [Release notes](docs/releases/v0.4.1.md) · [Checksums](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.1/SHA256SUMS.txt) · [简体中文](README.md)
 
 [![Release](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
@@ -14,8 +14,8 @@
 
 STG Desk puts the lesson, your answers and a tutor chat in one window. Open a local [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) course or use it to read, search and edit Markdown notes. **Reading, writing and saving work offline.**
 
-- **Stable release v0.4.0** uses Codex by default. You can try a lesson right away. This version has no tutor menu.
-- **[Six-tutor preview](#choose-a-tutor)** lets you switch between Codex, Antigravity, ZCode, Doubao Work, Claude Code and DSH. Doubao Work uses copy and paste.
+- **v0.4.1** starts with Codex by default. Use the download icon in the title bar to check for updates.
+- **[Choose a tutor](#choose-a-tutor)** lets you switch between Codex, Antigravity, ZCode, Doubao Work, Claude Code and DSH. Doubao Work uses copy and paste.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/codex-en-night.png">
@@ -26,7 +26,7 @@ STG Desk puts the lesson, your answers and a tutor chat in one window. Open a lo
 
 ## Try a lesson
 
-1. Double-click `STG-Desk-0.4.0-Windows.exe`. The portable app needs no installation or sign-in to try a lesson.
+1. Double-click `STG-Desk-0.4.1-Windows.exe`. The portable app needs no installation or sign-in to try a lesson.
 2. Select **Try a sample lesson** for the built-in Python exercise. If you have a course, select **Choose learning folder** and open the folder that contains `我的学习`. Switching the interface language keeps the original lesson text.
 3. Answer the first question on the right and move to the next one. Press `Ctrl+S` or select **Save this round**, then open **Student answers** to see what was written to Markdown.
 4. If you get stuck, select **Get a hint**. For comments on your work, select **Ask for feedback**. Both actions prepare a draft you can review before sending.
@@ -34,10 +34,6 @@ STG Desk puts the lesson, your answers and a tutor chat in one window. Open a lo
 > **Moving to another computer or app?** Check for “Round saved” first. Drafts stay on this computer. Saved answers travel with the course folder. Mastery changes when an assessment is recorded in the learning profile.
 
 ## Choose a tutor
-
-**Download the six-tutor preview**
-
-Sign in to GitHub and open the [Windows builds](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml?query=branch%3Amain). Select the latest successful run on `main`, then download `STG-Desk-Windows` under **Artifacts**. Unzip it and run the executable. You can also [run from source](#run-from-source).
 
 Select **Tutor** at the top right of Home or the arrow beside the tutor’s name in a lesson. Desk remembers your choice. Your lesson and answer pane stay open, and each tutor keeps separate chats and drafts. **Switching tutors sends no messages.**
 
@@ -117,7 +113,7 @@ Open a lesson and select **Open Codex** in the top right. If prompted, select **
 - [OpenAI’s authentication guidance](https://learn.chatgpt.com/docs/app-server#auth-endpoints) allows local or open-source apps to continue using this method and prohibits its use for commercial or hosted services. STG Desk is an independent open-source project.
 - If Desk cannot find Codex, install the [Codex CLI](https://developers.openai.com/codex/cli/) and reopen Desk. For a custom installation, set `STG_CODEX_BIN` to the absolute path of `codex.exe`.
 - If a chat is in use elsewhere, you can read it, reconnect after the other window releases it or start a new chat in this folder.
-- Keep your existing course folders and Markdown files. Codex and DSH have separate conversations and drafts. In the v0.4.0 download, quit Desk and set `STG_TUTOR_PROVIDER=dsh` before reopening it. In builds with the menu, this variable overrides your saved choice.
+- Keep your course folders and Markdown files when you upgrade. Choose DSH in the tutor menu to use it again. A configured `STG_TUTOR_PROVIDER` overrides the saved menu choice.
 - If you use v0.3.29, which opens DSH by default, see the [v0.3.29 guide](https://github.com/wildcat430524/STG-Desk/blob/v0.3.29/README.en.md) or [download the app and sample workspace](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29).
 
 </details>
@@ -148,18 +144,26 @@ StepsToGreat/
       └─ 01_学生回答.md
 ```
 
-See the [built-in sample](demo/StepsToGreat). To try longer code samples, tables and LaTeX, download [EditorShowcase](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-EditorShowcase.zip), extract it and open the folder.
+See the [built-in sample](demo/StepsToGreat). To try longer code samples, tables and LaTeX, download [EditorShowcase](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.1/STG-Desk-0.4.1-EditorShowcase.zip), extract it and open the folder.
 
 You can create courses with [StepsToGreat](https://github.com/wildcat430524/StepsToGreat), use [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) in a compatible client or continue in DeepSeek Harness with [dsh-stg](https://github.com/wildcat430524/dsh-stg). Save before switching apps.
 
 </details>
 
+## Update in Desk
+
+**Coming from v0.4.0 or earlier?** Download and open the v0.4.1 portable app once. Future updates are available in Desk.
+
+Use the download icon on the right of the title bar to see versions and release notes. Desk periodically checks GitHub for stable releases and labels the icon **Update** when one is available. Checks and downloads send no lessons, answers or chat history to GitHub.
+
+Choose **Download update** to keep studying during the download. You can install later once SHA-256 verification finishes. Save your work, close detached documents and wait for tutor replies to finish, then choose **Install and restart**. The Windows x64 build keeps the same launch path and backs up the previous executable beside it with a `.stg-previous` suffix. An unpacked copy switches to the portable app. Source builds can open the download folder for a manual update.
+
 ## Verify the download
 
-The Windows executable is unsigned. Get it and `SHA256SUMS.txt` from the [GitHub release](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.0). In the download folder, compare the output below with the checksum for the same file.
+The Windows executable is unsigned. Get it and `SHA256SUMS.txt` from the [GitHub release](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.1). In the download folder, compare the output below with the checksum for the same file.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.0-Windows.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.1-Windows.exe
 ```
 
 ## Run from source

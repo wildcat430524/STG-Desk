@@ -14,5 +14,6 @@ tools/*
 !tools/verify-reader-ui.cjs
 OPEN_SOURCE_REVIEW.md
 build/icon-source.png
+build/DeskUpdate.exe
 build/icon-preview.png
 build/icon-sizes.png

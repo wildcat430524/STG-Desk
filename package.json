@@ -1,6 +1,6 @@
 {
   "name": "stg-desk",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "StepsToGreat 本地学习文档工作台",
   "author": "STG Desk contributors",
@@ -43,6 +43,7 @@
     "vite": "^7.3.0"
   },
   "build": {
+    "beforePack": "./build/compile-updater.cjs",
     "appId": "org.stepstogreat.desk",
     "compression": "normal",
     "productName": "STG Desk",
@@ -59,6 +60,10 @@
       "LICENSE"
     ],
     "extraResources": [
+      {
+        "from": "build/DeskUpdate.exe",
+        "to": "DeskUpdate.exe"
+      },
       {
         "from": "demo",
         "to": "demo"

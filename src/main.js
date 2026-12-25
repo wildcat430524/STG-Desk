@@ -11,6 +11,7 @@ import {hljs,highlightCode,languageRegistry} from './editor-highlight.mjs';
 import {i18n,setTutorProvider} from './i18n.js';
 import tutors from '../lib/tutors.json' with {type:'json'};
 import {mountLanguageControl} from './language-control.js';
+import {mountUpdatePanel} from './update-panel.js';
 import {mountNativeLanguageSync} from './language-sync.js';
 import {watchDocumentTitle} from './language-sync.js';
 
@@ -151,6 +152,13 @@ mountNativeLanguageSync(api);
 i18n.apply();
 watchDocumentTitle();
 mountApplicationTheme({dshOnly});
+if(!documentOnly&&!dshOnly&&api?.appUpdate){
+  const updates=document.createElement('span');
+  updates.className='stg-updates';
+  updates.dataset.desk='';
+  $('.native-titlebar').append(updates);
+  mountUpdatePanel(updates,{run:api.appUpdate,english:()=>i18n.locale==='en',subscribe:i18n.subscribe,openExternal:api.external});
+}
 if(!dshOnly)mountDocumentFooter();
 if(!dshOnly)mountEditorIcons();
 if(!dshOnly)mountPaneLayout();

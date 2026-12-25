@@ -1,6 +1,7 @@
 const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const call=name=>(...args)=>ipcRenderer.invoke(name,...args);
 contextBridge.exposeInMainWorld('stg',{
+  appUpdate:call('app-update'),
   applyTheme:call('app-theme'),
   showHome:call('show-home'),
   onAppTheme:fn=>ipcRenderer.on('app-theme-changed',(_e,theme)=>fn(theme)),

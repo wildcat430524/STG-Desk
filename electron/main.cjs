@@ -9,6 +9,8 @@ const {svgResponse}=require('../lib/svg-asset.cjs');
 const {readSettings,updateSettings,clampPreferences}=require('../lib/settings-store.cjs');
 const {appIcon}=require('./app-icon.cjs');
 const localization=require('./localization.cjs');
+const {createDeskUpdater,blockReason}=require('./desktop-update.cjs');
+const {failure}=require('./release-update.cjs');
 const workspace=new Workspace();
 let window,watcher,dirty=false,closing=false;
 let drafts,closeRequested=false;
@@ -232,8 +234,36 @@ app.whenReady().then(async()=>{
     workspace.retention=saved.backupRetention;
     return saved;
   });
+  let updateClose;
+  const blocked=()=>blockReason({dirty,documents:documentWindows.eachWindow().length,
+    tutor:dsh.state.busy||dsh.state.switching,opening:openingWorkspace||closing||closeRequested});
+  handle('app-update',createDeskUpdater({app,shell,blocked,disabled:smokeTest||!!dev,
+    requestClose:replacement=>new Promise((resolve,reject)=>{
+      updateClose={replacement,resolve,reject};
+      window.close();
+    }),
+  }));
   handle('close-ready',async ok=>{
     closeRequested=false;
+    if(updateClose){
+      const pending=updateClose;
+      updateClose=null;
+      try{
+        const reason=blocked();
+        if(!ok||reason)throw failure(reason||'draft');
+        closeRequested=true;
+        await documentWindowNotifications;
+        await dsh.dispose();
+        await pending.replacement.commit();
+        closing=true;
+        pending.resolve();
+        window.close();
+      }catch(error){
+        closeRequested=false;
+        pending.reject(error);
+      }
+      return;
+    }
     if(!ok){await dialog.showMessageBox(window,{type:'error',message:tr('dialog.closeFailed')});return;}
     await dsh.dispose();closing=true;window.close();
   });

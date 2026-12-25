@@ -4,7 +4,7 @@
 
 **对照讲义做题，选中不懂的那句话提问，再回到原题看自己的答案和导师反馈。**
 
-[**下载 Windows x64 便携版 v0.4.0**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-Windows.exe) · [获取六导师版](#选择导师) · [更新说明](docs/releases/v0.4.0.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/SHA256SUMS.txt) · [English](README.en.md)
+[**下载 Windows x64 便携版 v0.4.1**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.1/STG-Desk-0.4.1-Windows.exe) · [选择导师](#选择导师) · [更新说明](docs/releases/v0.4.1.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.1/SHA256SUMS.txt) · [English](README.en.md)
 
 [![版本](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![构建状态](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
@@ -14,8 +14,8 @@
 
 STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本地 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 课程就能开始学习，也可以直接阅读、搜索和编辑 Markdown 笔记。**阅读、作答和保存都能离线完成。**
 
-- **稳定版 v0.4.0** 默认使用 Codex，适合先试一节课。这个版本没有导师菜单。
-- **[六导师测试版](#选择导师)** 可以切换 Codex、Antigravity（反重力）、ZCode、豆包工作、Claude Code 和 DSH。豆包工作需要手动复制和粘贴。
+- **v0.4.1** 默认使用 Codex。点标题栏的下载图标，就能检查更新。
+- **[选择导师](#选择导师)** 可以切换 Codex、Antigravity（反重力）、ZCode、豆包工作、Claude Code 和 DSH。豆包工作需要手动复制和粘贴。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/codex-zh-night.png">
@@ -26,7 +26,7 @@ STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本�
 
 ## 先试一节课
 
-1. 双击下载的 `STG-Desk-0.4.0-Windows.exe`。免安装，试读无需登录。
+1. 双击下载的 `STG-Desk-0.4.1-Windows.exe`。免安装，试读无需登录。
 2. 在首页点 **试读一节示例课**，打开内置的 Python 变量课。已有课程就点 **选择学习文件夹**，选中包含 `我的学习` 的那一层。
 3. 在右侧写下第一题的答案，切到下一题。按 `Ctrl+S` 或点 **保存本轮作答**，再打开 **学生回答**，就能看到刚写进 Markdown 的内容。
 4. 卡住时点 **给点提示**。想让导师看完本轮答案再点评，点 **请导师评估**。两种操作都会先生成草稿，检查后再发送。
@@ -34,10 +34,6 @@ STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本�
 > **准备换设备或换工具？** 先确认界面显示「本轮作答已保存」。草稿留在当前电脑，保存后的答案才会随学习文件夹一起移动。掌握进度以学习档案中的评估记录为准。
 
 ## 选择导师
-
-**下载六导师测试版**
-
-登录 GitHub，打开 [Windows 构建记录](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml?query=branch%3Amain)，选择最近一次成功的 `main` 构建。在页面底部的 **Artifacts** 下载 `STG-Desk-Windows`，解压后运行里面的程序。也可以[从源码运行](#从源码运行)。
 
 在首页右上角点 **导师**。已经打开课程时，点导师名称旁的下拉箭头。Desk 会记住选择。切换后课程和作答区留在原处，每位导师都有自己的对话和草稿。**切换导师不会发送消息。**
 
@@ -117,7 +113,7 @@ STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本�
 - 根据 [OpenAI 的认证说明](https://learn.chatgpt.com/docs/app-server#auth-endpoints)，本地或开源应用可以继续使用这种认证，商业或托管服务不得使用。STG Desk 是独立开源项目。
 - 如果提示 **未找到 Codex**，安装 [Codex CLI](https://developers.openai.com/codex/cli/) 后重新打开 Desk。若使用自定义安装位置，将环境变量 `STG_CODEX_BIN` 设为 `codex.exe` 的绝对路径。
 - 如果**会话正在其他窗口使用**，可先查看记录，等原窗口释放会话后重新连接，或在当前文件夹开一个新会话。
-- 从 v0.3.x 升级时可以直接沿用课程目录和 Markdown 文件。若要在稳定版 v0.4.0 使用 DSH，请完全退出 Desk，设置 `STG_TUTOR_PROVIDER=dsh` 后重新启动。清除该变量即可恢复默认导师。
+- 升级后可沿用原有课程目录和 Markdown 文件。想继续用 DSH，在导师菜单里选它即可。如果设置过 `STG_TUTOR_PROVIDER`，启动时会优先使用该变量指定的导师。
 - 如果你用的是默认打开 DSH 的 v0.3.29，可查看 [该版操作说明](https://github.com/wildcat430524/STG-Desk/blob/v0.3.29/README.md) 或 [下载程序和示例课件](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.3.29)。
 
 </details>
@@ -148,18 +144,26 @@ StepsToGreat/
       └─ 01_学生回答.md
 ```
 
-参考 [内置示例课](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以解压 [EditorShowcase 示例包](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.0/STG-Desk-0.4.0-EditorShowcase.zip)，再选择解压后的文件夹。
+参考 [内置示例课](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以解压 [EditorShowcase 示例包](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.1/STG-Desk-0.4.1-EditorShowcase.zip)，再选择解压后的文件夹。
 
 还可以用 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 建课，在支持技能的客户端使用 [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill)，或在 DeepSeek Harness 中用 [dsh-stg](https://github.com/wildcat430524/dsh-stg) 继续学。换工具前先保存。
 
 </details>
 
+## 在 Desk 里更新
+
+**从 v0.4.0 或更早的版本升级**　先手动下载并打开一次 v0.4.1 便携版。下次有新版时，就可以在 Desk 里更新了。
+
+点击标题栏右侧的下载图标，查看版本和更新说明。Desk 打开后会定期检查 GitHub 正式版，发现新版时在图标旁显示「更新」。检查和下载不会向 GitHub 发送课程、作答或聊天记录。
+
+点 **下载更新** 后可继续学习。文件通过 SHA-256 校验后，可以稍后再装。先保存作答，关闭独立文档窗口，等导师回复结束，再点 **安装并重启**。Windows x64 版保留原启动路径，解压版会切换为便携程序。上一个程序备份在同目录的 `.stg-previous` 文件中。源码运行时可打开下载目录手动更新。
+
 ## 下载校验
 
-Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.0) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
+Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.1) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.0-Windows.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.1-Windows.exe
 ```
 
 ## 从源码运行
