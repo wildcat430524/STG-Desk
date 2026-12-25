@@ -2,6 +2,8 @@ import DOMPurify from 'dompurify';
 import { i18n } from './i18n.js';
 import { validateSafeSvg } from './visual-svg.js';
 import { visualBookmarkPayload, extractVisualsFromText } from './teaching-visual.js';
+import { diagramEngine, loadDiagramEngine, onDiagramEngine, redrawDiagrams, repaintWithDiagramEngine, setDiagramEngineTranslator } from './diagram-engine.js';
+import { columnTones, headingPictures, pairColumns } from './visual-card-look.js';
 import {
   ZOOM_LEVELS,
   parseStepRange,
@@ -16,9 +18,14 @@ import './teaching-visual-desk.css';
 
 export { parseStepRange, isStepVisible, visualBookmarkPayload, extractVisualsFromText };
 
+setDiagramEngineTranslator((zh, en) => i18n.locale === 'en' ? en : zh);
+repaintWithDiagramEngine();
+// Computed pictures carry words of their own (axes, marks); they follow the application language.
+i18n.subscribe(redrawDiagrams);
+
 const SVG_FORBID_TAGS = ['script', 'style', 'image', 'foreignObject', 'a', 'iframe', 'object', 'embed', 'link', 'meta', 'animate', 'set', 'animateTransform', 'animateMotion'];
 const SVG_ADD_ATTR = [
-  'data-step', 'data-say', 'viewBox', 'marker-end', 'marker-start', 'marker-mid',
+  'data-step', 'data-say', 'data-vn', 'data-ve', 'data-vw', 'data-vr', 'viewBox', 'marker-end', 'marker-start', 'marker-mid',
   'stroke-width', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin',
   'fill-rule', 'clip-rule', 'clip-path', 'transform', 'dx', 'dy', 'letter-spacing', 'word-spacing',
   'text-decoration', 'shape-rendering', 'text-rendering', 'paint-order', 'font-style',
@@ -131,6 +138,22 @@ function svgIcon(paths, size = 13) {
   return s;
 }
 
+/** A small drawing beside a word, in the colour of the word. */
+function headingPicture([body, lines, solid]) {
+  const s = document.createElementNS(SVG_NS, 'svg');
+  s.setAttribute('class', 'dshv-cmp-picture');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('aria-hidden', 'true');
+  for (const [d, look] of [[body, { fill: 'currentColor', 'fill-opacity': '.14' }], [lines, {}], [solid, { fill: 'currentColor', stroke: 'none' }]]) {
+    if (!d) continue;
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    for (const [name, value] of Object.entries(look)) p.setAttribute(name, value);
+    s.append(p);
+  }
+  return s;
+}
+
 function stepZoomLevel(current, delta) {
   const idx = ZOOM_LEVELS.reduce((best, val, i) => (
     Math.abs(val - current) < Math.abs(ZOOM_LEVELS[best] - current) ? i : best
@@ -145,12 +168,26 @@ let uid = 0;
 // a code or math block, leave the original document readable instead.
 export function renderStudyMarkdown(container, source, path, renderMD) {
   const marker = `STGDiagram${++uid}X`;
-  const { cleanedText, visuals } = extractVisualsFromText(source, {
+  const cards = [];
+  let shown = [];
+  const extract = () => extractVisualsFromText(source, {
     placeholder: index => `\n\n${marker}${index}\n\n`,
   });
-  container.innerHTML = renderMD(cleanedText, path);
-  const cards = [];
-  if (visuals.length) {
+  const clear = () => { for (const card of cards.splice(0)) card._dshvCleanup?.(); };
+  paint(extract());
+  // Repaint once a visual can be drawn that could not be before.
+  const stop = onDiagramEngine(() => {
+    if (!shown.length && !/(?:`{3,}|~{3,})/.test(source)) return;
+    const next = extract();
+    if (next.visuals.length !== shown.length || next.visuals.some((item, i) => item !== shown[i])) paint(next);
+  });
+  return () => { stop(); clear(); };
+
+  function paint({ cleanedText, visuals }) {
+    clear();
+    shown = visuals;
+    container.innerHTML = renderMD(cleanedText, path);
+    if (!visuals.length) return;
     const targets = [...container.querySelectorAll('p')].filter(node => node.textContent.startsWith(marker));
     if (targets.length !== visuals.length || targets.some((node, i) => node.textContent !== marker + i)) {
       container.innerHTML = renderMD(source, path);
@@ -162,7 +199,6 @@ export function renderStudyMarkdown(container, source, path, renderMD) {
       });
     }
   }
-  return () => { for (const card of cards.splice(0)) card._dshvCleanup?.(); };
 }
 
 export function openDeskVisualLightbox(data, { initialStep = 0, onStepSync = null } = {}) {
@@ -450,7 +486,9 @@ export function createVisualCardElement(data, {
     };
     paintStageLabels();
     relabelFns.push(paintStageLabels);
-    if (openZoom) stageEl.addEventListener('dblclick', openZoom);
+    if (openZoom) stageEl.addEventListener('dblclick', e => {
+      if (!e.target.closest('button,[role=button]')) openZoom();
+    });
     const svg = sanitizeSvgElement(rawSvg, stagePrefix, { expanded });
     if (svg) {
       if (altText) svg.setAttribute('aria-label', altText);
@@ -473,7 +511,16 @@ export function createVisualCardElement(data, {
 
   let takeawayEl = null;
 
-  if (data.type === 'fallback') {
+  if (data.type === 'pending') {
+    figure.setAttribute('aria-busy', 'true');
+    const note = document.createElement('p');
+    note.className = 'dshv-pending';
+    note.setAttribute('role', 'status');
+    const paintNote = () => { note.textContent = t('visual.pending'); };
+    paintNote();
+    relabelFns.push(paintNote);
+    figure.append(note);
+  } else if (data.type === 'fallback') {
     const note = document.createElement('span');
     note.className = 'dshv-fallback-note';
     const paintNote = () => { note.textContent = t('visual.unavailable'); };
@@ -519,7 +566,7 @@ export function createVisualCardElement(data, {
       dot.type = 'button';
       dot.className = 'dshv-dot';
       dot.title = s.label || s.say || `${idx + 1}`;
-      dot.setAttribute('aria-label', `${idx + 1}/${total}`);
+      dot.setAttribute('aria-label', `${idx + 1}/${total} ${dot.title}`);
       dot.onclick = () => { currentStep = idx; sync(); };
       dots.append(dot);
       return dot;
@@ -528,19 +575,22 @@ export function createVisualCardElement(data, {
 
     const updateCaption = () => {
       const current = data.steps[currentStep] || {};
-      const hasStaticSay = new RegExp(`\\bdata-say\\s*=\\s*(?:"${currentStep + 1}"|'${currentStep + 1}')`).test(data.svg);
-      const hasCurrentEmbedded = stepMetrics.hasCurrentSay || hasStaticSay;
-      const bodyText = current.detail || (!hasCurrentEmbedded ? current.say : '');
-      caption.hidden = !bodyText;
-      if (bodyText) {
+      const compactText = text => String(text || '').replace(/^[①-⑳]\s*/, '').replace(/\s+/g, '');
+      const seen = new Set(['', compactText(current.label), compactText(stepMetrics.embeddedText)]);
+      const lines = [current.say, current.detail].filter(line => {
+        const key = compactText(line);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      caption.hidden = !lines.length;
+      if (lines.length) {
         stepBadge.textContent = `${currentStep + 1} / ${total}`;
         sayText.replaceChildren();
-        if (current.label) {
-          const b = document.createElement('b');
-          b.textContent = `${current.label}：`;
-          sayText.append(b);
-        }
-        sayText.append(document.createTextNode(bodyText));
+        lines.forEach((line, index) => {
+          if (index) sayText.append(document.createElement('br'));
+          sayText.append(document.createTextNode(line));
+        });
       }
     };
 
@@ -576,7 +626,10 @@ export function createVisualCardElement(data, {
       }
       prevBtn.disabled = currentStep <= 0;
       paintNavLabels();
-      dotEls.forEach((dot, idx) => dot.setAttribute('aria-current', idx === currentStep ? 'step' : 'false'));
+      dotEls.forEach((dot, idx) => {
+        dot.setAttribute('aria-current', idx === currentStep ? 'step' : 'false');
+        dot.tabIndex = idx === currentStep ? 0 : -1;
+      });
       stepMetrics = applyWalkthroughStep(stage, currentStep);
       stage.dataset.hasSay = stepMetrics.hasAnySay ? 'true' : 'false';
       updateCaption();
@@ -587,10 +640,12 @@ export function createVisualCardElement(data, {
     prevBtn.onclick = () => { if (currentStep > 0) { currentStep--; sync(); } };
     nextBtn.onclick = () => { currentStep = currentStep >= total - 1 ? 0 : currentStep + 1; sync(); };
     const handleKey = event => {
+      const wasDot = dots.contains(event.target);
       if (event.key === 'ArrowLeft' && currentStep > 0) { event.preventDefault(); currentStep--; sync(); }
       else if (event.key === 'ArrowRight' && currentStep < total - 1) { event.preventDefault(); currentStep++; sync(); }
       else if (event.key === 'Home') { event.preventDefault(); currentStep = 0; sync(); }
       else if (event.key === 'End') { event.preventDefault(); currentStep = total - 1; sync(); }
+      if (wasDot && event.defaultPrevented) dotEls[currentStep].focus({ preventScroll: true });
     };
     figure._dshvHandleKey = handleKey;
     figure.addEventListener('keydown', handleKey);
@@ -610,6 +665,7 @@ export function createVisualCardElement(data, {
 
     const grid = document.createElement('div');
     grid.className = 'dshv-retell-grid' + (data.corrected ? ' dshv-retell-pair' : ' dshv-retell-single');
+    if (data.corrected) grid.style.gridTemplateColumns = pairColumns(data);
     const buildPanel = (panel, tone, idx) => {
       const box = document.createElement('section');
       box.className = 'dshv-retell-panel';
@@ -653,13 +709,15 @@ export function createVisualCardElement(data, {
     paintAspect();
     if (!data.aspectHeader) relabelFns.push(paintAspect);
     htr.append(ath);
-    for (const col of data.columns) {
+    const tones = columnTones(data.columns), headings = [];
+    for (const [i, col] of data.columns.entries()) {
       const th = document.createElement('th');
       th.scope = 'col';
-      if (col.tone) th.dataset.tone = col.tone;
+      if (tones[i]) th.dataset.tone = tones[i];
       const ct = document.createElement('span');
       ct.className = 'dshv-cmp-col-title';
       ct.textContent = col.label;
+      headings.push(ct);
       th.append(ct);
       if (col.sub) {
         const cs = document.createElement('span');
@@ -670,6 +728,9 @@ export function createVisualCardElement(data, {
       htr.append(th);
     }
     thead.append(htr);
+    // The headings show what they name as soon as the drawings are there; the table does not wait for them.
+    const drawHeadings = () => headingPictures(data.columns)?.forEach((paths, i) => paths && headings[i].prepend(headingPicture(paths)));
+    if (diagramEngine()) drawHeadings(); else loadDiagramEngine().then(drawHeadings);
     const tbody = document.createElement('tbody');
     for (const row of data.rows) {
       const tr = document.createElement('tr');

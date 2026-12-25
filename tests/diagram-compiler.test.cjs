@@ -5,9 +5,9 @@ const path = require('node:path');
 
 const compilerUrl = pathToFileURL(path.join(__dirname, '..', 'src', 'diagram-compiler.js')).href;
 
-test('STG Desk declarative diagram compiler builds all 5 layouts safely with zero dependencies', async () => {
+test('STG Desk retains all five original layouts alongside the lesson layouts', async () => {
   const { compileDiagramSvg, normalizeDiagramSteps, DIAGRAM_LAYOUTS } = await import(compilerUrl);
-  assert.deepEqual(DIAGRAM_LAYOUTS, ['flow', 'slots', 'sequence', 'layers', 'concept']);
+  assert.deepEqual(DIAGRAM_LAYOUTS, ['flow', 'slots', 'sequence', 'layers', 'concept', 'trace', 'timeline', 'fractions', 'numberline', 'plot', 'venn']);
 
   const flow = compileDiagramSvg({
     layout: 'flow',

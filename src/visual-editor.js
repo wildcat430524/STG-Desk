@@ -17,6 +17,7 @@ import {highlightCode,languageRegistry} from './editor-highlight.mjs';
 import {i18n,localizeFormulaError} from './i18n.js';
 import {extractVisualsFromText,createVisualCardElement,visualBookmarkPayload} from './teaching-visual-desk.js';
 import {documentFenceVisual} from './teaching-visual.js';
+import {onDiagramEngine} from './diagram-engine.js';
 import './live-editor.css';
 
 const parser=new MarkdownIt({html:true});
@@ -54,9 +55,11 @@ export function createVisualEditor(element,content,onChange,options={}){
   // A preview is a decoration, never part of the code or serialized Markdown.
   // ProseMirror reuses unchanged nodes, so typing elsewhere needs no recompile.
   const diagramPreviews=()=>{
-    const cache=new WeakMap();
-    let lastDoc,lastSet;
-    return new Plugin({props:{decorations({doc}){
+    let cache=new WeakMap(),lastDoc,lastSet,look=0;
+    return new Plugin({view(editorView){
+      const destroy=onDiagramEngine(()=>{cache=new WeakMap();lastDoc=null;look++;editorView.dispatch(editorView.state.tr);});
+      return {destroy};
+    },props:{decorations({doc}){
       if(doc===lastDoc)return lastSet;
       const widgets=[];
       doc.descendants((node,pos)=>{
@@ -64,7 +67,7 @@ export function createVisualEditor(element,content,onChange,options={}){
         if(!cache.has(node))cache.set(node,documentFenceVisual(node.attrs.language,node.textContent));
         const item=cache.get(node);
         if(item)widgets.push(Decoration.widget(pos,()=>diagramCard(item),{
-          key:`diagram:${node.attrs.language}:${node.textContent}`,side:-2,
+          key:`diagram${look}:${node.attrs.language}:${node.textContent}`,side:-2,
           stopEvent:()=>true,ignoreSelection:true,destroy:destroyCard,
         }));
       });
@@ -102,35 +105,48 @@ export function createVisualEditor(element,content,onChange,options={}){
     addNodeView(){return ({node})=>{
       const dom=document.createElement('div');dom.className='visual-preserved markdown-body';dom.contentEditable='false';dom.dataset.preservedBlock='';
       const source=node.attrs.source||'';
-      const {visuals,cleanedText}=extractVisualsFromText(source);
       const marker=/^ {0,3}<!--[ \t]*stg[-_ ]?visual\b/i.test(source);
-      if(marker&&!visuals.length)visuals.push({type:'fallback',title:'',summary:''});
-      // A fence that the Markdown serializer cannot round-trip is still readable.
-      if(!visuals.length&&/^ {0,3}(?:`{3,}|~{3,})/.test(source)){
-        const [token]=parser.parse(source,{});
-        if(token?.type==='fence'){
-          const item=documentFenceVisual(token.info.trim().split(/\s+/)[0],token.content);
+      const fence=/^ {0,3}(?:`{3,}|~{3,})/.test(source);
+      const read=()=>{
+        const {visuals,cleanedText}=extractVisualsFromText(source);
+        // A fence that the Markdown serializer cannot round-trip is still readable.
+        if(!visuals.length&&fence){
+          const [token]=parser.parse(source,{});
+          const item=token?.type==='fence'&&documentFenceVisual(token.info.trim().split(/\s+/)[0],token.content);
           if(item)visuals.push(item);
         }
-      }
-      if(visuals.length){
-        const wrap=document.createElement('div');wrap.className='dsh-visuals';
-        const cards=visuals.map(diagramCard);
-        wrap.append(...cards);
-        dom.append(wrap);
-        if(cleanedText.trim()&&(!marker||cleanedText!==source)){
-          const rest=document.createElement('div');
-          rest.className='visual-preserved-preview';
-          rest.innerHTML=DOMPurify.sanitize(render(cleanedText),formulaSanitize);
-          dom.append(rest);
+        return {visuals,cleanedText};
+      };
+      let shown=[],cards=[];
+      const paint=({visuals,cleanedText})=>{
+        cards.splice(0).forEach(destroyCard);
+        dom.replaceChildren();
+        shown=visuals;
+        const items=marker&&!visuals.length?[{type:'fallback',title:'',summary:''}]:visuals;
+        if(items.length){
+          const wrap=document.createElement('div');wrap.className='dsh-visuals';
+          cards=items.map(diagramCard);
+          wrap.append(...cards);
+          dom.append(wrap);
+          if(cleanedText.trim()&&(!marker||cleanedText!==source)){
+            const rest=document.createElement('div');
+            rest.className='visual-preserved-preview';
+            rest.innerHTML=DOMPurify.sanitize(render(cleanedText),formulaSanitize);
+            dom.append(rest);
+          }
+          return;
         }
-        return {dom,stopEvent:event=>wrap.contains(event.target),ignoreMutation:()=>true,destroy:()=>cards.forEach(destroyCard)};
-      }
-      const preview=document.createElement('div');preview.className='visual-preserved-preview';
-      preview.innerHTML=DOMPurify.sanitize(node.attrs.preview,{ADD_TAGS:['annotation','semantics'],ADD_ATTR:['encoding'],ALLOW_UNKNOWN_PROTOCOLS:true});
-      dom.append(preview);
-      if(!preview.textContent.trim()&&!preview.querySelector('img,svg'))dom.classList.add('visual-preserved-marker');
-      return {dom,ignoreMutation:()=>true};
+        const preview=document.createElement('div');preview.className='visual-preserved-preview';
+        preview.innerHTML=DOMPurify.sanitize(node.attrs.preview,{ADD_TAGS:['annotation','semantics'],ADD_ATTR:['encoding'],ALLOW_UNKNOWN_PROTOCOLS:true});
+        dom.append(preview);
+        if(!preview.textContent.trim()&&!preview.querySelector('img,svg'))dom.classList.add('visual-preserved-marker');
+      };
+      paint(read());
+      const stop=/stg[-_ ]?visual|`{3}|~{3}/i.test(source)?onDiagramEngine(()=>{
+        const next=read();
+        if(next.visuals.length!==shown.length||next.visuals.some((item,i)=>item!==shown[i]))paint(next);
+      }):null;
+      return {dom,stopEvent:event=>cards.some(card=>card.contains(event.target)),ignoreMutation:()=>true,destroy:()=>{stop?.();cards.forEach(destroyCard);}};
     };}
   });
   const MathInline=Node.create({

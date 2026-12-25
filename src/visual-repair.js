@@ -573,9 +573,23 @@ function collectPoints(value, out, depth = 0, parentKey = '') {
   if (out.length >= 16 || depth > 6 || value === null || value === undefined) return;
   if (typeof value === 'string') { if (depth > 0 && value.trim() && !value.trim().startsWith('<')) pushPoint(out, value); return; }
   if (Array.isArray(value)) {
+    // Preserve numeric evidence even if the drawing itself exceeded the
+    // geometry or byte budget. Keep each observation together as plain text.
+    if (['trace', 'fractions', 'plot', 'numberline', 'timeline', 'data'].includes(parentKey)
+      && value.length && value.every(v => typeof v === 'string' || Number.isFinite(v))) {
+      const line = parentKey === 'fractions' ? value.join('/') :
+        parentKey === 'plot' ? '(' + value.join(', ') + ')' : value.join(' · ');
+      pushPoint(out, line);
+      return;
+    }
     const isRow = parentKey === 'rows' && value.length > 1 && value.every(cell => typeof cell === 'string' || typeof cell === 'number');
     // A table row stays on one line so its columns read together.
     if (isRow) { pushPoint(out, `${value[0]}：${value.slice(1).join('｜')}`); return; }
+    // Anywhere else a name with its number is one point too: ["Asia", 47].
+    if (value.length > 1 && value.length <= 8 && value.every(v => typeof v === 'string' || Number.isFinite(v)) && value.some(Number.isFinite) && value.some(v => typeof v === 'string')) {
+      pushPoint(out, value.join(' · '));
+      return;
+    }
     for (const item of value) collectPoints(item, out, depth + 1, Array.isArray(item) ? parentKey : '');
     return;
   }
@@ -584,9 +598,14 @@ function collectPoints(value, out, depth = 0, parentKey = '') {
     pushPoint(out, `${value.aspect ?? value.label}：${value.values.map(v => String(v ?? '')).join('｜')}`);
     return;
   }
-  for (const key of POINT_KEYS) {
-    const text = value[key];
-    if (typeof text === 'string' && text.trim()) pushPoint(out, text);
+  const amount = Number.isFinite(value.value) ? `：${value.value}` : '';
+  POINT_KEYS.filter(key => typeof value[key] === 'string' && value[key].trim())
+    .forEach((key, i) => pushPoint(out, i ? value[key] : value[key] + amount));
+  // {"Asia": 47, "Africa": 14}
+  const entries = Object.entries(value);
+  if (depth && entries.length > 1 && entries.every(([key, v]) => Number.isFinite(v) && !SKIP_KEYS.has(key) && key.length > 1)) {
+    for (const [key, v] of entries) pushPoint(out, `${key}：${v}`);
+    return;
   }
   for (const [key, child] of Object.entries(value)) {
     if (SKIP_KEYS.has(key) || POINT_KEYS.includes(key)) continue;

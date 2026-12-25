@@ -1,6 +1,7 @@
 import {copyText} from './editor-rich';
 import {i18n} from './i18n.js';
 import {extractVisualsFromText, createVisualCardElement, visualBookmarkPayload} from './teaching-visual-desk.js';
+import {onDiagramEngine} from './diagram-engine.js';
 
 // Keep existing text nodes and selections while the current reply changes.
 function patchChildren(target,source){
@@ -115,7 +116,7 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
     }catch(error){console.warn('Unable to load model bookmarks',error);}
   };
   api?.onMentalModelsChange?.(()=>{void refreshCatalog();});
-  return {show(state){
+  const feed={show(state){
     lastState=state;
     const nextScope=JSON.stringify([state.provider,state.root,state.sessionId]);
     if(scope!==nextScope){for(const entry of entries.values())clearVisuals(entry);scope=nextScope;entries=new Map();savedCatalog.clear();messages.replaceChildren();pinned=true;lastUserInput=-Infinity;void refreshCatalog();}
@@ -212,4 +213,11 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
     const empty=messages.querySelector('.dsh-empty');
     if(empty){empty.querySelector('h3').textContent=t('dsh.emptyTitle');empty.querySelector('p').textContent=lastState?.root?t('dsh.emptyAsk'):t('dsh.emptyImport');}
   }};
+  // Read the answers again; only cards that changed are replaced.
+  onDiagramEngine(()=>{
+    if(!lastState)return;
+    for(const entry of entries.values())if(entry.role==='assistant')entry.streaming=null;
+    feed.show(lastState);
+  });
+  return feed;
 }

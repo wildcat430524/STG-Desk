@@ -24,7 +24,7 @@ module.exports=async function smoke(window,app){
     await fs.writeFile(roundFixture,(await fs.readFile(roundFixture,'utf8')).replace('## 最终复评结果',futureRound+'## 最终复评结果'));
     const visualFixture='# 可视化测试\n\n初始段落。\n\n<!-- s2g-goal-view:start -->\n\n公式 $x^2$ 与 **加粗**。\n\n- [ ] 原始清单\n\n| 列 | 值 |\n| --- | --- |\n| 原文 | 1 |\n\n```python\nprint(21)\n```\n';
     await fs.writeFile(path.join(root,'可视化测试.md'),visualFixture);
-    await fs.appendFile(path.join(root,'我的学习/学科/Python/01-认识变量/01_教学引导.md'),'\n[可视化测试](../../../../可视化测试.md)\n');
+    await fs.appendFile(path.join(root,'我的学习/学科/Python/01-认识变量/01_教学引导.md'),'\n[可视化测试](../../../../可视化测试.md)\n\n<!--stg-visual {"title":"插入顺序","bst":[5,3,8]} -->\n');
     await wait("!!document.querySelector('#welcome-import')");
     assert.equal(require('electron').Menu.getApplicationMenu(),null);
     assert.equal(await js("getComputedStyle(document.querySelector('.native-titlebar')).backgroundColor===getComputedStyle(document.querySelector('.workspace-header')).backgroundColor"),true);
@@ -57,6 +57,11 @@ module.exports=async function smoke(window,app){
     assert.equal(await js("document.querySelector('#answer-description').textContent"),'第一轮 · 2 道题');
     assert.deepEqual(await js("[...document.querySelectorAll('.question-number')].map(el=>el.textContent.trim().split(/\\s+/)[1])"),['1','2']);
     evidence.push('Guide-to-answer linking and two-question current round passed');
+    await wait("[...document.querySelectorAll('.visual-preserved .dshv-stage svg')].some(svg=>['5','3','8'].every(n=>[...svg.querySelectorAll('text')].some(t=>t.textContent===n)))");
+    await js("document.querySelector('.visual-preserved .dshv-stage').scrollIntoView({block:'center'})");
+    await screenshot('computed-tree.png');
+    await js("document.querySelector('.file.selected').click()");
+    evidence.push('The lesson loads the separate diagram script and draws the three search tree nodes');
     await js("document.querySelector('[data-answer-tab=records]').click()");
     assert.ok(await js("document.querySelector('#answer-records').textContent.includes('最终复评结果')"));
     assert.ok(await js("document.querySelector('#answer-records').textContent.includes('正确答案与解析')"));

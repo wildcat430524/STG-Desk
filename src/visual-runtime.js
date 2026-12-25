@@ -1,3 +1,6 @@
+import { i18n } from './i18n.js';
+import { attachRelations, attachSequenceNotes } from './visual-relations.js';
+
 /**
  * Post-mount SVG runtime helpers for STG Desk teaching visuals:
  * - Zero-clipping viewBox guard in root SVG coordinates
@@ -180,19 +183,26 @@ export function applyWalkthroughStep(stage, stepIndex) {
   const svg = stage?.querySelector('svg');
   if (!svg) return { hasAnySay: false, hasCurrentSay: false };
   const page = stepIndex + 1;
+  const changed = stage.dataset.page !== String(page);
+  stage.dataset.page = String(page);
   svg.querySelectorAll('[data-step]').forEach(el => {
     el.classList.toggle('dshv-off', !isStepVisible(el.getAttribute('data-step'), stepIndex));
   });
   const sayNodes = svg.querySelectorAll('[data-say]');
   let hasCurrentSay = false;
+  const narration = [];
   sayNodes.forEach(el => {
     const n = Number.parseInt(el.getAttribute('data-say'), 10);
     if (!Number.isFinite(n)) return;
-    if (n === page) hasCurrentSay = true;
+    if (n === page && !el.parentElement.closest('.dshv-off')) {
+      hasCurrentSay = true;
+      narration.push(el.textContent);
+    }
     const isFuture = page < n;
     const isNow = page === n;
     const isPast = page > n;
     const overlapAtRaw = el.dataset.dshvOverlapAt;
+    // Before geometry is measured, hide past say nodes to guarantee zero overlap on frame 1.
     const overlapAt = overlapAtRaw === 'none'
       ? null
       : (overlapAtRaw ? Number.parseInt(overlapAtRaw, 10) : n + 1);
@@ -203,17 +213,50 @@ export function applyWalkthroughStep(stage, stepIndex) {
     el.classList.toggle('dshv-said-hide', shouldHidePast);
     el.classList.toggle('dshv-said-dim', shouldDimPast);
   });
-  return { hasAnySay: sayNodes.length > 0, hasCurrentSay };
+  if (changed) {
+    stage.dispatchEvent(new Event('dshv-step'));
+    followStep(stage, svg);
+  }
+  return { hasAnySay: sayNodes.length > 0, hasCurrentSay, embeddedText: narration.join(' ') };
 }
 
+function followStep(stage, svg) {
+  if (stage.dataset.scrollable !== 'true' || stage.dataset.zoomed === 'true' || !stage.dataset.page) return;
+  const targets = [...svg.querySelectorAll('[data-step]')].filter(el =>
+    parseInt(el.getAttribute('data-step'), 10) === Number(stage.dataset.page) && !el.closest('.dshv-off')
+  );
+  if (!targets.length) return;
+  const boxes = targets.map(el => el.getBoundingClientRect());
+  const { left, right } = stage.getBoundingClientRect();
+  const start = Math.min(...boxes.map(b => b.left));
+  const end = Math.max(...boxes.map(b => b.right));
+  if (start < left + 6 || end > right - 6) {
+    stage.scrollLeft += end - start > right - left - 12 ? start - left - 10 : (start + end - left - right) / 2;
+  }
+}
+
+/**
+ * Aspect-ratio & container-aware sizing for inline stages and zoomable lightboxes.
+ */
 export function applySvgSizing(stage, svg, { compact = false, expanded = false, zoom = 1 } = {}) {
   if (!stage || !svg) return;
+  const view = svg.ownerDocument?.defaultView;
+  const style = view?.getComputedStyle(stage);
+  const innerW = stage.clientWidth - (parseFloat(style?.paddingLeft) || 0) - (parseFloat(style?.paddingRight) || 0);
+  if (!expanded && svg.dataset.vw && svg.dataset.dshvVbGuarded && innerW > 0) {
+    const full = svg.dataset.dshvFull || svg.getAttribute('viewBox');
+    const box = full.trim().split(/[\s,]+/).map(Number);
+    const splitAt = Number(svg.dataset.vw);
+    const stacked = splitAt >= 150 && splitAt < box[2] && innerW < box[2] * 0.88;
+    svg.dataset.dshvFull = full;
+    stage.dataset.stacked = String(stacked);
+    if (stacked) box[2] = splitAt;
+    svg.setAttribute('viewBox', stacked ? box.join(' ') : full);
+  }
   const vb = parseViewBox(svg);
   if (!vb) return;
   const [, , vbW, vbH] = vb;
   const aspect = vbW / vbH;
-  const view = svg.ownerDocument?.defaultView;
-
   if (expanded) {
     const stageAvailW = stage.clientWidth > 120 ? stage.clientWidth - 28 : 900;
     const naturalMax = Math.min(980, Math.max(520, Math.round(vbW * 1.48)));
@@ -244,28 +287,30 @@ export function applySvgSizing(stage, svg, { compact = false, expanded = false, 
     return;
   }
 
-  const naturalMax = compact
-    ? Math.min(480, Math.max(300, vbW))
-    : Math.min(720, Math.max(360, vbW));
-  const heightBudget = compact ? 340 : 460;
-  const maxW = naturalMax / aspect > heightBudget
-    ? Math.max(260, Math.round(heightBudget * aspect))
-    : naturalMax;
+  const naturalMax = Math.min(compact ? 760 : 900, Math.round(vbW * (compact ? 1.16 : 1.24)));
+  const heightBudget = compact ? 370 : 520;
+  // Keep text near its designed size when a tall diagram has enough room.
+  const textFloor = vbH < 750 && svg.querySelector('text') ? vbW : 0;
+  const maxW = Math.min(naturalMax, Math.max(260, textFloor, Math.round(heightBudget * aspect)));
 
   svg.style.width = '100%';
   svg.style.maxWidth = `${maxW}px`;
 
-  const innerW = stage.clientWidth > 0 ? Math.max(0, stage.clientWidth - 20) : 0;
-  if (innerW > 0 && vbW >= 540 && (Math.min(maxW, innerW) / vbW) < 0.68) {
-    const minReadableW = Math.min(vbW, Math.round(vbW * 0.72));
-    svg.style.minWidth = `${minReadableW}px`;
-    stage.dataset.scrollable = 'true';
-  } else {
-    svg.style.minWidth = '';
-    stage.dataset.scrollable = 'false';
-  }
+  const minReadable = Math.round(vbW * 0.86);
+  const wide = innerW > 0 && innerW < minReadable - 20 && svg.querySelector('text') !== null;
+  const scroll = wide && stage.dataset.fit !== 'true';
+  const newlyScrollable = scroll && stage.dataset.scrollable !== 'true';
+  stage.dataset.wide = String(wide);
+  stage.dataset.scrollable = String(scroll);
+  svg.style.minWidth = scroll ? `${minReadable}px` : '';
+  if (newlyScrollable) followStep(stage, svg);
 }
 
+/**
+ * Full post-mount enhancement pipeline with disconnected-mount safety (for Tiptap
+ * node views that are built before ProseMirror appends them to the document) and
+ * ResizeObserver responsiveness. Returns a cleanup function.
+ */
 export function enhanceSvgStage(stage, {
   compact = false,
   expanded = false,
@@ -283,6 +328,23 @@ export function enhanceSvgStage(stage, {
 
   const sizingOpts = () => (typeof getSizingOptions === 'function' ? getSizingOptions() : { compact, expanded, zoom });
   const currentStep = () => (typeof getStepIndex === 'function' ? getStepIndex() : null);
+  const detachRelations = attachRelations(stage, svg);
+  const detachNotes = !sizingOpts().expanded && attachSequenceNotes(stage, svg);
+
+  const fit = stage.ownerDocument.createElement('button');
+  fit.type = 'button';
+  fit.className = 'dshv-fit';
+  fit.textContent = i18n.t('visual.fit');
+  fit.addEventListener('click', () => {
+    const fitting = stage.dataset.fit !== 'true';
+    stage.dataset.fit = String(fitting);
+    fit.textContent = fitting ? i18n.t('visual.enlargeText') : i18n.t('visual.fit');
+    applySvgSizing(stage, svg, sizingOpts());
+  });
+  if (!sizingOpts().expanded) {
+    stage.setAttribute('role', 'group');
+    stage.append(fit);
+  }
 
   const syncStep = () => {
     const idx = currentStep();
@@ -309,6 +371,7 @@ export function enhanceSvgStage(stage, {
     syncStep();
   };
 
+  // Immediate first-pass sizing & step hiding to avoid flash of future steps.
   applySvgSizing(stage, svg, sizingOpts());
   syncStep();
   run(0);
@@ -330,18 +393,24 @@ export function enhanceSvgStage(stage, {
 
   return () => {
     disposed = true;
+    detachRelations?.();
+    if (detachNotes) detachNotes();
+    fit.remove();
     if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
     ro?.disconnect();
   };
 }
 
+/**
+ * Enable drag-to-pan on a scrollable lightbox stage when zoomed in (`data-zoomed="true"`).
+ */
 export function attachStagePan(stage) {
   if (!stage) return () => {};
   let dragging = false;
   let startX = 0, startY = 0, originLeft = 0, originTop = 0;
 
   const onDown = event => {
-    if (event.button !== 0 || stage.dataset.zoomed !== 'true') return;
+    if (event.button !== 0 || stage.dataset.zoomed !== 'true' || event.target.closest('button,[role=button]')) return;
     dragging = true;
     startX = event.clientX;
     startY = event.clientY;

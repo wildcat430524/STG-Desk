@@ -1,11 +1,6 @@
+import { i18n } from './i18n.js';
 /**
  * Fast, deterministic declarative diagram-to-SVG compiler for STG learning visuals.
- *
- * Designed so fast models (e.g. DeepSeek v4.1 Flash) can emit ~150-350 tokens of
- * compact semantic JSON instead of 1,500-2,500 tokens of fragile raw SVG XML,
- * while guaranteeing zero text truncation, zero label collision, WCAG-checked
- * semantic colors across light/dark & warm/classic palettes, and interactive
- * step-by-step walkthroughs + same-layout retell refutation pairs.
  *
  * Fast models rarely write the spec exactly as documented, so every spec first
  * goes through `normalizeDiagramSpec`: string nodes, `source`/`target` edges,
@@ -16,8 +11,13 @@
  */
 
 import { clampSvgStepMarks, semanticColor } from './visual-repair.js';
+import { MAX_SVG_BYTES } from './visual-svg.js';
 
-export const DIAGRAM_LAYOUTS = ['flow', 'slots', 'sequence', 'layers', 'concept'];
+import { esc, measureTextWidth, wrapText, renderMultilineText } from './diagram-text.js';
+import { lessonLayouts, prepareLesson, compileLesson } from './lesson-layouts.js';
+export { measureTextWidth, wrapText };
+
+export const DIAGRAM_LAYOUTS = ['flow', 'slots', 'sequence', 'layers', 'concept', ...lessonLayouts];
 
 const VALID_TONES = new Set(['neutral', 'muted', 'accent', 'info', 'ok', 'warn', 'danger', 'teal']);
 
@@ -80,14 +80,6 @@ const TONE = {
   },
 };
 
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 // Words and colour names fast models use instead of the documented tone keys.
 const TONE_ALIASES = {
   blue: 'info', contains: 'info', note: 'info', purple: 'info', violet: 'info', indigo: 'info',
@@ -146,109 +138,7 @@ function startStepNumber(step) {
   return null;
 }
 
-/** Estimate rendered pixel width of mixed CJK + ASCII string at `fontSize`. */
-export function measureTextWidth(text, fontSize = 13) {
-  let units = 0;
-  for (const ch of String(text ?? '')) {
-    const code = ch.codePointAt(0) || 0;
-    if (code >= 0x2e80 || (code >= 0xff00 && code <= 0xffef)) units += 1.04;
-    else if (ch === ' ') units += 0.34;
-    else if (/[A-ZMW@#%&]/.test(ch)) units += 0.68;
-    else if (/[il1.,:;!|'`()[\]]/.test(ch)) units += 0.36;
-    else units += 0.56;
-  }
-  return Math.ceil(units * fontSize);
-}
-
-/** Wrap mixed CJK/Latin text cleanly into at most `maxLines` lines within `maxWidth`. */
-// Greedy line breaking: ASCII words/numbers stay together, CJK breaks per char.
-function greedyLines(raw, maxWidth, fontSize) {
-  const lines = [];
-  let line = '';
-  const tokens = raw.match(/[A-Za-z0-9_./:+-]+|\s+|./gu) || [];
-  for (const tok of tokens) {
-    const candidate = line ? line + tok : tok.trimStart();
-    if (!candidate) continue;
-    if (measureTextWidth(candidate, fontSize) <= maxWidth) {
-      line = candidate;
-      continue;
-    }
-    if (line.trim()) {
-      lines.push(line.trim());
-      line = tok.trimStart();
-    } else {
-      // Single long ASCII token wider than box: split by char.
-      let chunk = '';
-      for (const ch of tok) {
-        if (chunk && measureTextWidth(chunk + ch, fontSize) > maxWidth) {
-          lines.push(chunk);
-          chunk = ch;
-        } else {
-          chunk += ch;
-        }
-      }
-      line = chunk;
-    }
-  }
-  if (line.trim()) lines.push(line.trim());
-  return lines;
-}
-
-// Even out wrapped lines (like CSS text-wrap: balance): the narrowest width
-// that needs no extra line, so a label never ends on a lone character.
-function balanceLines(raw, lines, maxWidth, fontSize) {
-  let lo = measureTextWidth(raw, fontSize) / lines.length;
-  let hi = maxWidth;
-  let best = lines;
-  for (let i = 0; i < 8 && hi - lo > 1; i++) {
-    const mid = (lo + hi) / 2;
-    const trial = greedyLines(raw, mid, fontSize);
-    if (trial.length <= lines.length) {
-      best = trial;
-      hi = mid;
-    } else {
-      lo = mid;
-    }
-  }
-  return best;
-}
-
-export function wrapText(text, maxWidth, fontSize = 12, maxLines = 3) {
-  const raw = String(text ?? '').trim().replace(/\s+/g, ' ');
-  if (!raw) return [];
-  if (measureTextWidth(raw, fontSize) <= maxWidth) return [raw];
-  const lines = greedyLines(raw, maxWidth, fontSize);
-  if (lines.length <= maxLines) return lines.length > 1 ? balanceLines(raw, lines, maxWidth, fontSize) : lines;
-  const kept = lines.slice(0, maxLines);
-  let last = kept[maxLines - 1];
-  while (last.length > 1 && measureTextWidth(`${last}…`, fontSize) > maxWidth) {
-    last = last.slice(0, -1);
-  }
-  kept[maxLines - 1] = `${last.trimEnd()}…`;
-  return kept;
-}
-
-function renderMultilineText(lines, x, centerY, { fontSize = 12.5, lineHeight = 16.5, fill = 'var(--ink)', weight = '', anchor = 'middle', struck = false } = {}) {
-  if (!lines.length) return '';
-  const totalH = (lines.length - 1) * lineHeight;
-  const firstY = Math.round((centerY - totalH / 2) * 10) / 10;
-  const attrs = [
-    `x="${x}"`,
-    `y="${firstY}"`,
-    `font-size="${fontSize}"`,
-    weight ? `font-weight="${weight}"` : '',
-    `fill="${fill}"`,
-    `text-anchor="${anchor}"`,
-    'dominant-baseline="central"',
-    struck ? 'text-decoration="line-through"' : '',
-  ].filter(Boolean).join(' ');
-  if (lines.length === 1) return `<text ${attrs}>${esc(lines[0])}</text>`;
-  const tspans = lines.map((l, i) => `<tspan x="${x}" dy="${i === 0 ? 0 : lineHeight}">${esc(l)}</tspan>`).join('');
-  return `<text ${attrs}>${tspans}</text>`;
-}
-
-function sharedMarkers() {
-  const entries = [
+const arrows = [
     ['m-muted', 'var(--ink-3)'],
     ['m-accent', 'var(--accent)'],
     ['m-info', 'var(--r-contains)'],
@@ -256,13 +146,26 @@ function sharedMarkers() {
     ['m-warn', 'var(--warn)'],
     ['m-danger', 'var(--danger)'],
     ['m-teal', 'var(--r-needs)'],
-  ];
-  return `<defs>${entries.map(([id, color]) => (
+  ].map(([id, color]) => [id,
     `<marker id="${id}" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse"><path d="M1.2 1.8L8.8 5L1.2 8.2z" fill="${color}"/></marker>`
-  )).join('')}<marker id="m-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="4.6" markerHeight="4.6"><circle cx="4" cy="4" r="2.6" fill="var(--accent)"/></marker></defs>`;
+  ]);
+arrows.push(['m-dot', '<marker id="m-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="4.6" markerHeight="4.6"><circle cx="4" cy="4" r="2.6" fill="var(--accent)"/></marker>']);
+
+// Avoid copying, validating and sanitizing an entire marker palette per card.
+function sharedMarkers(body) {
+  if (!body.includes('url(#m-')) return '';
+  let used = '';
+  for (const [id, markup] of arrows) if (body.includes(`url(#${id})`)) used += markup;
+  return `<defs>${used}</defs>`;
 }
 
-function renderPillLabel(text, cx, cy, { tone = 'neutral', fontSize = 11.5, maxWidth = 136, step = null } = {}) {
+// Store local indices only, never interpolate the author's node IDs into markup.
+function edgeMark(indices, from, to) {
+  const i = indices.get(String(from)), j = indices.get(String(to));
+  return i == null || j == null ? '' : ` data-ve="${i}-${j}"`;
+}
+
+function renderPillLabel(text, cx, cy, { tone = 'neutral', fontSize = 11.5, maxWidth = 136, step = null, edge = '' } = {}) {
   const label = String(text || '').trim();
   if (!label) return '';
   const style = toneOf(tone, 'neutral');
@@ -279,7 +182,7 @@ function renderPillLabel(text, cx, cy, { tone = 'neutral', fontSize = 11.5, maxW
   const stroke = tone === 'neutral' ? 'var(--rule)' : style.stroke;
   const ink = tone === 'neutral' ? 'var(--ink-2)' : style.text;
   const txt = renderMultilineText(lines, cx, cy, { fontSize: usedFont, lineHeight: 13.5, fill: ink, weight: '600' });
-  return `<g${stepAttr(step)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="0.95"/>${txt}</g>`;
+  return `<g${stepAttr(step)}${edge}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="0.95"/>${txt}</g>`;
 }
 
 function renderFocusRing(x, y, w, h, rx, step) {
@@ -303,7 +206,7 @@ function cardHeight(node, w, { min = 50, maxTitleLines = null } = {}) {
   return Math.max(min, Math.ceil(22 + titleLines.length * 17 + (subLines.length ? subLines.length * 15.5 + 6 : 0)));
 }
 
-function renderCardNode(x, y, w, h, node, { rx = 10, hasSteps = false, maxTitleLines = null } = {}) {
+function renderCardNode(x, y, w, h, node, { rx = 10, hasSteps = false, maxTitleLines = null, nodeIndex } = {}) {
   const isMissing = Boolean(node.missing);
   const isFaded = Boolean(node.faded);
   const toneKey = isMissing ? 'danger' : normTone(node.tone, node.emphasis ? 'accent' : 'neutral');
@@ -330,7 +233,7 @@ function renderCardNode(x, y, w, h, node, { rx = 10, hasSteps = false, maxTitleL
   if (hasSteps && node.step && startStepNumber(node.step) > 1) {
     out += renderFocusRing(x, y, w, h, rx, node.step);
   }
-  out += `<g${stepAttr(node.step)}${op}>`;
+  out += `<g${stepAttr(node.step)}${op}${nodeIndex == null ? '' : ` data-vn="${nodeIndex}"`}>`;
   out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${t.stroke}" stroke-width="${sw}"${dash}/>`;
   if (node.tag) {
     const tagW = Math.max(30, measureTextWidth(node.tag, 10) + 12);
@@ -365,6 +268,15 @@ const TO_KEYS = ['to', 'target', 'dst', 'dest', 'end', 'tail', 'child', 'receive
 const EDGE_LABEL_KEYS = ['label', 'text', 'name', 'relation', 'rel', 'title', 'verb', 'action', 'desc', 'description'];
 const MESSAGE_LABEL_KEYS = ['label', 'text', 'msg', 'message', 'name', 'content', 'action', 'title', 'call', 'request'];
 const MESSAGE_NOTE_KEYS = ['note', 'say', 'detail', 'desc', 'description', 'explain', 'explanation', 'comment'];
+// What each layout shows in full. A larger diagram is declined as a whole, never
+// cut: a picture that silently leaves out part of the lesson teaches it wrong.
+const ROOM = Object.freeze({
+  nodes: 12, edges: 20, concepts: 14, groups: 9, members: 8, slots: 26, marks: 12, layers: 12, parts: 10, actors: 5, messages: 12,
+});
+/** The most that is read at all. */
+const MANY = 200;
+const tooMany = (...pairs) => pairs.some(([list, room]) => Array.isArray(list) && list.length > room);
+
 const NODE_FLAGS = ['emphasis', 'missing', 'dashed', 'struck', 'faded', 'step', 'group', 'accent', 'weight', 'index'];
 const LONG_LABEL_PX = 300;
 
@@ -528,7 +440,8 @@ function normLinks(raw, labelKeys = EDGE_LABEL_KEYS, noteKeys = null) {
     if (Array.isArray(item)) {
       if (item.length < 2) continue;
       const label = textOf(item[2]);
-      out.push({ from: item[0], to: item[1], ...(label ? { label } : {}) });
+      const note = noteKeys && textOf(item[3]);
+      out.push({ from: item[0], to: item[1], ...(label ? { label } : {}), ...(note ? { note } : {}) });
       continue;
     }
     if (typeof item === 'string') {
@@ -593,7 +506,9 @@ function nodesFromLinks(links, limit) {
 const LAYOUT_ALIASES = {
   flow: 'flow', flowchart: 'flow', process: 'flow', pipeline: 'flow', chain: 'flow', graph: 'flow', dag: 'flow',
   cycle: 'flow', loop: 'flow', causal: 'flow', workflow: 'flow', procedure: 'flow', path: 'flow',
-  tree: 'flow:vertical', hierarchy: 'flow:vertical', 'decision-tree': 'flow:vertical', timeline: 'flow:horizontal',
+  tree: 'flow:vertical', hierarchy: 'flow:vertical', 'decision-tree': 'flow:vertical',
+  ...Object.fromEntries(lessonLayouts.map(key => [key, key])),
+  'number-line': 'numberline', fraction: 'fractions',
   slots: 'slots', slot: 'slots', array: 'slots', cells: 'slots', memory: 'slots', 'linked-list': 'slots', linkedlist: 'slots',
   queue: 'slots', buffer: 'slots', index: 'slots', indices: 'slots',
   sequence: 'sequence', 'sequence-diagram': 'sequence', sequencediagram: 'sequence', interaction: 'sequence',
@@ -609,7 +524,7 @@ const LAYOUT_ALIASES = {
 export function resolveDiagramLayout(raw) {
   const key = String(raw ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
   const hit = LAYOUT_ALIASES[key] || LAYOUT_ALIASES[key.replace(/-/g, '')];
-  if (!hit) return null;
+  if (typeof hit !== 'string') return null;
   const [layout, extra] = hit.split(':');
   return {
     layout,
@@ -619,12 +534,12 @@ export function resolveDiagramLayout(raw) {
 }
 
 const LAYOUT_FIELDS = {
-  sequence: ['actors', 'participants', 'roles', 'parties', 'lanes', 'messages', 'msgs', 'calls', 'interactions', 'exchanges'],
+  sequence: ['actors', 'participants', 'roles', 'parties', 'lanes', 'messages', 'sequence', 'msgs', 'calls', 'interactions', 'exchanges'],
   layers: ['layers', 'levels', 'tiers', 'rings', 'scopes'],
   concept: ['groups', 'zones', 'clusters', 'categories', 'areas', 'regions'],
   edges: ['edges', 'connections', 'arrows', 'relations', 'transitions'],
   slots: ['items', 'cells', 'array', 'slots', 'cuts', 'ranges', 'pointers'],
-  flow: ['nodes', 'edges', 'links', 'connections', 'vertices', 'arrows', 'relations', 'transitions', 'stages', 'phases'],
+  flow: ['nodes', 'flow', 'edges', 'links', 'connections', 'vertices', 'arrows', 'relations', 'transitions', 'stages', 'phases'],
 };
 // What each layout can also read when the tutor named the layout explicitly.
 const LAYOUT_EXTRA_FIELDS = {
@@ -642,6 +557,8 @@ const hasAnyField = (spec, keys) => keys.some(key => {
 /** Guess the layout from the fields a spec carries, or null. */
 export function inferDiagramLayout(spec) {
   if (!spec || typeof spec !== 'object') return null;
+  if (Array.isArray(spec.quadratic)) return 'plot';
+  for (const key of lessonLayouts) if (Array.isArray(spec[key])) return key;
   if (hasAnyField(spec, LAYOUT_FIELDS.sequence)) return 'sequence';
   if (hasAnyField(spec, LAYOUT_FIELDS.layers)) return 'layers';
   if (hasAnyField(spec, LAYOUT_FIELDS.concept)) return 'concept';
@@ -661,11 +578,11 @@ function normDirection(raw) {
 
 function normFlowSpec(spec) {
   const links = normLinks(firstValue(spec, ['edges', 'links', 'connections', 'arrows', 'relations', 'transitions', 'flows']));
-  let nodes = listOf(firstValue(spec, ['nodes', 'vertices', 'stages', 'phases', 'boxes', 'elements', 'items', 'concepts'])).map(normNode).filter(Boolean);
-  if (!nodes.length && links.length) nodes = nodesFromLinks(links, 12);
+  let nodes = listOf(firstValue(spec, ['nodes', 'flow', 'vertices', 'stages', 'phases', 'boxes', 'elements', 'items', 'concepts'])).map(normNode).filter(Boolean);
+  if (!nodes.length && links.length) nodes = nodesFromLinks(links, MANY);
   if (!nodes.length && Array.isArray(spec.steps)) nodes = spec.steps.map(step => normNode(step.label || step.say)).filter(Boolean);
-  nodes = uniqueIds(nodes.slice(0, 12).map(splitLongLabel));
-  return { ...spec, nodes, edges: resolveLinks(links, makeResolver(nodes), nodes.length, 20) };
+  nodes = uniqueIds(nodes.slice(0, MANY).map(splitLongLabel));
+  return { ...spec, nodes, edges: resolveLinks(links, makeResolver(nodes), nodes.length, MANY) };
 }
 
 function normGroup(raw, index) {
@@ -674,9 +591,9 @@ function normGroup(raw, index) {
     return label ? { id: label, label, nodes: [] } : null;
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const label = pickStr(raw, ['label', 'name', 'title', 'text', 'heading']) || textOf(raw.id) || `分组 ${index + 1}`;
+  const label = pickStr(raw, ['label', 'name', 'title', 'text', 'heading']) || textOf(raw.id) || (i18n.locale === 'en' ? `Group ${index + 1}` : `分组 ${index + 1}`);
   const nodes = listOf(firstValue(raw, ['nodes', 'items', 'children', 'members', 'elements', 'concepts', 'list', 'values']))
-    .map(normNode).filter(Boolean).slice(0, 6).map(splitLongLabel);
+    .map(normNode).filter(Boolean).slice(0, MANY).map(splitLongLabel);
   const group = { id: textOf(raw.id) || label, label, nodes };
   const tone = toneFrom(raw);
   if (tone) group.tone = tone;
@@ -686,45 +603,47 @@ function normGroup(raw, index) {
 function normConceptSpec(spec) {
   const links = normLinks(firstValue(spec, ['edges', 'links', 'connections', 'arrows', 'relations']));
   let flat = listOf(firstValue(spec, ['nodes', 'concepts', 'items', 'elements', 'ideas'])).map(normNode).filter(Boolean).map(splitLongLabel);
-  const groups = listOf(firstValue(spec, ['groups', 'zones', 'clusters', 'categories', 'areas', 'regions'])).map(normGroup).filter(Boolean).slice(0, 6);
+  const groups = listOf(firstValue(spec, ['groups', 'zones', 'clusters', 'categories', 'areas', 'regions'])).map(normGroup).filter(Boolean).slice(0, MANY);
   groups.forEach((group, gi) => {
     if (group.nodes.length) return;
-    group.nodes = flat.filter(node => node.group !== undefined && [group.id, group.label, String(gi)].includes(textOf(node.group))).slice(0, 6);
+    group.nodes = flat.filter(node => node.group !== undefined && [group.id, group.label, String(gi)].includes(textOf(node.group)));
   });
   // Zones only help when at least one of them holds something.
   if (groups.some(group => group.nodes.length)) {
     const all = uniqueIds(groups.flatMap(group => group.nodes));
-    return { ...spec, groups, nodes: [], edges: resolveLinks(links, makeResolver(all), all.length, 20) };
+    return { ...spec, groups, nodes: [], edges: resolveLinks(links, makeResolver(all), all.length, MANY) };
   }
-  if (!flat.length && links.length) flat = nodesFromLinks(links, 10);
-  flat = uniqueIds(flat.slice(0, 10));
-  return { ...spec, groups: [], nodes: flat, edges: resolveLinks(links, makeResolver(flat), flat.length, 20) };
+  if (!flat.length && links.length) flat = nodesFromLinks(links, MANY);
+  flat = uniqueIds(flat.slice(0, MANY));
+  return { ...spec, groups: [], nodes: flat, edges: resolveLinks(links, makeResolver(flat), flat.length, MANY) };
 }
 
 function normSequenceSpec(spec) {
   const messagesIn = normLinks(
-    firstValue(spec, ['messages', 'msgs', 'calls', 'interactions', 'exchanges', 'requests', 'events', 'arrows', 'edges', 'flows']),
+    firstValue(spec, ['messages', 'sequence', 'msgs', 'calls', 'interactions', 'exchanges', 'requests', 'events', 'arrows', 'edges', 'flows']),
     MESSAGE_LABEL_KEYS,
     MESSAGE_NOTE_KEYS,
   );
   let actors = listOf(firstValue(spec, ['actors', 'participants', 'roles', 'parties', 'lanes', 'entities', 'objects', 'players', 'agents', 'nodes']))
     .map(normNode).filter(Boolean);
-  if (!actors.length) actors = nodesFromLinks(messagesIn, 5);
-  actors = uniqueIds(actors.slice(0, 5));
+  if (!actors.length) actors = nodesFromLinks(messagesIn, MANY);
+  actors = uniqueIds(actors.slice(0, MANY));
   let resolve = makeResolver(actors);
   const base = indexBase(messagesIn.flatMap(m => [m.from, m.to]), actors.length);
   // A participant the tutor forgot to declare is added rather than losing its messages.
   for (const message of messagesIn) {
     for (const ref of [message.from, message.to]) {
-      if (actors.length >= 5 || resolve(ref, base)) continue;
+      if (actors.length >= MANY || resolve(ref, base)) continue;
       const extra = normNode(ref && typeof ref === 'object' ? ref : textOf(ref));
       if (!extra || /^\d+$/.test(extra.label)) continue;
       actors = uniqueIds([...actors, extra]);
       resolve = makeResolver(actors);
     }
   }
-  return { ...spec, actors, messages: resolveLinks(messagesIn, resolve, actors.length, 12, false) };
+  return { ...spec, actors, messages: resolveLinks(messagesIn, resolve, actors.length, MANY, false) };
 }
+
+const PART_KEYS = ['parts', 'items', 'children', 'fields', 'segments', 'blocks', 'components', 'modules'];
 
 function normPart(raw) {
   if (typeof raw === 'string' || typeof raw === 'number') {
@@ -734,7 +653,9 @@ function normPart(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const label = pickStr(raw, LABEL_KEYS);
   if (!label) return null;
-  const part = { label };
+  // Parts of a part have no box of their own, so their names join the label.
+  const inner = listOf(firstValue(raw, PART_KEYS)).map(normPart).filter(Boolean).map(part => part.label);
+  const part = { label: inner.length ? `${label}：${inner.join('、')}` : label };
   if (raw.accent === true || raw.emphasis === true || raw.highlight === true) part.accent = true;
   const tone = toneFrom(raw);
   if (tone) part.tone = tone;
@@ -751,11 +672,11 @@ function normLayersSpec(spec) {
     if (node.tone) layer.tone = node.tone;
     if (node.step !== undefined) layer.step = node.step;
     if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-      const parts = listOf(firstValue(raw, ['parts', 'items', 'children', 'fields', 'segments', 'blocks', 'components', 'modules'])).map(normPart).filter(Boolean).slice(0, 6);
+      const parts = listOf(firstValue(raw, PART_KEYS)).map(normPart).filter(Boolean).slice(0, MANY);
       if (parts.length) layer.parts = parts;
     }
     return layer;
-  }).filter(Boolean).slice(0, 6);
+  }).filter(Boolean).slice(0, MANY);
   const variantKey = String(spec.variant ?? spec.mode ?? '').trim().toLowerCase();
   const variant = /nest|onion|concentric|scope|contain|ring|circle|嵌套|包含|同心/.test(variantKey) ? 'nested' : 'stack';
   return { ...spec, layers, variant };
@@ -772,13 +693,40 @@ function slotIndex(value, items) {
 
 function normSlotsSpec(spec) {
   let raw = firstValue(spec, ['items', 'cells', 'array', 'values', 'elements', 'slots', 'data', 'nodes']);
-  // "hello" as the items of a string-indexing lesson means one character per slot.
-  if (typeof raw === 'string' && !/[\s,，、;；]/.test(raw.trim()) && [...raw.trim()].length <= 12) raw = [...raw.trim()];
-  const items = listOf(raw).slice(0, 10).map(item => {
+  // Split before applying layout limits. Long sequences can wrap in the
+  // cells renderer, but must never turn into one abbreviated item.
+  if (typeof raw === 'string') {
+    if (Array.isArray(spec.slice)) raw = [...raw];
+    else if (!/[\s,，、;；]/.test(raw.trim())) raw = [...raw.trim()];
+  }
+  if (Array.isArray(raw) && raw.length > MANY) return null;
+  const items = listOf(raw).slice(0, MANY).map(item => {
     if (item === null || item === undefined) return { label: '' };
     if (typeof item !== 'object') return { label: textOf(item) };
     return normNode(item) || { label: '' };
   });
+  if (Array.isArray(spec.slice) && !spec.cuts && !spec.ranges) {
+    // Unit-stride, half-open slices. Derive the bounds from the full source,
+    // never those of a shortened copy.
+    if (!Array.isArray(raw) || raw.length > ROOM.slots || !raw.length || spec.slice.length !== 2 ||
+      !spec.slice.every(v => v === null || Number.isSafeInteger(v))) return null;
+    const size = items.length;
+    const bound = v => v < 0 ? Math.max(0, size + v) : Math.min(size, v);
+    const [a, b] = spec.slice;
+    const from = bound(a ?? 0), to = bound(b ?? size);
+    const length = Math.max(0, to - from);
+    const label = (name, value, at) => name + '=' + (value != null && value !== at ? value + ' → ' : '') + at;
+    const count = spec.steps?.length || 0;
+    const cutStep = count >= 3 ? 2 : 1;
+    return { ...spec, items, indexMode: 'gap', links: [], pointers: [],
+      altAxis: spec.altAxis ?? items.map((_, i) => String(i - size)),
+      cuts: [
+        { at: from, label: label('start', a, from), tone: 'accent', step: cutStep },
+        { at: to, label: label('stop', b, to), tone: 'info', step: cutStep },
+      ],
+      ranges: [{ from, to: Math.max(from, to), label: length ? `len = ${to} − ${from} = ${length}` : 'len = 0', tone: 'ok', step: count || 1 }],
+    };
+  }
   const objects = list => listOf(list).filter(item => item !== null && item !== undefined);
   const cuts = objects(spec.cuts).map(cut => (cut && typeof cut === 'object'
     ? { ...cut, at: slotIndex(cut.at ?? cut.index ?? cut.pos ?? cut.position ?? cut.gap, items) }
@@ -811,9 +759,13 @@ function normSlotsSpec(spec) {
 export function normalizeDiagramSpec(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const spec = { ...raw };
-  const named = resolveDiagramLayout(spec.layout);
+  let named = resolveDiagramLayout(spec.layout);
+  // "timeline" was originally a horizontal flow alias.
+  if (named?.layout === 'timeline' && !spec.timeline && !spec.data && !spec.events) {
+    named = { layout: 'flow', direction: 'horizontal' };
+  }
   let layout = named?.layout || null;
-  if (!layout || !hasAnyField(spec, [...(LAYOUT_FIELDS[layout] || []), ...(LAYOUT_EXTRA_FIELDS[layout] || [])])) {
+  if (!layout || (!lessonLayouts.includes(layout) && !hasAnyField(spec, LAYOUT_FIELDS[layout]) && !hasAnyField(spec, LAYOUT_EXTRA_FIELDS[layout]))) {
     layout = inferDiagramLayout(spec) || layout;
   }
   if (!layout) return null;
@@ -830,6 +782,10 @@ export function normalizeDiagramSpec(raw) {
     if (steps) spec.steps = steps;
     else delete spec.steps;
   }
+  if (lessonLayouts.includes(layout)) {
+    if (layout === 'timeline' && !spec.timeline && spec.events) spec.timeline = spec.events;
+    return prepareLesson(spec);
+  }
   switch (layout) {
     case 'flow': return normFlowSpec(spec);
     case 'concept': return normConceptSpec(spec);
@@ -844,12 +800,13 @@ export function normalizeDiagramSpec(raw) {
  * 1. FLOW LAYOUT (Chains, Pipelines, Branches, Fan-in/Bowtie, Cycles)
  * ========================================================================== */
 function compileFlow(spec, { hasSteps = false, compactPanel = false } = {}) {
-  const nodes = (spec.nodes || []).slice(0, 12);
-  const edges = (spec.edges || []).slice(0, 20);
-  if (!nodes.length) return null;
+  const nodes = spec.nodes || [];
+  const edges = spec.edges || [];
+  if (!nodes.length || tooMany([nodes, ROOM.nodes], [edges, ROOM.edges])) return null;
 
   const byId = new Map(nodes.map((n, i) => [String(n.id ?? i), { ...n, _id: String(n.id ?? i), _idx: i }]));
   const ordered = [...byId.values()];
+  const indices = new Map(ordered.map(n => [n._id, n._idx]));
 
   // Build adjacency and detect ONLY true cycle back-edges via DFS (never misclassify
   // late-listed input sources like CO2 -> Calvin as back-edges!).
@@ -1226,9 +1183,11 @@ function compileFlow(spec, { hasSteps = false, compactPanel = false } = {}) {
       ly = Math.round((y1 + y2) / 2) - (Math.abs(y1 - y2) < 2 ? 12 : 0);
     }
 
-    edgeLines += `<g${stepAttr(e.step)}><path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}"${dash} marker-end="url(#${marker})"/></g>`;
+    const edge = edgeMark(indices, e._from, e._to);
+    edgeLines += `<g${stepAttr(e.step)}${edge}><path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}"${dash} marker-end="url(#${marker})"/></g>`;
     if (e.label) {
       pendingPills.push({
+        edge,
         label: e.label,
         lx,
         ly,
@@ -1254,22 +1213,22 @@ function compileFlow(spec, { hasSteps = false, compactPanel = false } = {}) {
       }
     }
   }
-  const edgeLabels = pendingPills.map(p => renderPillLabel(p.label, p.lx, p.ly, { tone: p.tone, fontSize: 11, maxWidth: 116, step: p.step })).join('');
+  const edgeLabels = pendingPills.map(p => renderPillLabel(p.label, p.lx, p.ly, { tone: p.tone, fontSize: 11, maxWidth: 116, step: p.step, edge: p.edge })).join('');
 
   const nodeSvg = ordered.map(n => {
     const p = pos.get(n._id);
-    return renderCardNode(p.x, p.y, p.w, p.h, n, { hasSteps });
+    return renderCardNode(p.x, p.y, p.w, p.h, n, { hasSteps, nodeIndex: n._idx });
   }).join('');
 
-  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers()}${edgeLines}${nodeSvg}${edgeLabels}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers(edgeLines)}${edgeLines}${nodeSvg}${edgeLabels}</svg>`;
 }
 
 /* ============================================================================
  * 2. SLOTS LAYOUT (Arrays, Slices, Memory Cells, Pointers, Linked Links)
  * ========================================================================== */
 function compileSlots(spec, { hasSteps = false } = {}) {
-  const rawItems = (spec.items || []).slice(0, 10);
-  if (!rawItems.length) return null;
+  const rawItems = spec.items || [];
+  if (!rawItems.length || tooMany([rawItems, ROOM.slots], ...['cuts', 'ranges', 'pointers', 'links'].map(key => [spec[key], ROOM.marks]))) return null;
   const items = rawItems.map((item, i) => (
     typeof item === 'string' || typeof item === 'number'
       ? { label: String(item), index: i }
@@ -1287,10 +1246,13 @@ function compileSlots(spec, { hasSteps = false } = {}) {
   ));
 
   const n = items.length;
-  const cuts = (spec.cuts || []).slice(0, 6);
-  const ranges = (spec.ranges || []).slice(0, 4);
-  const pointers = (spec.pointers || []).slice(0, 6);
-  const links = (spec.links || []).slice(0, 6);
+  const cuts = spec.cuts || [];
+  const ranges = (spec.ranges || []).map(r => {
+    const from = Math.max(0, Math.min(n, r.from ?? 0));
+    return { ...r, from, to: Math.max(from, Math.min(n, r.to ?? n)) };
+  });
+  const pointers = spec.pointers || [];
+  const links = spec.links || [];
   const altAxis = Array.isArray(spec.altAxis) ? spec.altAxis.slice(0, n) : [];
   const indexMode = spec.indexMode || (links.length ? 'none' : 'cell'); // 'gap' | 'cell' | 'none'
 
@@ -1301,14 +1263,19 @@ function compileSlots(spec, { hasSteps = false } = {}) {
   const maxAdjLinkW = adjacentLabeledLinks.length
     ? Math.max(...adjacentLabeledLinks.map(lk => measureTextWidth(lk.label, 11.5)))
     : 0;
+  const long = n > 10; // a long row stands closer together, so it still fits a page
+  const letters = n > 18 && !links.length && maxLabelW <= 14 && items.every(it => [...it.label].length === 1 && !it.sub);
   const gap = adjacentLabeledLinks.length
     ? Math.max(54, maxAdjLinkW + 24)
-    : (links.length ? 34 : 12);
-  const slotW = Math.max(70, Math.min(118, maxLabelW + 28));
+    : (links.length ? 34 : letters ? 4 : long ? 6 : 12);
+  const shortRow = !links.length && maxLabelW <= 28 && !items.some(item => item.sub);
+  const slotW = letters ? 20 : shortRow ? Math.max(long ? 34 : 40, maxLabelW + (long ? 12 : 16)) : Math.max(long ? 56 : 70, Math.min(118, maxLabelW + (long ? 16 : 28)));
   const slotH = Math.max(52, ...items.map(it => cardHeight(it, slotW, { min: 52, maxTitleLines: 2 })));
   const totalSlotsW = n * slotW + (n - 1) * gap;
-  const padX = 34;
-  const width = Math.max(460, totalSlotsW + padX * 2);
+  const endLabels = cuts.filter(c => (c.at <= 0 || c.at >= n) && c.label);
+  const padX = Math.max(34, Math.ceil(gap / 2) + 14,
+    ...endLabels.map(c => Math.ceil((gap + Math.min(116, measureTextWidth(c.label, 12))) / 2) + 10));
+  const width = Math.max(shortRow ? 300 : 460, totalSlotsW + padX * 2);
   const startX = Math.round((width - totalSlotsW) / 2);
 
   const hasArcLinks = links.some(lk => lk.arc || lk.curve === 'arc' || Number(lk.to) !== Number(lk.from) + 1);
@@ -1327,10 +1294,10 @@ function compileSlots(spec, { hasSteps = false } = {}) {
 
   // Top index ticks
   if (indexMode === 'gap') {
-    body += '<g font-size="11.5" font-weight="500" fill="var(--ink-3)" text-anchor="middle" dominant-baseline="central">';
+    body += '<g font-size="12.5" font-weight="600" fill="var(--ink-2)" text-anchor="middle" dominant-baseline="central">';
     for (let i = 0; i <= n; i++) {
       const gx = gapX(i);
-      body += `<text x="${gx}" y="${topY - 18}">${i}</text>`;
+      body += `<text x="${gx}" y="${topY - 22}">${i}</text>`;
       body += `<line x1="${gx}" y1="${topY - 9}" x2="${gx}" y2="${topY - 3}" stroke="var(--rule-strong)" stroke-width="1.2"/>`;
     }
     body += '</g>';
@@ -1346,17 +1313,17 @@ function compileSlots(spec, { hasSteps = false } = {}) {
   for (let i = 0; i < n; i++) {
     const it = items[i];
     const x = slotX(i);
-    body += renderCardNode(x, topY, slotW, slotH, it, { rx: 9, hasSteps, maxTitleLines: 2 });
+    body += renderCardNode(x, topY, slotW, slotH, it, { rx: letters ? 5 : 9, hasSteps, maxTitleLines: 2 });
   }
 
-  // Range highlight overlay ring so selected slots pop clearly without hiding text
+  // Outline just the selected cells. A zero-length slice has a boundary, no cell.
   for (const r of ranges) {
-    const from = Math.max(0, Math.min(n - 1, Number(r.from ?? 0)));
-    const to = Math.max(from + 1, Math.min(n, Number(r.to ?? n)));
+    const { from, to } = r;
+    if (from === to) continue;
     const t = toneOf(r.tone || 'accent');
     const rx1 = slotX(from) - 3;
     const rx2 = slotX(to - 1) + slotW + 3;
-    body += `<g${stepAttr(r.step)}><rect x="${rx1}" y="${topY - 3}" width="${rx2 - rx1}" height="${slotH + 6}" rx="12" fill="${t.stroke}" fill-opacity="0.10" stroke="${t.stroke}" stroke-width="1.6"/></g>`;
+    body += `<g${stepAttr(r.step)}><rect x="${rx1}" y="${topY - 3}" width="${rx2 - rx1}" height="${slotH + 6}" rx="12" fill="${t.stroke}" fill-opacity=".06" stroke="${t.stroke}" stroke-width="2"/></g>`;
   }
 
   // Links (e.g. linked list next arrows or bypass arcs)
@@ -1376,69 +1343,80 @@ function compileSlots(spec, { hasSteps = false } = {}) {
       if (lk.label) body += `<text x="${Math.round((x1 + x2) / 2)}" y="${cy - 12}" font-size="11.5" font-weight="600" fill="${color}" text-anchor="middle" paint-order="stroke" stroke="var(--sheet)" stroke-width="3">${esc(lk.label)}</text>`;
       body += '</g>';
     } else {
-      const x1 = slotCenterX(from);
-      const x2 = slotCenterX(to);
-      const archY = Math.max(14, topY - 40);
+      // Leave the index labels above the cells clear at both ends of the arc.
+      const inset = indexMode === 'cell' ? Math.sign(to - from) * Math.min(14, slotW / 4) : 0;
+      const x1 = slotCenterX(from) + inset;
+      const x2 = slotCenterX(to) - inset;
+      const archY = Math.max(14, topY - (hasTopAxis ? 68 : 40));
       body += `<g${stepAttr(lk.step)}><path d="M ${x1} ${topY} C ${x1} ${archY}, ${x2} ${archY}, ${x2} ${topY - 3}" fill="none" stroke="${color}" stroke-width="${sw}"${dash} marker-end="url(#${marker})"/>`;
       if (lk.label) body += renderPillLabel(lk.label, Math.round((x1 + x2) / 2), Math.round(0.25 * topY + 0.75 * archY), { tone: lk.tone || 'ok', fontSize: 11 });
       body += '</g>';
     }
   }
 
+  // Keep all leaders above the annotation rows. Reserve label space across
+  // steps so that neighboring cuts and pointers do not move or cover each other.
+  const labelTop = topY + slotH + 23;
+  const occupied = [];
+  let bottomY = cuts.length || pointers.length ? labelTop : topY + slotH;
+  function annotation(label, x, color) {
+    if (!label) return '';
+    const available = Math.min(116, 2 * (Math.min(x, width - x) - 8));
+    const lines = wrapText(label, available, 12, 6);
+    const half = Math.max(...lines.map(line => measureTextWidth(line, 12))) / 2 + 6;
+    let y = labelTop;
+    for (const box of occupied) {
+      if (Math.abs(x - box.x) < half + box.half) y = Math.max(y, box.bottom + 4);
+    }
+    const bottom = y + lines.length * 16;
+    occupied.push({ x, half, bottom });
+    bottomY = Math.max(bottomY, bottom);
+    return renderMultilineText(lines, x, (y + bottom) / 2, { fontSize: 12, lineHeight: 16, weight: '600', fill: color });
+  }
+
   // Cuts (vertical boundary fences at gap positions)
-  let bottomY = topY + slotH;
   for (const c of cuts) {
     const gx = gapX(Number(c.at ?? 0));
     const t = toneOf(c.tone || 'accent');
     const dash = c.dashed ? ' stroke-dasharray="5 3"' : '';
     const lineBottom = topY + slotH + 16;
     const focusStep = startStepNumber(c.step);
-    if (hasSteps && focusStep && focusStep > 1 && indexMode === 'gap') {
-      body += `<circle data-step="${focusStep}-${focusStep}" cx="${gx}" cy="${topY - 18}" r="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>`;
+    if (hasSteps && focusStep && indexMode === 'gap') {
+      body += `<circle data-step="${focusStep}-${focusStep}" cx="${gx}" cy="${topY - 22}" r="10.5" fill="none" stroke="${t.stroke}" stroke-width="1.7"/>`;
     }
     body += `<g${stepAttr(c.step)}>`;
     body += `<line x1="${gx}" y1="${topY - 8}" x2="${gx}" y2="${lineBottom}" stroke="${t.stroke}" stroke-width="2.4"${dash}/>`;
-    body += `<circle cx="${gx}" cy="${topY - 8}" r="4" fill="${t.stroke}"/>`;
-    if (c.label) {
-      body += `<text x="${gx}" y="${lineBottom + 13}" font-size="11.5" font-weight="600" fill="${t.text}" text-anchor="middle" dominant-baseline="central">${esc(c.label)}</text>`;
-      bottomY = Math.max(bottomY, lineBottom + 24);
-    } else {
-      bottomY = Math.max(bottomY, lineBottom + 6);
-    }
+    body += `<circle cx="${gx}" cy="${topY - 7}" r="3.2" fill="${t.stroke}"/>`;
+    body += annotation(c.label, gx, t.text);
     body += '</g>';
   }
 
   // Pointers under specific slots
-  if (pointers.length) {
-    const pTop = bottomY + 8;
-    for (const p of pointers) {
-      const idx = Math.max(0, Math.min(n - 1, Number(p.at ?? 0)));
-      const cx = slotCenterX(idx);
-      const t = toneOf(p.tone || 'accent');
-      const marker = markerIdFor(p.tone || 'accent');
-      body += `<g${stepAttr(p.step)}>`;
-      body += `<line x1="${cx}" y1="${pTop + 14}" x2="${cx}" y2="${topY + slotH + 4}" stroke="${t.stroke}" stroke-width="1.6" marker-end="url(#${marker})"/>`;
-      if (p.label) {
-        body += `<text x="${cx}" y="${pTop + 26}" font-size="11.5" font-weight="600" fill="${t.text}" text-anchor="middle" dominant-baseline="central">${esc(p.label)}</text>`;
-      }
-      body += '</g>';
-    }
-    bottomY = pTop + 36;
+  for (const p of pointers) {
+    const cx = slotCenterX(Math.max(0, Math.min(n - 1, p.at)));
+    const t = toneOf(p.tone || 'info');
+    const marker = markerIdFor(p.tone || 'info');
+    body += `<g${stepAttr(p.step)}><line x1="${cx}" y1="${labelTop - 4}" x2="${cx}" y2="${topY + slotH + 5}" stroke="${t.stroke}" stroke-width="1.8" marker-end="url(#${marker})"/>`;
+    body += annotation(p.label, cx, t.text);
+    body += '</g>';
   }
 
   // Range bracket + summary pill below slots
   for (const r of ranges) {
-    const from = Math.max(0, Math.min(n, Number(r.from ?? 0)));
-    const to = Math.max(from + 1, Math.min(n, Number(r.to ?? n)));
+    const { from, to } = r;
     const t = toneOf(r.tone || 'accent');
-    const x1 = indexMode === 'gap' ? gapX(from) : slotX(from);
-    const x2 = indexMode === 'gap' ? gapX(to) : slotX(to - 1) + slotW;
+    const x1 = indexMode === 'gap' || from === to ? gapX(from) : slotX(from);
+    const x2 = indexMode === 'gap' || from === to ? gapX(to) : slotX(to - 1) + slotW;
     const by = bottomY + 10;
     body += `<g${stepAttr(r.step)}>`;
-    body += `<path d="M ${x1} ${by} V ${by + 7} H ${x2} V ${by}" fill="none" stroke="${t.stroke}" stroke-width="1.6"/>`;
-    if (r.label) {
-      body += renderPillLabel(r.label, Math.round((x1 + x2) / 2), by + 23, { tone: r.tone || 'accent', fontSize: 12 });
-      bottomY = by + 38;
+    body += from === to
+      ? `<circle cx="${x1}" cy="${by + 3}" r="3.5" fill="none" stroke="${t.stroke}" stroke-width="1.6"/>`
+      : `<path d="M ${x1} ${by} V ${by + 7} H ${x2} V ${by}" fill="none" stroke="${t.stroke}" stroke-width="1.8"/>`;
+    const pill = pillBoxOf(r.label, { fontSize: 12 });
+    if (pill) {
+      const cx = Math.max(pill.w / 2 + 6, Math.min(width - pill.w / 2 - 6, Math.round((x1 + x2) / 2)));
+      body += renderPillLabel(r.label, cx, by + 13 + pill.h / 2, { tone: r.tone || 'accent', fontSize: 12 });
+      bottomY = by + 17 + pill.h;
     } else {
       bottomY = by + 14;
     }
@@ -1450,7 +1428,7 @@ function compileSlots(spec, { hasSteps = false } = {}) {
     const ay = bottomY + 20;
     body += `<line x1="${startX + totalSlotsW + 8}" y1="${ay}" x2="${startX - 8}" y2="${ay}" stroke="var(--accent)" stroke-width="1.35" stroke-opacity="0.72" marker-end="url(#m-accent)"/>`;
     for (let i = 0; i < altAxis.length; i++) {
-      const cx = slotCenterX(i);
+      const cx = indexMode === 'gap' ? gapX(i) : slotCenterX(i);
       body += `<line x1="${cx}" y1="${ay - 6}" x2="${cx}" y2="${ay}" stroke="var(--accent)" stroke-opacity="0.55" stroke-width="1.2"/>`;
       body += `<text x="${cx}" y="${ay + 15}" font-size="11.5" font-weight="600" fill="var(--accent-text)" text-anchor="middle" dominant-baseline="central">${esc(altAxis[i])}</text>`;
     }
@@ -1458,7 +1436,7 @@ function compileSlots(spec, { hasSteps = false } = {}) {
   }
 
   const height = Math.max(132, bottomY + 18);
-  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers()}${body}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers(body)}${body}</svg>`;
 }
 
 /* ============================================================================
@@ -1476,14 +1454,15 @@ function inferSequenceTone(m, x1, x2, isLast) {
 }
 
 function compileSequence(spec, { hasSteps = false } = {}) {
-  const actors = (spec.actors || []).slice(0, 5);
-  const messages = (spec.messages || []).slice(0, 12);
-  if (actors.length < 2 || !messages.length) return null;
+  const actors = spec.actors || [];
+  const messages = spec.messages || [];
+  if (actors.length < 2 || !messages.length || tooMany([actors, ROOM.actors], [messages, ROOM.messages])) return null;
 
   const count = actors.length;
   const hasNotes = messages.some(m => m.note);
   const widest = Math.max(...actors.map(a => measureTextWidth(a.label, 13)));
-  const actorW = Math.max(96, Math.min(count >= 4 ? 112 : 132, widest + 28));
+  const shortNames = count <= 3 && widest <= 48 && !actors.some(a => a.sub) && !messages.some(m => m.from === m.to);
+  const actorW = Math.max(shortNames ? 70 : 96, Math.min(count >= 4 ? 112 : 132, widest + 28));
   const actorH = Math.max(
     actors.some(a => a.sub) ? 46 : 36,
     ...actors.map(a => {
@@ -1494,7 +1473,7 @@ function compileSequence(spec, { hasSteps = false } = {}) {
 
   // Lanes are spaced so most message labels fit on one line; past the cap they wrap to two.
   const actorIndex = new Map(actors.map((a, i) => [String(a.id ?? i), i]));
-  const baseGap = [0, 0, 176, 138, 118, 108][count];
+  const baseGap = shortNames ? (count === 3 ? 95 : 154) : [0, 0, 176, 138, 118, 108][count];
   const maxGap = [0, 0, 260, 190, 160, 132][count];
   let needGap = 0;
   for (const m of messages) {
@@ -1508,14 +1487,16 @@ function compileSequence(spec, { hasSteps = false } = {}) {
   const laneSpan = (count - 1) * actorGap + actorW;
   const noteColW = hasNotes ? (count >= 4 ? 184 : 210) : 0;
   const dividerX = leftPad + laneSpan + 18;
-  const width = Math.max(460, leftPad + laneSpan + (hasNotes ? noteColW + 34 : leftPad));
+  const width = Math.max(shortNames ? 320 : 460, leftPad + laneSpan + (hasNotes ? noteColW + 34 : leftPad));
   const actorStart = hasNotes ? leftPad : Math.round((width - laneSpan) / 2);
-  const labelRight = hasNotes ? dividerX - 10 : width - 14;
+  const labelRight = hasNotes ? dividerX - 14 : width - 14;
+  // Keep row numbers next to the messages when narrow panes move notes below.
+  const orderX = 16;
 
   const actorX = new Map();
   actors.forEach((a, i) => actorX.set(String(a.id ?? i), Math.round(actorStart + i * actorGap + actorW / 2)));
 
-  const rows = messages.map(m => {
+  const rows = messages.map((m, index) => {
     const x1 = actorX.get(String(m.from ?? ''));
     const x2 = actorX.get(String(m.to ?? ''));
     if (x1 === undefined || x2 === undefined) return null;
@@ -1523,11 +1504,18 @@ function compileSequence(spec, { hasSteps = false } = {}) {
     const labelLines = !m.label ? [] : self
       ? (measureTextWidth(m.label, 11.5) > 168 ? ['', ''] : [''])
       : wrapText(m.label, Math.max(84, Math.abs(x2 - x1) - 16), 11.5, 2);
-    const noteLines = m.note && hasNotes ? wrapText(m.note, noteColW - 14, 12, 3) : [];
+    const noteLines = m.note && hasNotes ? wrapText(m.note, noteColW - 22, 12, 3) : [];
+    // A plain ordinal is already represented on the reading rail. Preserve
+    // badges anchored to a specific actor and all non-ordinal content.
+    const badge = typeof m.badge === 'object' && m.badge ? m.badge : { text: textOf(m.badge) };
+    const ordinal = String(badge.text ?? badge.label) === String(index + 1);
+    const showBadge = m.badge != null && (!ordinal || badge.actor != null || badge.tone);
+    const badgeOffset = self ? 34 : 22;
     return {
-      m, x1, x2, self, labelLines, noteLines,
-      above: Math.max(labelLines.length * 14 + 14, noteLines.length * 8.25 + 6),
-      below: Math.max(m.badge ? 32 : (self ? 18 : 12), noteLines.length * 8.25 + 4),
+      m, x1, x2, self, labelLines, noteLines, badge: showBadge ? badge : null, badgeOffset,
+      showNumber: !ordinal || !showBadge,
+      above: Math.max(labelLines.length * 14 + (self ? 18 : 14), noteLines.length * 8.25 + 6),
+      below: Math.max(showBadge ? badgeOffset + 18 : (self ? 18 : 14), noteLines.length * 8.25 + 6),
     };
   }).filter(Boolean);
   if (!rows.length) return null;
@@ -1548,8 +1536,8 @@ function compileSequence(spec, { hasSteps = false } = {}) {
     const cx = actorX.get(String(a.id ?? ''));
     body += `<line x1="${cx}" y1="${top}" x2="${cx}" y2="${endY}" stroke="var(--rule-strong)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
   }
-  if (hasNotes) {
-    body += `<line x1="${dividerX}" y1="22" x2="${dividerX}" y2="${endY}" stroke="var(--rule)" stroke-width="1"/>`;
+  if (rows.length > 1) {
+    body += `<path d="M${orderX} ${rows[0].y}V${last.y}" fill="none" stroke="var(--rule-strong)"/>`;
   }
   // Actor headers
   actors.forEach((a, i) => {
@@ -1558,7 +1546,8 @@ function compileSequence(spec, { hasSteps = false } = {}) {
     body += renderCardNode(Math.round(cx - actorW / 2), 20, actorW, actorH, { label: a.label, sub: a.sub, tone: a.tone || defaultActorTone }, { rx: 9 });
   });
 
-  // Messages
+  // Shared text attributes keep dense, fully annotated SVGs below the byte cap.
+  body += '<g font-size="11.5" font-weight="600" text-anchor="middle">';
   rows.forEach((row, i) => {
     const { m, x1, x2, self } = row;
     const rowY = row.y;
@@ -1568,23 +1557,22 @@ function compileSequence(spec, { hasSteps = false } = {}) {
     const marker = markerIdFor(toneKey);
     const dash = m.dashed ? ' stroke-dasharray="5 3.5"' : '';
     const stepNum = hasSteps ? startStepNumber(m.step) : null;
-    const sAttr = stepNum ? ` data-step="${stepNum}"` : '';
+    const sAttr = stepNum ? stepAttr(m.step) : '';
 
     if (stepNum) {
-      const left = Math.min(x1, x2) - 10;
-      const boxW = Math.max(80, Math.abs(x2 - x1) + 20 + (self ? 40 : 0));
-      const boxTop = rowY - (self ? 18 + row.labelLines.length * 12 : row.labelLines.length * 14 + 10);
-      const boxBottom = rowY + (self ? 18 : 13);
-      body += `<rect data-step="${stepNum}-${stepNum}" x="${left}" y="${boxTop}" width="${boxW}" height="${boxBottom - boxTop}" rx="9" fill="var(--accent-soft)" fill-opacity="0.58" stroke="none"/>`;
+      body += `<rect data-step="${stepNum}-${stepNum}" x="6" y="${rowY - row.above}" width="${width - 12}" height="${row.above + row.below}" rx="9" fill="${t.fill}" fill-opacity=".76"/>`;
     }
 
     body += `<g${sAttr}>`;
+    if (row.showNumber) {
+      body += `<circle cx="${orderX}" cy="${rowY}" r="10" fill="var(--sheet)" stroke="${t.stroke}"/><text x="${orderX}" y="${rowY + 4}" fill="${t.text}">${i + 1}</text>`;
+    }
     if (self) {
       body += `<path d="M ${x1} ${rowY - 6} H ${x1 + 42} V ${rowY + 12} H ${x1 + 4}" fill="none" stroke="${t.stroke}" stroke-width="1.8"${dash} marker-end="url(#${marker})"/>`;
       if (m.label) {
         const pillW = Math.min(180, Math.max(40, measureTextWidth(m.label, 11.5) + 16));
         const pillCx = Math.max(leftPad + Math.round(pillW / 2), Math.min(labelRight - 2 - Math.round(pillW / 2), x1 + 44));
-        body += renderPillLabel(m.label, pillCx, rowY - 16 - (row.labelLines.length > 1 ? 6 : 0), { tone: toneKey, fontSize: 11.5, maxWidth: 168 });
+        body += renderPillLabel(m.label, pillCx, rowY - 19 - (row.labelLines.length > 1 ? 6 : 0), { tone: toneKey, fontSize: 11.5, maxWidth: 168 });
       }
     } else {
       const dir = x2 > x1 ? 1 : -1;
@@ -1597,23 +1585,28 @@ function compileSequence(spec, { hasSteps = false } = {}) {
         const rawMidX = Math.round((x1 + x2) / 2);
         const midX = Math.max(14 + Math.round(lblW / 2), Math.min(labelRight - Math.round(lblW / 2), rawMidX));
         const firstY = rowY - 11 - (row.labelLines.length - 1) * 14;
-        const attrs = `x="${midX}" y="${firstY}" font-size="11.5" font-weight="600" fill="${t.text}" text-anchor="middle" paint-order="stroke" stroke="var(--sheet)" stroke-width="4"`;
+        const attrs = `x="${midX}" y="${firstY}" fill="${t.text}" paint-order="stroke" stroke="var(--sheet)" stroke-width="4"`;
         body += row.labelLines.length === 1
           ? `<text ${attrs}>${esc(row.labelLines[0])}</text>`
           : `<text ${attrs}>${row.labelLines.map((l, li) => `<tspan x="${midX}" dy="${li === 0 ? 0 : 14}">${esc(l)}</tspan>`).join('')}</text>`;
       }
     }
-    if (m.badge) {
-      const badge = typeof m.badge === 'object' && m.badge ? m.badge : { text: textOf(m.badge) };
-      const bx = actorX.get(String(badge.actor ?? m.to)) ?? x2;
-      body += renderPillLabel(badge.text ?? badge.label, bx, rowY + 20, { tone: badge.tone || toneKey, fontSize: 10.5 });
+    if (row.badge) {
+      const badge = row.badge;
+      const actor = actorX.get(String(badge.actor ?? m.to)) ?? x2;
+      const style = { tone: badge.tone || toneKey, fontSize: 10.5, maxWidth: 100 };
+      const text = badge.text ?? badge.label;
+      const half = (pillBoxOf(text, style)?.w || 0) / 2;
+      const bx = Math.max((hasNotes ? 6 : orderX + 14) + half, Math.min(labelRight - half, actor));
+      body += renderPillLabel(text, bx, rowY + row.badgeOffset, style);
     }
     if (row.noteLines.length) {
       const sayAttr = stepNum ? ` data-say="${stepNum}"` : '';
-      body += `<g${sayAttr}>`;
-      body += renderMultilineText(row.noteLines, dividerX + 16, rowY - 2, {
+      body += `<g${sayAttr} data-vr="${i + 1}">`;
+      body += renderMultilineText(row.noteLines, dividerX + 19, rowY, {
         fontSize: 12,
         lineHeight: 16.5,
+        weight: '400',
         fill: 'var(--ink-2)',
         anchor: 'start',
       });
@@ -1621,8 +1614,10 @@ function compileSequence(spec, { hasSteps = false } = {}) {
     }
     body += '</g>';
   });
+  body += '</g>';
 
-  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers()}${body}</svg>`;
+  const lanes = hasNotes ? ` data-vw="${dividerX + 15}"` : '';
+  return `<svg viewBox="0 0 ${width} ${height}"${lanes} xmlns="http://www.w3.org/2000/svg">${sharedMarkers(body)}${body}</svg>`;
 }
 
 /* ============================================================================
@@ -1638,7 +1633,7 @@ function compileNestedLayers(layers) {
     Math.min(390, measureTextWidth(last.sub || '', 11.5) + 48)
   )));
   const innerTitle = wrapText(last.label, innerW - 32, 13.5, 2);
-  const innerSub = last.sub ? wrapText(last.sub, innerW - 32, 11.5, 2) : [];
+  const innerSub = last.sub ? wrapText(last.sub, innerW - 32, 11.5, 4) : [];
   const innerH = Math.max(58, 28 + innerTitle.length * 18 + (innerSub.length ? innerSub.length * 16 + 8 : 0));
   const totalW = innerW + (layers.length - 1) * padX * 2;
 
@@ -1648,7 +1643,7 @@ function compileNestedLayers(layers) {
     const label = wrapText(layer.label, w - 32, 12.5, 1)[0] || '';
     if (!layer.sub) return { h: 34, label, sub: [], inline: true };
     if (measureTextWidth(label, 12.5) + measureTextWidth(layer.sub, 11.2) + 48 <= w) return { h: 36, label, sub: [layer.sub], inline: true };
-    const sub = wrapText(layer.sub, w - 32, 11.2, 2);
+    const sub = wrapText(layer.sub, w - 32, 11.2, 4);
     return { h: 36 + sub.length * 15, label, sub, inline: false };
   });
 
@@ -1692,17 +1687,21 @@ function compileNestedLayers(layers) {
     body += '</g>';
     topOffset += bands[idx].h;
   });
-  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers()}${body}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers(body)}${body}</svg>`;
 }
 
 function compileLayers(spec, { hasSteps = false } = {}) {
-  const layers = (spec.layers || []).filter(layer => layer && layer.label).slice(0, 6);
-  if (!layers.length) return null;
-  if (spec.variant === 'nested') return compileNestedLayers(layers);
+  const layers = (spec.layers || []).filter(layer => layer && layer.label);
+  if (!layers.length || tooMany([layers, ROOM.layers], ...layers.map(layer => [layer.parts, ROOM.parts]))) return null;
+  const many = layers.length > 7; // a tall stack stands closer together
+  if (spec.variant === 'nested') return compileNestedLayers(layers.map(layer => {
+    const held = (Array.isArray(layer.parts) ? layer.parts : []).map(p => (typeof p === 'string' ? p : String(p?.text ?? p?.label ?? ''))).filter(Boolean);
+    return held.length ? { ...layer, sub: [layer.sub, held.join(' · ')].filter(Boolean).join('：') } : layer;
+  }));
 
   // Stack variant: horizontal bands (e.g. OSI encapsulation, system architecture),
   // widened for many parts and wrapped where a part is still too narrow.
-  const partsOf = layer => (Array.isArray(layer.parts) ? layer.parts : []).slice(0, 6)
+  const partsOf = layer => (Array.isArray(layer.parts) ? layer.parts : [])
     .map(p => (typeof p === 'string' ? { label: p } : { ...p, label: String(p?.text ?? p?.label ?? '') }))
     .filter(p => p.label);
   const partMinW = p => Math.max(54, measureTextWidth(p.label, 12) + 22);
@@ -1715,7 +1714,7 @@ function compileLayers(spec, { hasSteps = false } = {}) {
   const bandX = 30;
   const width = bandW + bandX * 2;
   const cx = Math.round(bandX + bandW / 2);
-  const gapY = spec.arrows === false ? 12 : 24;
+  const gapY = spec.arrows === false ? (many ? 8 : 12) : many ? 16 : 24;
   let curY = 20;
   let body = '';
 
@@ -1777,7 +1776,7 @@ function compileLayers(spec, { hasSteps = false } = {}) {
       const subLines = layer.sub ? wrapText(layer.sub, bandW - 40, 11.5, 2) : [];
       const titleH = titleLines.length * 17;
       const subH = subLines.length ? subLines.length * 15.5 + 6 : 0;
-      h = Math.max(44, Math.ceil(20 + titleH + subH));
+      h = Math.max(many ? 34 : 44, Math.ceil((many ? 14 : 20) + titleH + subH));
       const startY = curY + (h - titleH - subH) / 2;
       inner += renderMultilineText(titleLines, cx, Math.round((startY + titleH / 2) * 10) / 10, { fontSize: 13.5, lineHeight: 17, fill: t.text, weight: '600' });
       if (subLines.length) {
@@ -1800,7 +1799,7 @@ function compileLayers(spec, { hasSteps = false } = {}) {
   });
 
   const height = curY - gapY + 20;
-  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers()}${body}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers(body)}${body}</svg>`;
 }
 
 /* ============================================================================
@@ -1892,8 +1891,9 @@ function orderOuterRing(rawOuter, edges, cid, idOf) {
 
 function compileConcept(spec, opts = {}) {
   const { hasSteps = false } = opts;
-  const groups = (Array.isArray(spec.groups) ? spec.groups : []).filter(g => g && typeof g === 'object').slice(0, 6);
-  const edges = (spec.edges || []).slice(0, 20);
+  const groups = (Array.isArray(spec.groups) ? spec.groups : []).filter(g => g && typeof g === 'object');
+  const edges = spec.edges || [];
+  if (tooMany([groups, ROOM.groups], [edges, ROOM.edges], [spec.nodes, ROOM.concepts], ...groups.map(g => [g.nodes, ROOM.members]))) return null;
   const pos = new Map();
   let bgSvg = '';
   let nodeSvg = '';
@@ -1904,7 +1904,7 @@ function compileConcept(spec, opts = {}) {
 
   if (groups.length) {
     // Semantic zones (e.g. Call Stack vs Heap): one row up to three, then a grid.
-    const zones = groups.map(g => ({ g, nodes: (Array.isArray(g.nodes) ? g.nodes : Array.isArray(g.items) ? g.items : []).slice(0, 6) }));
+    const zones = groups.map(g => ({ g, nodes: (Array.isArray(g.nodes) ? g.nodes : Array.isArray(g.items) ? g.items : []) }));
     const nodeZone = new Map();
     zones.forEach((z, zi) => z.nodes.forEach((n, ni) => nodeZone.set(String(n.id ?? `${z.g.id || 'g'}-${ni}`), zi)));
     const crossLabelW = Math.max(0, ...edges
@@ -1954,8 +1954,9 @@ function compileConcept(spec, opts = {}) {
       });
     });
 
-    for (const [, p] of pos) {
-      nodeSvg += renderCardNode(p.x, p.y, p.w, p.h, p.node, { rx: 9, hasSteps });
+    const indices = new Map([...pos.keys()].map((id, i) => [id, i]));
+    for (const [id, p] of pos) {
+      nodeSvg += renderCardNode(p.x, p.y, p.w, p.h, p.node, { rx: 9, hasSteps, nodeIndex: indices.get(id) });
     }
 
     const pendingPills = [];
@@ -1995,10 +1996,12 @@ function compileConcept(spec, opts = {}) {
       const color = strokeColorFor(e.tone, 'var(--accent)');
       const marker = markerIdFor(e.tone, 'm-accent');
       const dash = e.dashed ? ' stroke-dasharray="5 3.5"' : '';
-      edgeLines += `<g${stepAttr(e.step)}><path d="${d}" fill="none" stroke="${color}" stroke-width="1.7"${dash} marker-end="url(#${marker})"/></g>`;
+      const edge = edgeMark(indices, e.from, e.to);
+      edgeLines += `<g${stepAttr(e.step)}${edge}><path d="${d}" fill="none" stroke="${color}" stroke-width="1.7"${dash} marker-end="url(#${marker})"/></g>`;
       if (e.label) {
         const pb = pillBoxOf(e.label, { fontSize: 11 });
         pendingPills.push({
+          edge,
           label: e.label,
           cx: Math.round((x1 + x2) / 2),
           cy: Math.round((y1 + y2) / 2) - (isHorizontal ? 10 : 0),
@@ -2030,14 +2033,15 @@ function compileConcept(spec, opts = {}) {
         }
       }
     }
-    edgeLabels = pendingPills.map(p => renderPillLabel(p.label, p.cx, p.cy, { tone: p.tone, fontSize: 11, step: p.step })).join('');
-    return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers()}${bgSvg}${edgeLines}${nodeSvg}${edgeLabels}</svg>`;
+    edgeLabels = pendingPills.map(p => renderPillLabel(p.label, p.cx, p.cy, { tone: p.tone, fontSize: 11, step: p.step, edge: p.edge })).join('');
+    return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers(edgeLines)}${bgSvg}${edgeLines}${nodeSvg}${edgeLabels}</svg>`;
   }
 
   // Hub-and-spoke web around the emphasized or best-connected node.
-  const nodes = (spec.nodes || []).slice(0, 10);
+  const nodes = spec.nodes || [];
   if (!nodes.length) return null;
   const idOf = n => String(n.id ?? nodes.indexOf(n));
+  const indices = new Map(nodes.map((n, i) => [idOf(n), i]));
   const degree = new Map(nodes.map(n => [idOf(n), 0]));
   for (const e of edges) {
     for (const end of [String(e.from ?? ''), String(e.to ?? '')]) if (degree.has(end)) degree.set(end, degree.get(end) + 1);
@@ -2196,7 +2200,7 @@ function compileConcept(spec, opts = {}) {
       const pb = pillBoxOf(e.label, { fontSize: 11 });
       const cx = Math.round(geom.midX);
       const cy = Math.round(geom.midY);
-      const pill = { label: e.label, cx, cy, x: cx - pb.w / 2, y: cy - pb.h / 2, w: pb.w, h: pb.h, tone: e.tone || 'neutral', step: e.step };
+      const pill = { edge: edgeMark(indices, e.from, e.to), label: e.label, cx, cy, x: cx - pb.w / 2, y: cy - pb.h / 2, w: pb.w, h: pb.h, tone: e.tone || 'neutral', step: e.step };
       placedPills.push(pill);
     }
   }
@@ -2306,7 +2310,7 @@ function compileConcept(spec, opts = {}) {
     if (e.label) {
       const cx = Math.round(apexX);
       const cy = Math.round(apexY);
-      placedPills.push({ label: e.label, cx, cy, x: cx - pb.w / 2, y: cy - pb.h / 2, w: pb.w, h: pb.h, tone: e.tone || 'neutral', step: e.step });
+      placedPills.push({ edge: edgeMark(indices, e.from, e.to), label: e.label, cx, cy, x: cx - pb.w / 2, y: cy - pb.h / 2, w: pb.w, h: pb.h, tone: e.tone || 'neutral', step: e.step });
     }
   }
 
@@ -2326,7 +2330,7 @@ function compileConcept(spec, opts = {}) {
   const oy = padY - minY;
 
   for (const b of boxes) {
-    nodeSvg += renderCardNode(Math.round(b.x + ox), Math.round(b.y + oy), b.w, b.h, b.node, { rx: 9, hasSteps });
+    nodeSvg += renderCardNode(Math.round(b.x + ox), Math.round(b.y + oy), b.w, b.h, b.node, { rx: 9, hasSteps, nodeIndex: indices.get(b.id) });
   }
   const fmt = n => Math.round((n) * 10) / 10;
   for (const item of routedEdges) {
@@ -2345,13 +2349,13 @@ function compileConcept(spec, opts = {}) {
     const color = strokeColorFor(e.tone, 'var(--accent)');
     const marker = markerIdFor(e.tone, 'm-accent');
     const dash = e.dashed ? ' stroke-dasharray="5 3.5"' : '';
-    edgeLines += `<g${stepAttr(e.step)}><path d="${d}" fill="none" stroke="${color}" stroke-width="1.7"${dash} marker-end="url(#${marker})"/></g>`;
+    edgeLines += `<g${stepAttr(e.step)}${edgeMark(indices, e.from, e.to)}><path d="${d}" fill="none" stroke="${color}" stroke-width="1.7"${dash} marker-end="url(#${marker})"/></g>`;
   }
   for (const p of placedPills) {
-    edgeLabels += renderPillLabel(p.label, Math.round(p.cx + ox), Math.round(p.cy + oy), { tone: p.tone, fontSize: 11, step: p.step });
+    edgeLabels += renderPillLabel(p.label, Math.round(p.cx + ox), Math.round(p.cy + oy), { tone: p.tone, fontSize: 11, step: p.step, edge: p.edge });
   }
 
-  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers()}${bgSvg}${edgeLines}${nodeSvg}${edgeLabels}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${sharedMarkers(edgeLines)}${bgSvg}${edgeLines}${nodeSvg}${edgeLabels}</svg>`;
 }
 
 const spreadStep = (index, total, stepCount) => Math.min(stepCount, Math.floor((index * stepCount) / Math.max(1, total)) + 1);
@@ -2412,8 +2416,15 @@ function autoDistributeSteps(spec) {
  * dropped when there is no walkthrough. Returns `null` when nothing drawable remains.
  */
 export function compileDiagramSvg(rawSpec, options = {}) {
+  return compileDiagram(rawSpec, options)?.svg ?? null;
+}
+
+// Keep the validated structure with its output. Walkthrough labels, bookmarks
+// and the renderer must all refer to the exact same normalization pass.
+export function compileDiagram(rawSpec, options = {}) {
   const normalized = normalizeDiagramSpec(rawSpec);
   if (!normalized) return null;
+  if (options.compactPanel) delete normalized.steps;
   const spec = autoDistributeSteps(normalized);
   const stepCount = Array.isArray(spec.steps) ? spec.steps.length : 0;
   const hasSteps = stepCount >= 2;
@@ -2425,15 +2436,24 @@ export function compileDiagramSvg(rawSpec, options = {}) {
     case 'sequence': svg = compileSequence(spec, opts); break;
     case 'layers': svg = compileLayers(spec, opts); break;
     case 'concept': svg = compileConcept(spec, opts); break;
-    default: svg = null;
+    default: svg = compileLesson(spec, stepCount);
   }
-  return svg ? clampSvgStepMarks(svg, hasSteps ? stepCount : 0) : null;
+  if (!svg) return null;
+  if (svg.includes('data-step=') || svg.includes('data-say=')) {
+    svg = clampSvgStepMarks(svg, hasSteps ? stepCount : 0);
+  }
+  // A near-limit diagram should still render without optional interaction hints.
+  if (svg.length * 3 > MAX_SVG_BYTES && new TextEncoder().encode(svg).length > MAX_SVG_BYTES) {
+    svg = svg.replace(/ data-v[nerw]="[\d.-]+"/g, '');
+  }
+  return { spec, svg };
 }
 
 const STEP_LABEL_KEYS = ['label', 'title', 'name', 'heading', 'head'];
 const STEP_SAY_KEYS = ['say', 'text', 'caption', 'desc', 'description', 'content', 'explain', 'explanation', 'narration', 'note', 'body', 'message'];
 const STEP_DETAIL_KEYS = ['detail', 'details', 'more', 'extra', 'why'];
-const STEP_NUMBER = /^\s*(?:(?:step|步骤)\s*\d{1,2}\s*[:：.、)）-]?|第\s*[一二三四五六七八九十\d]{1,3}\s*步\s*[:：,，.、]?|[(（]?\d{1,2}[.)、:：）](?!\d)|[①-⑳])\s*(?=\S)/i;
+// Only strip a separated list prefix. “第五步的误差” is part of the explanation.
+const STEP_NUMBER = /^\s*(?:(?:step|步骤)\s*\d{1,2}(?:\s*[:：.、)）-]|\s+)|第\s*[一二三四五六七八九十\d]{1,3}\s*步(?:\s*[:：,，.、]|\s+)|[(（]?\d{1,2}[.)、:：）](?!\d)|[①-⑳])\s*(?=\S)/i;
 
 /**
  * Normalize walkthrough steps from string arrays (`["第一步", "第二步"]`),
@@ -2442,6 +2462,7 @@ const STEP_NUMBER = /^\s*(?:(?:step|步骤)\s*\d{1,2}\s*[:：.、)）-]?|第\s*[
  * dropped (the reader shows its own), entries without text are skipped and at
  * most 12 steps are kept. Returns null when no step has text.
  */
+const MOST_STEPS = 12;
 export function normalizeDiagramSteps(rawSteps) {
   let list = rawSteps;
   if (typeof list === 'string') list = list.split(/\r?\n+/);
@@ -2450,7 +2471,6 @@ export function normalizeDiagramSteps(rawSteps) {
   const clip = (value, max) => (value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value);
   const out = [];
   for (const item of list) {
-    if (out.length >= 12) break;
     let label = '';
     let say = '';
     let detail = '';
@@ -2474,6 +2494,11 @@ export function normalizeDiagramSteps(rawSteps) {
       ...(detail ? { detail } : {}),
       ...(!say && !detail && label ? { say: label } : {}),
     });
+  }
+  // Beyond what anybody clicks through, the rest is told together at the end.
+  if (out.length > MOST_STEPS) {
+    const rest = out.splice(MOST_STEPS - 1);
+    out.push({ ...rest[0], detail: clip(rest.slice(1).map(step => step.say || step.label).join(' '), 1200) });
   }
   return out.length ? out : null;
 }

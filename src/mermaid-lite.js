@@ -8,11 +8,16 @@
  * card style as every other teaching visual. Anything outside the subset
  * returns null and the fence stays code.
  *
+ * Everything in the source is kept. Subgraphs, and conversations with branches,
+ * loops or many messages, come back as a spec for the drawing engine; what is
+ * too large for any picture stays code rather than losing its tail.
+ *
  * Pure functions, no DOM.
  */
 
-const MAX_NODES = 12;
-const MAX_EDGES = 20;
+const MAX_NODES = 48;
+const MAX_EDGES = 90;
+// What the native sequence layout holds; the engine draws longer conversations.
 const MAX_ACTORS = 5;
 const MAX_MESSAGES = 12;
 
@@ -58,6 +63,13 @@ function readNode(src) {
     tone = shapeTone;
     rest = inner.slice(end + close.length);
     break;
+  }
+  // `A@{ shape: diam, label: "Ready?" }`
+  const about = /^@\{([^}]*)\}/.exec(rest);
+  if (about) {
+    label = cleanLabel(/\blabel\s*:\s*("[^"]*"|[^,]+)/.exec(about[1])?.[1]);
+    if (/\bshape\s*:\s*"?(?:diam|decision|question|rhombus)/.test(about[1])) tone = 'warn';
+    rest = rest.slice(about[0].length);
   }
   // `:::className` styling suffix.
   rest = rest.replace(/^:::[\w-]+/, '');
@@ -108,22 +120,34 @@ function flowchartToSpec(lines, header) {
   const dir = (/^(?:graph|flowchart)\s+(\w+)/i.exec(header)?.[1] || 'TD').toUpperCase();
   const nodes = new Map();
   const edges = [];
+  const titles = new Map(); // subgraph id → title
+  const inside = [];
   const touch = node => {
     const existing = nodes.get(node.id);
+    // A node belongs to the subgraph that mentions it first.
+    if (existing && inside.length && !existing.group && !edges.some(e => e.from === node.id || e.to === node.id)) existing.group = inside.at(-1);
     if (existing) {
       if (node.label && (!existing.label || existing.label === existing.id)) existing.label = node.label;
       if (node.tone && !existing.tone) existing.tone = node.tone;
       return existing;
     }
-    if (nodes.size >= MAX_NODES) return null;
-    const created = { id: node.id, label: node.label || node.id, ...(node.tone ? { tone: node.tone } : {}) };
+    const created = { id: node.id, label: node.label || node.id, ...(node.tone ? { tone: node.tone } : {}), ...(inside.length ? { group: inside.at(-1) } : {}) };
     nodes.set(node.id, created);
     return created;
   };
   for (const raw of lines) {
     const line = raw.trim().replace(/;$/, '');
     if (!line || line.startsWith('%%')) continue;
-    if (/^(?:classDef|class|style|linkStyle|click|direction|subgraph|end)\b/i.test(line)) continue;
+    const box = /^subgraph\b\s*(.*)$/i.exec(line);
+    if (box) {
+      const head = readNode(box[1]);
+      const title = (head && !head.rest.trim() && head.label) || cleanLabel(box[1]) || ' ';
+      if (head) titles.set(head.id, title);
+      inside.push(title);
+      continue;
+    }
+    if (/^end$/i.test(line)) { inside.pop(); continue; }
+    if (/^(?:classDef|class|style|linkStyle|click|direction)\b/i.test(line)) continue;
     let group = readNodeGroup(line);
     if (!group.nodes.length) continue;
     let sources = group.nodes.map(touch).filter(Boolean);
@@ -136,7 +160,6 @@ function flowchartToSpec(lines, header) {
       const targets = group.nodes.map(touch).filter(Boolean);
       for (const from of sources) {
         for (const to of targets) {
-          if (edges.length >= MAX_EDGES) break;
           edges.push({
             from: from.id,
             to: to.id,
@@ -150,7 +173,8 @@ function flowchartToSpec(lines, header) {
       rest = group.rest;
     }
   }
-  if (nodes.size < 2) return null;
+  if (nodes.size < 2 || nodes.size > MAX_NODES || edges.length > MAX_EDGES) return null;
+  for (const node of nodes.values()) if (titles.has(node.id) && node.label === node.id) node.label = titles.get(node.id);
   return {
     version: 1,
     type: 'diagram',
@@ -162,16 +186,19 @@ function flowchartToSpec(lines, header) {
   };
 }
 
+// Branches, loops, activity bars and dividers say when a message is sent, so they must be shown.
+const FRAMED = /^\s*(?:loop|alt|else|opt|par|critical|break|activate)\b/im;
 const MESSAGE = /^([^\s:>+-][^:]*?)\s*(-{1,2}>>|-{1,2}>|-{1,2}x|-{1,2}\))\s*([+-]?)\s*([^:]+?)\s*(?::\s*(.*))?$/;
 
 function sequenceToSpec(lines) {
+  const whole = () => ({ version: 1, type: 'diagram', summary: '', msc: lines.join('\n') });
+  if (FRAMED.test(lines.join('\n'))) return whole();
   const actors = new Map();
   const messages = [];
   const actor = (id, label) => {
     const key = cleanLabel(id);
     if (!key) return null;
     if (!actors.has(key)) {
-      if (actors.size >= MAX_ACTORS) return null;
       actors.set(key, { id: key, label: cleanLabel(label) || key });
     } else if (label) {
       actors.get(key).label = cleanLabel(label);
@@ -193,7 +220,7 @@ function sequenceToSpec(lines) {
     }
     if (/^(?:loop|alt|else|opt|par|and|critical|break|rect|end|autonumber|activate|deactivate|box|title|create|destroy)\b/i.test(line)) continue;
     m = MESSAGE.exec(line);
-    if (!m || messages.length >= MAX_MESSAGES) continue;
+    if (!m) continue;
     const from = actor(m[1]);
     const to = actor(m[4]);
     if (!from || !to) continue;
@@ -207,6 +234,7 @@ function sequenceToSpec(lines) {
     });
   }
   if (actors.size < 2 || !messages.length) return null;
+  if (actors.size > MAX_ACTORS || messages.length > MAX_MESSAGES) return whole();
   return {
     version: 1,
     type: 'diagram',
@@ -242,7 +270,8 @@ export function mermaidToVisualSpec(source) {
   if (/^(?:graph|flowchart)\b/i.test(header)) {
     // `graph TD; A-->B; B-->C` on one line.
     const inline = header.replace(/^(?:graph|flowchart)\s*\w*\s*;?/i, '');
-    spec = flowchartToSpec([...inline.split(';'), ...body.flatMap(line => line.split(';'))], header);
+    // A semicolon ends a statement unless it closes an entity such as `#quot;`.
+    spec = flowchartToSpec([inline, ...body].flatMap(line => line.split(/(?<![#&]\w{1,8});/)), header);
   } else if (/^sequenceDiagram\b/i.test(header)) {
     spec = sequenceToSpec(body);
   }
