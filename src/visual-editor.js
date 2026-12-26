@@ -42,10 +42,11 @@ export function createVisualEditor(element,content,onChange,options={}){
   const renderEnv={path:options.path};options.renderer?.parse(content,renderEnv);
   const render=source=>options.renderer?options.renderer.render(source,{...renderEnv}):options.renderMD?options.renderMD(source,options.path):semanticParser.render(source);
   const bookmarks=new Map();
+  const isSaved=payload=>Array.isArray(payload)?payload.map(isSaved):Boolean(payload&&options.isVisualSaved?.(payload));
   const diagramCard=item=>{
-    const payload=visualBookmarkPayload(item);
+    const payload=item.type==='views'?item.panels.map(panel=>visualBookmarkPayload(panel)):visualBookmarkPayload(item);
     const card=createVisualCardElement(item,{
-      saved:Boolean(payload&&options.isVisualSaved?.(payload)),
+      saved:isSaved(payload),
       onBookmark:options.onBookmarkVisual||null,
     });
     if(payload)bookmarks.set(card,payload);
@@ -280,7 +281,7 @@ export function createVisualEditor(element,content,onChange,options={}){
   for(const node of visual.getJSON().content||[]){const entry=ledger.get(node.attrs?.sourceKey);if(entry)entry.json=JSON.stringify(withoutOrigins(node));}
   visual.getSource=getSource;
   visual.refreshBookmarks=()=>{
-    for(const [card,payload] of bookmarks)card._dshvSetSaved?.(Boolean(options.isVisualSaved?.(payload)));
+    for(const [card,payload] of bookmarks)card._dshvSetSaved?.(isSaved(payload));
   };
   // Force a decoration rebuild after the decorations are first mounted, so the
   // code toolbar and colours exist without waiting for the first edit.

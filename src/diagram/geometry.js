@@ -522,26 +522,37 @@ def('unitcircle trigonometric trigonometricfunctions 单位圆 三角函数', (d
   S.line([[-R - 24, 0], [R + 30, 0]], { s: C.ink3, w: 1.3, e: 8, k: 0.4 });
   S.line([[0, R + 24], [0, -R - 30]], { s: C.ink3, w: 1.3, e: 8, k: 0.4 });
   S.circle(0, 0, R, { s: C.ink2, w: 1.8 });
-  S.path(`M0 0L${P(x, y)}L${P(x, 0)}Z`, { f: TONES.info.soft });
-  S.line([[0, 0], [x, 0]], { s: TONES.info.line, w: 3.4 });
-  S.line([[x, 0], [x, y]], { s: TONES.accent.line, w: 3.4 });
-  S.line([[0, 0], [x, y]], { s: C.head, w: 2 });
-  const m = ((a % 360) + 360) % 360, big = m > 180 ? 1 : 0;
-  if (m) S.path(`M26 0A26 26 0 ${big} 0 ${P(26 * Math.cos(t), -26 * Math.sin(t))}`, { s: TONES.teal.line, w: 1.8 });
-  S.dot(x, y, { f: C.head, r: 5 });
-  const cs = exact(Math.cos(t)), sn = exact(Math.sin(t));
-  S.text(x / 2, y <= 0 ? 14 : -14, Math.abs(x) > 24 ? `cos = ${cs}` : '', { b: 600, f: TONES.info.text, h: 1 });
-  if (Math.abs(y) > 20)
-    S.text(x + (x >= 0 ? 9 : -9), y / 2, `sin = ${sn}`, { a: x >= 0 ? 'l' : 'r', b: 600, f: TONES.accent.text, h: 1 });
-  S.label(x, y, `(${cs}, ${sn})`, { p: x >= 0 ? (y <= 0 ? 'ne' : 'se') : y <= 0 ? 'nw' : 'sw', b: 700 });
-  S.text(40 * Math.cos(rad(m / 2)), -40 * Math.sin(rad(m / 2)), `${fmt(a, 1)}°`, {
-    z: 12, b: 600, f: TONES.teal.text, h: 1
+  const m = ((a % 360) + 360) % 360;
+  S.tag('data-vref="original"', () => {
+    S.path(`M0 0L${P(x, y)}L${P(x, 0)}Z`, { f: TONES.info.soft });
+    S.line([[0, 0], [x, 0]], { s: TONES.info.line, w: 3.4 });
+    S.line([[x, 0], [x, y]], { s: TONES.accent.line, w: 3.4 });
+    S.line([[0, 0], [x, y]], { s: C.head, w: 2 });
+    if (m) S.path(`M26 0A26 26 0 ${m > 180 ? 1 : 0} 0 ${P(26 * Math.cos(t), -26 * Math.sin(t))}`, { s: TONES.teal.line, w: 1.8 });
+    S.dot(x, y, { f: C.head, r: 5 });
+    const cs = exact(Math.cos(t)), sn = exact(Math.sin(t));
+    S.label(x, y, `(${cs}, ${sn})`, { p: x >= 0 ? (y <= 0 ? 'ne' : 'se') : y <= 0 ? 'nw' : 'sw', b: 700 });
+    S.label(36 * Math.cos(rad(m / 2)), -36 * Math.sin(rad(m / 2)), `${fmt(a, 1)}°`, {
+      z: 12, b: 600, f: TONES.teal.text
+    });
   });
-  const tan = Math.tan(t);
-  facts(S, [
-    [tr('弧度', 'Radians'), exact(t)], ['sin', sn], ['cos', cs],
-    ['tan', Math.abs(Math.cos(t)) < 1e-9 ? tr('不存在', 'undefined') : exact(tan)]
-  ]);
+  const angles = range(73, i => i * 5), selected = a >= 0 && a <= 360 ? a : m;
+  if (!angles.includes(selected)) { angles.push(selected); angles.sort((l, r) => l - r); }
+  const read = deg => {
+    const u = rad(deg), cs = Math.cos(u), sn = Math.sin(u);
+    return [`cos θ = ${exact(cs)}`, `sin θ = ${exact(sn)}`,
+      `θ = ${fmt(deg)}° = ${exact(u)} rad`, `tan θ = ${Math.abs(cs) < 1e-9 ? tr('不存在', '—') : exact(sn / cs)}`];
+  };
+  const initial = read(a);
+  S.flush();
+  const y0 = Math.max(S.box[3], R + 24) + 21;
+  initial.forEach((s, i) => S.tag(`data-vread="${i}"`, () => S.text(i % 2 ? 87 : -87, y0 + (i > 1 ? 23 : 0), s,
+    { b: i < 2 ? 700 : 500, f: [TONES.info.text, TONES.accent.text, C.ink2, C.ink2][i] })));
+  S.grow(-173, y0, 173, y0 + 32);
+  S.probe(tr('转动半径', 'Rotate'), angles.map(deg => {
+    const u = Math.cos(rad(deg)), v = Math.sin(rad(deg));
+    return [R * u, -R * v, read(deg), 0, 0];
+  }), angles.indexOf(selected), 'degrees', 'radius');
   return true;
 });
 def('coords coordinates points coordinate distance midpoint 坐标 坐标系 两点距离 中点', (d, o, S) => {

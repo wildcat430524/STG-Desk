@@ -53,6 +53,7 @@ def('limit limits lim limitof 极限 函数极限 左右极限', (d, o, S) => {
     bottom = Math.min(mid - reach, 0), top = Math.max(mid + reach, 0.4),
     fr = frame(S, {
       x, y: [bottom, top], w: 400, h: 250, xl: 'x', yl: 'y',
+      xt: far ? undefined : ticks(x[0], x[1], 6).filter(t => Math.abs(t - a) > (x[1] - x[0]) * 0.045),
       yt: ticks(bottom, top, 5).filter(t => !seen.some(v => Math.abs(v - t) < (top - bottom) * 0.045))
     });
   drawCurve(S, fr, f, { s: TONES.info.line, w: 2.4 });

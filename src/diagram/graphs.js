@@ -23,6 +23,7 @@ export function readGraph(d, o = {}) {
   const add = (key, more = {}) => {
     const k = String(isObj(key) ? key.id ?? str(key) : key).trim();
     if (!index.has(k)) {
+      if (nodes.length >= 128) throw new RangeError('Too many diagram nodes');
       index.set(k, nodes.length);
       nodes.push({
         id: k, label: isObj(key) ? str(key) || k : str(k), note: isObj(key) ? noteOf(key) : '',
@@ -37,6 +38,7 @@ export function readGraph(d, o = {}) {
   const ref = k => (isNum(k) && given && nodes[k] ? k : add(k));
   const put = (a, b, label, q = {}) => {
     if (a === undefined || b === undefined || a === '' || b === '') return;
+    if (edges.length >= 256) throw new RangeError('Too many diagram edges');
     edges.push({
       from: ref(a), to: ref(b), label: label === undefined || label === null ? '' : str(label, 60), raw: label, ...q
     });
@@ -523,7 +525,8 @@ function drawAutomaton(S, g, start, accept, o, reads = null) {
   if (g.nodes.length < 8) {
     const L = stateRow(S, g, start, accept);
     ringOf = () => L.r;
-    redraw = e => L.draw(e, { s: TONES.accent.line, w: 2.6 }, TONES.accent);
+    // Highlight the traversed edge only. The base drawing already owns its label.
+    redraw = e => L.draw({ ...e, label: '' }, { s: TONES.accent.line, w: 2.6 }, TONES.accent);
   } else {
     g.nodes.forEach((n, i) => { n.shape = 'circle'; n.double = accept.has(i); });
     g.nodes.push({ id: '', label: '', size: { w: 2, h: 2, lines: [], sub: [], z: 12 }, draw: () => {} });
@@ -687,12 +690,14 @@ def('markov markovchain 马尔可夫链 马尔科夫链 转移概率', (d, o, S)
   let names = list(opt(o, 'states', 'nodes', 'labels') ?? []).map(q => str(q)), M;
   if (isObj(d)) {
     names = [...new Set([...Object.keys(d), ...Object.values(d).flatMap(q => Object.keys(q || {}))])];
-    M = names.map(a => names.map(b => num(d[a]?.[b]) || 0));
+    if (names.length > 7) return false;
+    M = names.map(a => names.map(b => d[a]?.[b] === undefined ? 0 : num(d[a][b])));
   } else if (Array.isArray(d?.[0]) && d.every(r => r.length === d.length && r.every(q => isNum(num(q)))))
     M = d.map(r => r.map(num));
   else {
     if (Array.isArray(d) && d.length > 60) return false;
     const g = readGraph(d, o);
+    if (g.nodes.length > 7) return false;
     names = g.nodes.map(n => n.label);
     M = names.map(() => names.map(() => 0));
     g.edges.forEach(e => { M[e.from][e.to] = num(e.raw) || 0; });
@@ -700,7 +705,9 @@ def('markov markovchain 马尔可夫链 马尔科夫链 转移概率', (d, o, S)
   const n = M.length;
   if (n < 2 || n > 7) return false;
   names = range(n, i => names[i] || `S${sub(i + 1)}`);
-  M = M.map(r => { const s = sum(r); return s > 1.5 ? r.map(q => q / s) : r; });
+  if (M.some(row => row.some(p => !isNum(p) || p < 0)
+    || (sum(row) <= 1.5 && Math.abs(sum(row) - 1) > 1e-6))) return false;
+  M = M.map(row => { const total = sum(row); return row.map(p => p / total); });
   const R = n === 2 ? 0 : 84, spots = n === 2 ? [[0, 0], [190, 0]] : ring(n, 104, R),
     r = clamp(Math.max(...names.map(k => measureTextWidth(k, 13))) / 2 + 9, 23, 36),
     ns = names.map((label, i) => ({ label, x: spots[i][0], y: spots[i][1], r }));
@@ -726,12 +733,21 @@ def('markov markovchain 马尔可夫链 马尔科夫链 转移概率', (d, o, S)
     S.text(where[0] + nx * g, where[1] + ny * g, fmt(p, 2), { z: 12, b: 600, f: t.text, h: 1 });
   }));
   ns.forEach((q, i) => bead(S, q, toneAt(i)));
-  let v = Array(n).fill(1 / n);
+  // The lazy chain has the same stationary distributions, even when the
+  // original alternates. Do not print a transient value as a long-run fact.
+  let v = Array(n).fill(1 / n), w = Array(n), converged = false;
   for (let k = 0; k < 4000; k++) {
-    const w = range(n, j => sum(v.map((q, i) => q * M[i][j])));
-    v = v.map((q, i) => (q + w[i]) / 2);
+    let residual = 0;
+    for (let j = 0; j < n; j++) {
+      let next = 0;
+      for (let i = 0; i < n; i++) next += v[i] * M[i][j];
+      residual += Math.abs(next - v[j]);
+      w[j] = (v[j] + next) / 2;
+    }
+    if (residual < 1e-12) { converged = true; break; }
+    const temp = w; w = v; v = temp;
   }
-  facts(S, [[tr('长期占比', 'Long run'), v.map((q, i) => `${names[i]} ${fmt(q * 100, 1)}%`).join('  ')]]);
+  if (converged) facts(S, [[tr('长期占比（均匀起始）', 'Long run (uniform start)'), v.map((q, i) => `${names[i]} ${fmt(q * 100, 1)}%`).join('  ')]]);
   return true;
 });
 

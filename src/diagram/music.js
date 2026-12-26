@@ -576,3 +576,58 @@ def('guitar guitarchord fretboard ukulele 吉他 吉他和弦 和弦图 指板',
   });
   return true;
 });
+
+// Each note has a start time and a duration. Simultaneous notes occupy
+// separate pitch lanes, so a chord does not look like a fast arpeggio.
+def('pianoroll midinotes 钢琴卷帘 钢琴窗 音符时值', (d, o, S) => {
+  if (!Array.isArray(d) || !d.length || d.length > 32 || d.some(r => !Array.isArray(r) || r.length !== 3)) return false;
+  const notes = d.map(([key, start, duration]) => ({ key: pitch(key), start, duration }));
+  if (notes.some(p => !p.key || !isNum(p.start) || !isNum(p.duration) || p.duration <= 0 || p.start < 0 ||
+      p.start + p.duration > 32 || p.key.midi < 0 || p.key.midi > 127)) return false;
+  const lo = Math.min(...notes.map(n => n.key.midi)), hi = Math.max(...notes.map(n => n.key.midi));
+  if (hi - lo > 23) return false;
+  const beats = Math.ceil(Math.max(...notes.map(n => n.start + n.duration))), step = 412 / beats;
+  const h = hi - lo > 14 ? 17 : 22, rows = hi - lo + 1;
+  const names = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ');
+  for (let i = 0; i < rows; i++) {
+    const midi = hi - i, n = names[mod(midi, 12)], label = n + (Math.floor(midi / 12) - 1);
+    S.rect(-48, i * h, 460, h, { f: n.includes('♯') ? C.paper : C.sheet, s: C.rule, w: 0.8, l: 'back' });
+    S.text(-10, (i + 0.5) * h, label, { a: 'r', z: 12, b: n === 'C' ? 700 : 500, f: n === 'C' ? C.head : C.ink2 });
+  }
+  for (let i = 0; i <= beats; i++) {
+    S.line([[i * step, 0], [i * step, rows * h]], { s: i % 4 ? C.rule : C.rule2, w: i % 4 ? 1 : 1.6 });
+    if (beats < 16 || i % 2 === 0) S.text(i * step, -12, i, { z: 12, f: C.ink2 });
+  }
+  for (const [i, { key, start, duration }] of notes.entries()) {
+    if (duration * step < 4 || notes.slice(0, i).some(q => q.key.midi === key.midi && Math.min(start + duration, q.start + q.duration) > Math.max(start, q.start) + 1e-9)) return false;
+    const t = toneAt(mod(key.midi - lo, 12));
+    S.rect(start * step + 1, (hi - key.midi) * h + 2, duration * step - 2, h - 4, { f: t.line, r: 3 });
+  }
+  const times = [...new Set(notes.flatMap(n => [n.start, n.start + n.duration]))].sort((a, b) => a - b);
+  S.probe(tr('拍位', 'Beat'), times.map(t => {
+    const chord = notes.filter(q => q.start <= t && t < q.start + q.duration).map(q => q.key.name + q.key.o).join(' + ');
+    return [step * t, h * rows, `${fmt(t)}  ·  ${chord || tr('休止', 'Rest')}`, step * t, 0];
+  }));
+  facts(S, [tr('横向看时长，纵向看音高，竖着对齐的音同时响。', 'Width is duration. Higher is higher pitch. Aligned notes sound together.')]);
+  return true;
+});
+
+def('pitchratio frequencyratio 音高频率 半音关系 十二平均律', (d, o, S) => {
+  if (!Array.isArray(d) || d.length !== 2) return false;
+  const notes = d.map(p => pitch(p));
+  if (notes.some(q => !q || q.midi < 0 || q.midi > 127)) return false;
+  const gap = notes[1].midi - notes[0].midi;
+  if (Math.abs(gap) > 36) return false;
+  const hz = notes.map(n => 440 * 2 ** ((n.midi - 69) / 12)), seconds = 3 / Math.min(...hz);
+  hz.forEach((f, i) => {
+    const t = toneAt(i), y = i * 104, c = f * seconds;
+    S.text(-14, y - 10, notes[i].name + notes[i].o, { a: 'r', b: 700, f: t.text, z: 16 });
+    S.text(-14, y + 14, `${fmt(f, 2)} Hz`, { a: 'r', f: C.ink2 });
+    S.line([[0, y], [350, y]], { s: C.rule2, w: 1 });
+    const n = Math.max(132, Math.ceil(c * 26));
+    const wave = range(n + 1, j => P(j * 350 / n, y - 35 * Math.sin(2 * Math.PI * c * j / n)));
+    S.path(`M${wave.join('L')}`, { s: t.line, w: 2 }, [0, y - 35, 350, y + 35]);
+  });
+  facts(S, [['A4', '440 Hz'], [tr('半音数', 'Semitones'), fmt(gap)], [tr('频率比', 'Ratio'), `2^(${gap}/12) ≈ ${fmt(hz[1] / hz[0], 4)}`]]);
+  return true;
+});

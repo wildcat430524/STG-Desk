@@ -60,6 +60,7 @@ export function cleanExpr(src) {
     .replace(/√\s*(\d+\.?\d*|[a-zA-Zπ])/g, 'sqrt($1)');
 }
 
+const FUNCTION_PREFIXES = Object.keys(FUNCS).filter(name => name.length > 2).sort((a, b) => b.length - a.length);
 /** Parse to a small tree, or null when the text is not an expression. */
 export function parse(src) {
   const s = cleanExpr(src);
@@ -68,24 +69,24 @@ export function parse(src) {
     const rest = s.slice(i);
     let m;
     if ((m = /^\s+/.exec(rest))) { i += m[0].length; continue; }
+    if (toks.length >= 160) return null;
     if ((m = /^\d*\.?\d+(?:e[-+]?\d+(?![a-z(]))?/i.exec(rest))) {
       toks.push({ n: Number(m[0]) });
       i += m[0].length;
       continue;
     }
     if ((m = /^[a-zA-Zπ]+\d*/.exec(rest))) {
-      let word = m[0], name = [word, word.replace(/\d+$/, '')].find(w => w in FUNCS || w in CONST);
-      if (!name)
-        name = Object.keys(FUNCS).sort((a, b) => b.length - a.length).find(f => word.startsWith(f) && f.length > 2);
+      const word = m[0];
+      let name = [word, word.replace(/\d+$/, '')].find(w => Object.hasOwn(FUNCS, w) || Object.hasOwn(CONST, w));
+      if (!name && word.length > 2) name = FUNCTION_PREFIXES.find(f => word.startsWith(f));
       if (!name) name = word.startsWith('pi') ? 'pi' : word[0];
-      toks.push(name in FUNCS ? { f: name } : { v: name });
+      toks.push(Object.hasOwn(FUNCS, name) ? { f: name } : { v: name });
       i += name.length;
       continue;
     }
     if ((m = /^[-+*/^(),|!]/.exec(rest))) { toks.push({ o: m[0] }); i += 1; continue; }
     return null;
   }
-  if (toks.length > 160) return null;
   let p = 0, bars = 0;
   const peek = o => toks[p]?.o === o;
   const eat = o => peek(o) && (p++, true);

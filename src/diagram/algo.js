@@ -8,6 +8,55 @@ const arrayOf = (d, ...more) => (isObj(d) ? opt(d, 'array', 'data', 'list', 'num
 const { info: I, accent: A, muted: M, ok: K, teal: T, neutral: N, warn: W, danger: X } = TONES;
 
 /* --------------------------------------------------------------- sorting */
+// Compare every pass with the same input. The height scale and the positions
+// of the slots stay put, so the learner can follow a value across the gap.
+function sortPasses(S, rows, cw) {
+  const first = rows[0].cells, n = first.length, W = n * cw;
+  const top = Math.max(...first.map(c => c[2])), low = Math.min(...first.map(c => c[2]));
+  const h = v => low < 0 || top === 0 ? 8 : Math.max(2, Math.round(v * 40 / top));
+  const dense = n * (rows.length - 1) > 70;
+  const cx = i => (i + 0.5) * cw;
+  const bar = Math.round(cw * 0.32);
+  const put = (cells, y, input) => {
+    const paths = new Map();
+    cells.forEach(([, t, v], j) => {
+      const height = h(v), colour = input ? I : t === N ? M : t;
+      paths.set(colour, (paths.get(colour) || '') + `M${P(cx(j) - bar, y)}v-${height}h${2 * bar}v${height}Z`);
+    });
+    for (const [t, path] of paths) S.path(path, { f: t.line, o: input ? 0.76 : 1 });
+    if (input) {
+      S.path(`M0 0H${W}M0 118H${W}`, { s: C.rule2, w: 1 });
+      S.text(-10, -11, tr('原序', 'Input'), { a: 'r', b: 600, f: C.ink2 });
+      S.text(-10, 107, tr('当前', 'Now'), { a: 'r', b: 600, f: C.head });
+    }
+    // Only formatted finite numbers occur here.
+    S.add(`<text y="${y + 18}" font-size="14" font-weight="650">${cells.map(([v], j) => `<tspan x="${cx(j)}">${v}</tspan>`).join('')}</text>`);
+    S.grow(0, y - 40, W, y + 24);
+  };
+  put(first, 0, true);
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i], used = new Set(), lines = ['', '', ''];
+    r.cells.forEach(([, , v], j) => {
+      const start = first.findIndex((cell, k) => cell[2] === v && !used.has(k));
+      used.add(start);
+      const x = cx(start), x1 = cx(j);
+      if (dense && start === j) return;
+      lines[start === j ? 0 : start < j ? 1 : 2] += `M${x} 26C${x} 56 ${x1} 42 ${x1} 72`;
+    });
+    S.step(r.label, r.say);
+    S.on(i, i, () => {
+      lines.forEach((path, j) => {
+        if (path) S.path(path, { s: [C.rule2, A.line, T.line][j], d: j ? false : '2 4', w: j ? 2.3 : 1.2 });
+      });
+      put(r.cells, 118, false);
+      if (r.cut(1) || r.cells.some((_, j) => r.cut(j))) {
+        for (let j = 1; j < n; j++)
+          if (r.cut(j - 1) !== r.cut(j)) S.path(`M${j * cw} 76v64`, { s: C.ink3, d: '3 3' });
+      }
+    });
+  }
+}
+
 def(
   'sort sorting bubblesort insertionsort selectionsort quicksort mergesort radixsort 排序 冒泡排序 插入排序 选择排序 快速排序 归并排序 基数排序 冒泡 快排 归并',
   (d, o, S, key) => {
@@ -21,6 +70,11 @@ def(
         : /radix|基数/.test(w) ? 'radix'
         : 'bubble',
       rows = [];
+    S.called = {
+      insertion: tr('插入排序', 'Insertion sort'), selection: tr('选择排序', 'Selection sort'),
+      quick: tr('快速排序', 'Quicksort'), merge: tr('归并排序', 'Merge sort'),
+      radix: tr('基数排序', 'Radix sort'), bubble: tr('冒泡排序', 'Bubble sort'),
+    }[algo];
     let cmp = 0, mov = 0;
     const shot = (label, say, tone, cut = () => 0) => rows.push({
         label, say, cells: a.map((v, i) => [fmt(v), tone(i), v]), cut
@@ -38,7 +92,7 @@ def(
         shot(
           tr(`第 ${i + 1} 轮`, `pass ${i + 1}`),
           tr(
-            `相邻的两两比较，${fmt(a[n - 1 - i])} 换到第 ${n - i} 位`,
+            `比较相邻的数，确定第 ${n - i} 位是 ${fmt(a[n - 1 - i])}。`,
             `neighbours are compared; ${fmt(a[n - 1 - i])} ends in place ${n - i}`
           ),
           j => (j > n - 2 - i ? K : I)
@@ -132,7 +186,9 @@ def(
     const cw = Math.max(34, Math.max(...a.map(v => wide(fmt(v), 14))) + 12), peak = Math.max(...a),
       // Heights make the order visible: the skyline turns into a staircase.
       tall = Math.min(...a) < 0 || !peak ? 0 : rows.length > 8 ? 22 : rows.length > 5 ? 30 : 40;
-    rows.slice(0, 12).forEach((r, i) => {
+    if (rows.length >= 3 && algo !== 'radix') {
+      sortPasses(S, rows, 2 * Math.ceil(Math.max(cw, Math.min(60, 330 / n)) / 2));
+    } else rows.slice(0, 12).forEach((r, i) => {
       S.step(r.label, r.say);
       S.on(i + 1, null, () => {
         const y = i * (tall ? tall + 32 : 36);
@@ -164,25 +220,49 @@ def(
 /* ------------------------------------------------------------- searching */
 /** Rows of one array with moving pointers; `rows` = [{label, say, tone(i), at:{name:i}, note}] */
 function scan(S, a, rows, { cw = Math.max(34, Math.max(...a.map(v => wide(v, 14))) + 12), index = true } = {}) {
-  if (index) a.forEach((_, i) => S.text((i + 0.5) * cw, -26, i, { z: 11.5, f: C.ink3 }));
-  rows.slice(0, 12).forEach((r, i) => {
-    S.step(r.label, r.say);
-    S.on(i + 1, null, () => {
-      const y = i * 58;
-      strip(S, 0, y, a.map((v, q) => [v, r.tone(q)]), { w: cw, h: 28, z: 14, gap: 1.5 });
+  cw = Math.ceil(Math.max(cw, Math.min(55, 380 / a.length)));
+  const W = a.length * cw, center = i => (i + 0.5) * cw;
+  a.forEach((v, i) => {
+    if (index) S.text(center(i), -30, i, { z: 12, f: C.ink2 });
+    S.rect(i * cw + 2, -17, cw - 4, 34, { r: 5, f: C.paper, s: C.rule, w: 1, l: 'back' });
+    S.text(center(i), 0, v, { z: 15, b: 650, f: C.head, l: 'plain' });
+  });
+  // The active interval stays over the original indices. A narrow trace
+  // underneath preserves the ranges already examined, without future values.
+  const shown = rows.length > 12 ? rows.slice(0, 11).concat(rows.at(-1)) : rows;
+  shown.forEach((r, i) => {
+    const skipped = i === 11 && rows.length > 12 ? rows.slice(11, -1).map(q => q.note || q.label).join(' → ') : '';
+    S.step(r.label, skipped ? `${skipped} → ${r.say}` : r.say);
+    const active = a.map((_, q) => r.tone(q) !== M);
+    const l = active.indexOf(true), h = active.lastIndexOf(true), trace = 70 + i * 9;
+    if (l >= 0) S.on(i + 1, () => {
+      S.rect(l * cw + 2, trace, (h - l + 1) * cw - 4, 5, { r: 2.5, f: r.hot ? K.line : I.line, o: 0.7 });
+      if (r.at?.mid !== undefined) S.circle(center(r.at.mid), trace + 2.5, 4, { f: r.hot ? K.line : A.line, s: C.sheet });
+    });
+    S.on(i + 1, i + 1, () => {
+      if (l >= 0) {
+        S.rect(l * cw + 1, -17, (h - l + 1) * cw - 2, 34, { f: I.soft, s: I.line, r: 5 });
+        for (let j = l; j <= h; j++) {
+          const t = r.tone(j);
+          if (t !== I) S.rect(j * cw + 1, -17, cw - 2, 34, { f: t.soft, s: t.line, w: 2.5, r: 5 });
+        }
+      }
       const by = {};
       for (const [k, q] of Object.entries(r.at || {})) if (q >= 0 && q < a.length) (by[q] ||= []).push(k);
       for (const [q, ks] of Object.entries(by))
-        S.text((Number(q) + 0.5) * cw, y + 23, `↑${ks.join('=')}`, { z: 11.5, b: 600, f: C.ink2 });
-      if (r.note) S.text(a.length * cw + 12, y, r.note, { a: 'l', z: 12.5, b: 600, f: r.hot ? A.text : C.ink });
+        S.text(center(+q), 29, `↑${ks.join('=')}`, { z: 12, b: 600, f: ks.includes('mid') ? A.text : C.ink2 });
+      if (r.note) S.text(W / 2, 51, r.note, { z: 15, b: 650, f: r.hot ? K.text : C.head });
     });
   });
+  S.grow(0, -17, W, 70 + shown.length * 9);
 }
 def('binarysearch bisect bisection 二分查找 二分搜索 折半查找 二分', (d, o, S) => {
-  const s = of(d, o), raw = nums(arrayOf(d)).filter(atMost(20)),
+  const s = of(d, o), nested = Array.isArray(d) && Array.isArray(d[0]),
     t = num(opt(s, 'target', 'find', 'x', 'key', '目标')) ?? (Array.isArray(d) && Array.isArray(d[0]) ? num(d[1]) : null),
-    a = (Array.isArray(d) && Array.isArray(d[0]) ? nums(d[0]) : raw).sort((p, q) => p - q);
+    a = nums(nested ? d[0] : arrayOf(d)).filter(atMost(20));
   if (a.length < 3 || !isNum(t)) return false;
+  const reordered = a.some((v, i) => i && v < a[i - 1]);
+  if (reordered) a.sort((p, q) => p - q);
   const rows = [];
   let lo = 0, hi = a.length - 1, hit = -1;
   while (lo <= hi && rows.length < 8) {
@@ -198,6 +278,7 @@ def('binarysearch bisect bisection 二分查找 二分搜索 折半查找 二分
     if (v === t) { hit = m; break; }
     if (v < t) lo = m + 1; else hi = m - 1;
   }
+  if (reordered) S.text(0, -56, tr('先升序排列，下标从排序后算起', 'Sorted first. Indices refer to this order.'), { a: 'l', b: 600 });
   scan(S, a.map(v => fmt(v)), rows);
   facts(S, [
     [
@@ -223,7 +304,7 @@ def('twopointers twosum 双指针 两数之和 对撞指针', (d, o, S) => {
   if (a.length < 3 || !isNum(t)) return false;
   const rows = [];
   let i = 0, j = a.length - 1, hit = null;
-  while (i < j && rows.length < 12) {
+  while (i < j) {
     const L = i, R = j, v = a[i] + a[j];
     rows.push({
       label: `${fmt(a[i])} + ${fmt(a[j])} = ${fmt(v)}`,
@@ -248,7 +329,7 @@ def('slidingwindow window 滑动窗口', (d, o, S) => {
   if (typeof src === 'string' && !k && !/[\s,]/.test(src.trim())) {
     const a = [...src.trim()].filter(atMost(14)), rows = [];
     let i = 0, best = [0, 0];
-    for (let j = 0; j < a.length && rows.length < 12; j++) {
+    for (let j = 0; j < a.length; j++) {
       const dup = a.slice(i, j).indexOf(a[j]);
       if (dup >= 0) i += dup + 1;
       if (j - i + 1 > best[1] - best[0]) best = [i, j + 1];

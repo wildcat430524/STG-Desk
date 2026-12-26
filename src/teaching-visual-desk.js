@@ -3,7 +3,7 @@ import { i18n } from './i18n.js';
 import { validateSafeSvg } from './visual-svg.js';
 import { visualBookmarkPayload, extractVisualsFromText } from './teaching-visual.js';
 import { diagramEngine, loadDiagramEngine, onDiagramEngine, redrawDiagrams, repaintWithDiagramEngine, setDiagramEngineTranslator } from './diagram-engine.js';
-import { columnTones, headingPictures, pairColumns } from './visual-card-look.js';
+import { columnTones, headingPictures, pairColumns, mountViewGrid } from './visual-card-look.js';
 import {
   ZOOM_LEVELS,
   parseStepRange,
@@ -201,7 +201,7 @@ export function renderStudyMarkdown(container, source, path, renderMD) {
   }
 }
 
-export function openDeskVisualLightbox(data, { initialStep = 0, onStepSync = null } = {}) {
+export function openDeskVisualLightbox(data, { initialStep = 0, onStepSync = null, probeGroup } = {}) {
   const t = (key, params) => i18n.t(key, params);
   const dialog = document.createElement('dialog');
   dialog.className = 'dshv-lightbox';
@@ -271,6 +271,7 @@ export function openDeskVisualLightbox(data, { initialStep = 0, onStepSync = nul
     allowZoom: false,
     expanded: true,
     initialStep,
+    probeGroup,
     onZoomController: fn => { setCardZoom = fn; },
     onStepChange: (next, stepObj) => {
       if (data.type === 'walkthrough') {
@@ -325,6 +326,7 @@ export function createVisualCardElement(data, {
   initialStep = 0,
   onStepChange = null,
   onZoomController = null,
+  probeGroup = {},
 } = {}) {
   const t = (key, params) => i18n.t(key, params);
   const figure = document.createElement('figure');
@@ -353,6 +355,7 @@ export function createVisualCardElement(data, {
   const canZoom = Boolean(allowZoom && !expanded && isSvgVisual);
   const openZoom = canZoom ? () => openDeskVisualLightbox(data, {
     initialStep: currentStep,
+    probeGroup,
     onStepSync: next => externalSync?.(next),
   }) : null;
 
@@ -468,7 +471,7 @@ export function createVisualCardElement(data, {
     actions.append(btn, error);
   }
   if (actions.childNodes.length) head.append(actions);
-  if (!expanded) figure.append(head);
+  if (!expanded && (data.title || data.summary || data.type !== 'views')) figure.append(head);
   else {
     const expSum = document.createElement('p');
     expSum.className = 'dshv-lightbox-summary';
@@ -497,6 +500,7 @@ export function createVisualCardElement(data, {
         getStepIndex: getStep,
         getSizingOptions: () => ({ compact: isCompact && !expanded, expanded, zoom }),
         onStepMetrics: metrics => onMetrics?.(metrics, stageEl),
+        probeGroup: data.type === 'draw' ? probeGroup : null,
       }));
       if (expanded) cleanups.push(attachStagePan(stageEl));
     } else {
@@ -511,7 +515,18 @@ export function createVisualCardElement(data, {
 
   let takeawayEl = null;
 
-  if (data.type === 'pending') {
+  if (data.type === 'views') {
+    const children = [];
+    mountViewGrid(figure, data, (cell, panel, i) => {
+      const child = createVisualCardElement(panel, {
+        compact: true, allowZoom, onBookmark, saved: Array.isArray(saved) && saved[i],
+      });
+      children.push(child);
+      cleanups.push(() => child._dshvCleanup?.());
+      cell.append(child);
+    });
+    figure._dshvSetSaved = states => children.forEach((child, i) => child._dshvSetSaved?.(Boolean(states?.[i])));
+  } else if (data.type === 'pending') {
     figure.setAttribute('aria-busy', 'true');
     const note = document.createElement('p');
     note.className = 'dshv-pending';

@@ -16,6 +16,19 @@ export const diagramEngine = () => engine;
 export const diagramEngineRevision = () => revision + translator('zh', 'en');
 /** The language of the words the engine adds to a picture. */
 export const diagramEngineLanguage = () => translator('zh', 'en');
+
+/** Bookmarks can be the first diagram opened. Load their readout control
+ * with the drawing code, leaving ordinary text and static SVG pages alone. */
+export function attachProbe(stage, svg, group) {
+  if (!svg.hasAttribute('data-vp')) return;
+  if (engine) return engine.attachProbe(stage, svg, group);
+  let disposed = false, detach;
+  loadDiagramEngine().then(module => {
+    if (!disposed && svg.parentNode === stage) detach = module?.attachProbe(stage, svg, group);
+  });
+  return () => { disposed = true; detach?.(); };
+}
+
 export function onDiagramEngine(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -1,5 +1,6 @@
 import { i18n } from './i18n.js';
 import { attachRelations, attachSequenceNotes } from './visual-relations.js';
+import { attachProbe } from './diagram-engine.js';
 
 /**
  * Post-mount SVG runtime helpers for STG Desk teaching visuals:
@@ -75,6 +76,22 @@ export function guardSvgViewBox(svg) {
   if (!svg || !svg.isConnected || svg.dataset.dshvVbGuarded === '1') return false;
   const vb = parseViewBox(svg);
   if (!vb) return false;
+  // Most generated figures already include breathing room on every side.
+  // One aggregate measurement can prove that the per-element guard below
+  // cannot change the viewBox (stroke padding is capped at six units).
+  if (typeof svg.getBBox === 'function') {
+    let box;
+    try { box = svg.getBBox(); } catch { /* use transformed element bounds */ }
+    if (box && box.width > 0 && box.height > 0) {
+      const left = box.x - vb[0], right = vb[0] + vb[2] - box.x - box.width;
+      if (Math.min(left, right, box.y - vb[1], vb[1] + vb[3] - box.y - box.height) >= 8 &&
+          Math.min(left, right) - 14 <= vb[2] * 0.08) {
+        svg.dataset.dshvOrigVb = vb.join(' ');
+        svg.dataset.dshvVbGuarded = '1';
+        return false;
+      }
+    }
+  }
   const rootCtm = typeof svg.getScreenCTM === 'function' ? svg.getScreenCTM() : null;
   if (!rootCtm) return false;
   let rootInverse = null;
@@ -298,7 +315,16 @@ export function applySvgSizing(stage, svg, { compact = false, expanded = false, 
 
   const minReadable = Math.round(vbW * 0.86);
   const wide = innerW > 0 && innerW < minReadable - 20 && svg.querySelector('text') !== null;
-  const scroll = wide && stage.dataset.fit !== 'true';
+  // Readouts remain full-sized below the plot. Keep the whole motion
+  // visible by default, with the same manual text-size override as before.
+  const fitByDefault = svg.hasAttribute('data-vp') && (stage.dataset.probe === 'projection' || innerW >= vbW * 0.66);
+  const fitting = stage.dataset.fit === undefined ? fitByDefault : stage.dataset.fit === 'true';
+  const scroll = wide && !fitting;
+  if (wide) {
+    const button = stage.querySelector('.dshv-fit');
+    const text = fitting ? i18n.t('visual.enlargeText') : i18n.t('visual.fit');
+    if (button && button.textContent !== text) button.textContent = text;
+  }
   const newlyScrollable = scroll && stage.dataset.scrollable !== 'true';
   stage.dataset.wide = String(wide);
   stage.dataset.scrollable = String(scroll);
@@ -318,6 +344,7 @@ export function enhanceSvgStage(stage, {
   getStepIndex = null,
   getSizingOptions = null,
   onStepMetrics = null,
+  probeGroup = null,
 } = {}) {
   const svg = stage?.querySelector('svg');
   if (!stage || !svg) return () => {};
@@ -330,15 +357,14 @@ export function enhanceSvgStage(stage, {
   const currentStep = () => (typeof getStepIndex === 'function' ? getStepIndex() : null);
   const detachRelations = attachRelations(stage, svg);
   const detachNotes = !sizingOpts().expanded && attachSequenceNotes(stage, svg);
+  const detachProbe = attachProbe(stage, svg, probeGroup);
 
   const fit = stage.ownerDocument.createElement('button');
   fit.type = 'button';
   fit.className = 'dshv-fit';
   fit.textContent = i18n.t('visual.fit');
   fit.addEventListener('click', () => {
-    const fitting = stage.dataset.fit !== 'true';
-    stage.dataset.fit = String(fitting);
-    fit.textContent = fitting ? i18n.t('visual.enlargeText') : i18n.t('visual.fit');
+    stage.dataset.fit = stage.dataset.scrollable;
     applySvgSizing(stage, svg, sizingOpts());
   });
   if (!sizingOpts().expanded) {
@@ -394,6 +420,7 @@ export function enhanceSvgStage(stage, {
   return () => {
     disposed = true;
     detachRelations?.();
+    detachProbe?.();
     if (detachNotes) detachNotes();
     fit.remove();
     if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);

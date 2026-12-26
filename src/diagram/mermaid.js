@@ -290,7 +290,21 @@ const git = lines => ({
     .replace(/^(merge\s+\S+).*$/i, '$1'))
     .filter(l => l && !/^%%/.test(l))
 });
+function journey(lines) {
+  const title = titleOf(lines), tasks = [];
+  let section = '';
+  for (const row of lines) {
+    if (!row.trim()) continue;
+    const group = /^\s*section\s+(.+)$/i.exec(row);
+    if (group) { section = clean(group[1]); continue; }
+    const task = /^\s*([^:]+?)\s*:\s*([1-5])\s*(?::\s*([^:]*))?\s*$/.exec(row);
+    if (!task) return null;
+    tasks.push([clean(task[1]), Number(task[2]), clean(task[3]), section]);
+  }
+  return tasks.length ? { title, journey: tasks } : null;
+}
 const READ = [
+  [/^journey\b/i, journey, '体验曲线', 'Journey'],
   [/^pie\b/i, pie, '占比', 'Shares'], [/^gantt\b/i, gantt, '计划安排', 'Plan'], [/^stateDiagram/i, state, '状态变化', 'States'],
   [/^classDiagram/i, classes, '类的关系', 'Classes'], [/^erDiagram/i, er, '数据关系', 'Data model'],
   [/^mindmap\b/i, mindmap, '思维导图', 'Mind map'], [/^timeline\b/i, timeline, '时间线', 'Timeline'],

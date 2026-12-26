@@ -195,7 +195,7 @@ function added(S, t) {
     const top = i * gap;
     if (i) S.text(-56, top + TALL / 2, q.minus ? '−' : '+', { z: 18, b: 600 });
     stacked(S, -24, top + TALL / 2, q.v, { f: tone(i).text });
-    strip(S, top, q.v, tone(i), { U, wholes });
+    S.on(1, q.v[1] !== common ? 1 : null, () => strip(S, top, q.v, tone(i), { U, wholes }));
     if (q.v[1] !== common) S.on(2, () => {
       strip(S, top, [parts(q), common], tone(i), { U, wholes });
       S.text(WIDE + 12, top + TALL / 2, `= ${tag([parts(q), common])}`, { a: 'l', z: 14, b: 650, f: tone(i).text });

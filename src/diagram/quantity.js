@@ -15,6 +15,17 @@ const brace = (S, x1, x2, y, text, q = {}) => {
 };
 
 def('barmodel tapediagram tape stripdiagram 线段图 条形模型 份数图 和差倍', (d, o, S) => {
+  if (typeof d === 'string') {
+    // Only an explicit two-party multiple, with an unambiguous antecedent.
+    // “多了两倍” and “比…多两个” are different operations.
+    const m = /^\s*([\p{L}]{1,8})有\s*(\d+(?:\.\d+)?)\s*(?:个|只|本|件|枚|颗|支|份|元)?\s*[,，]\s*([\p{L}]{1,8})是\s*(?:[他她它]|([\p{L}]{1,8}))的\s*(\d{1,2})\s*倍[。.]?\s*$/u.exec(d);
+    if (m) {
+      const [, a, each, b, source, count] = m;
+      if (a === b || (source && source !== a) || !(Number(each) > 0) || !(Number(count) >= 1 && Number(count) <= 20)) return false;
+      d = [[a, 1], [b, Number(count)]];
+      o = { ...o, each: Number(each) };
+    }
+  }
   const s = of(d, o),
     rows = pairs(
       isObj(d)

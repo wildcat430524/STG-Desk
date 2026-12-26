@@ -26,6 +26,27 @@ export function compareFit({ columns, rows }) {
 export const headingPictures = columns => diagramEngine()?.pictogramPaths?.(columns.map(col => col.label)) || null;
 
 const widthOf = svg => Number(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)/.exec(svg || '')?.[1]) || 0;
+
+/** Use the real width of each panel. A small key or table can sit next to
+ * a wider plot without making the larger picture unreadable. */
+export function viewBasis(v) {
+  return `${Math.max(226, Math.ceil(widthOf(v.svg) * 0.88) + 24)}px`;
+}
+
+/** DOM counterpart of the conversation's two-view grid. Each child retains
+ * its own safe SVG, keyboard handling, zoom, bookmark and disposal. */
+export function mountViewGrid(figure, data, mount) {
+  const grid = figure.ownerDocument.createElement('div');
+  grid.className = 'stg-view-grid';
+  grid.dataset.shared = String(data.shared);
+  data.panels.forEach((panel, i) => {
+    const cell = figure.ownerDocument.createElement('div');
+    cell.style.flexBasis = viewBasis(panel);
+    grid.append(cell);
+    mount(cell, panel, i);
+  });
+  figure.append(grid);
+}
 /** Two pictures stand side by side where both can be read whole, otherwise one above the other. */
 export function pairColumns({ yours, corrected }) {
   const widest = Math.max(widthOf(yours?.svg), widthOf(corrected?.svg));

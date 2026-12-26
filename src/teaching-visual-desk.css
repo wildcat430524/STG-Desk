@@ -183,6 +183,11 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
   box-shadow:inset 0 0 0 1px var(--rule);
 }
 .dshv-card-compact{padding:13px 14px}
+.dshv-card[data-type=views] .stg-view-grid{display:flex;flex-wrap:wrap;gap:18px 24px;margin-top:10px}
+.dshv-card[data-type=views] .stg-view-grid>div{flex-grow:1;min-width:0;max-width:100%}
+.dshv-card[data-type=views] .stg-view-grid .dshv-card{margin:0;padding:0;box-shadow:none;border-radius:0}
+.dshv-card[data-type=views] .stg-view-grid .dshv-title-block strong{font-size:14px;color:var(--ink-2)}
+.dshv-card[data-type=views] .stg-view-grid .dshv-head{margin:0 0 4px}
 .markdown-body>.dshv-card{margin-block:1em}
 .dshv-card.ProseMirror-widget{margin-block:14px;white-space:normal;overflow-wrap:anywhere}
 .dshv-card .dshv-pending{margin:6px 0 10px;color:var(--ink-3);font-size:13px;line-height:1.6}
@@ -265,6 +270,22 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
   font-family:var(--ui-font);
 }
 .dshv-stage svg path,.dshv-stage svg line,.dshv-stage svg polyline{stroke-linecap:round;stroke-linejoin:round}
+.dshv-stage .stg-probe{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:2px 12px;
+  width:min(100%,420px);position:sticky;left:0;margin:10px auto 0;cursor:default;
+  font-weight:500;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink-2)
+}
+.dshv-stage .stg-probe output{color:var(--ink-heading);text-align:right;font-weight:600;overflow-wrap:anywhere}
+.dshv-stage .stg-probe input[type=range]{grid-column:1/-1;cursor:ew-resize;accent-color:var(--r-contains);width:100%;height:20px;margin:0;padding:0}
+.dshv-stage .stg-probe input[type=range]{appearance:none;background:none;border:0;box-shadow:none}
+.dshv-stage .stg-probe input[type=range]::-webkit-slider-runnable-track{
+  height:4px;border-radius:4px;background:linear-gradient(to right,var(--r-contains) var(--read),var(--rule-strong) var(--read))
+}
+.dshv-stage .stg-probe input[type=range]::-webkit-slider-thumb{
+  appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-5px;
+  background:var(--ink-heading);border:2px solid var(--sheet);box-shadow:0 0 0 1px var(--ink-heading)
+}
+.dshv-stage .stg-probe input:focus-visible{outline:2px solid var(--r-contains);outline-offset:2px}
 .dshv-stage svg [data-step],.dshv-stage svg [data-say]{transition:opacity .24s cubic-bezier(.22,1,.36,1)}
 .dshv-stage svg .dshv-off,.dshv-stage svg .dshv-said-hide{opacity:0;visibility:hidden;pointer-events:none;transition:none}
 .dshv-stage svg .dshv-now{opacity:1;visibility:visible}

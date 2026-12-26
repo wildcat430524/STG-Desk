@@ -83,11 +83,13 @@ function window1(fs, o) {
   }
   let y = interval(opt(o, 'y', 'yRange', '值域'));
   if (!y) {
-    const [a, b] = x, must = [0], all = [], turns = fs.flatMap(f => (f.prime ? [] : extrema(f, a, b).map(e => e.y)));
+    const [a, b] = x, must = [0], all = [], turns = [];
     for (const f of fs) {
       const ys = range(161, i => f(a + (b - a) * i / 160)).filter(isNum); all.push(...ys);
       if (isNum(f(0)) && a <= 0 && b >= 0) must.push(f(0));
-      for (const e of extrema(f, a, b).slice(0, 8)) must.push(e.y);
+      const peaks = extrema(f, a, b);
+      if (!f.prime) for (const e of peaks) turns.push(e.y);
+      for (const e of peaks.slice(0, 8)) must.push(e.y);
     }
     if (!all.length) return null;
     all.sort((p, q) => p - q);
@@ -150,16 +152,18 @@ function plot(S, sources, o) {
   const base = fs[0], wantsPrime = opt(o, 'derivative', 'prime', '导数');
   if (wantsPrime && fs.length === 1) {
     const d = diff(base.tree, base.arg);
-    if (d) {
-      const run = build(d), scope = { ...env };
-      fs.push(Object.assign(x => { scope[base.arg] = x; return run(scope); }, {
-        tree: d, text: show(d), arg: base.arg, prime: true
-      }));
-    }
+    if (!d) return false;
+    const run = build(d), scope = { ...env };
+    fs.push(Object.assign(x => { scope[base.arg] = x; return run(scope); }, {
+      tree: d, text: show(d), arg: base.arg, prime: true
+    }));
   }
   const win = window1(fs, o);
   if (!win) return false;
   const fr = frame(S, { x: win.x, y: win.y, pi: win.pi, xl: base.arg, yl: 'y', h: 290 });
+  const touch = opt(o, 'tangent', 'tangentAt', '切线');
+  const touches = touch === undefined || touch === false ? [] : [].concat(touch).slice(0, 2);
+  const focusAt = x => touches.some(value => Math.abs(x - (num(value) ?? 1)) < 1e-6);
   const [a, b] = win.x, info = [], solo = fs.length === 1;
   const area = interval(opt(o, 'area', 'integral', 'integrate', 'shade', '积分'));
   if (area) {
@@ -196,12 +200,12 @@ function plot(S, sources, o) {
     if (!quiet) {
       zeros.slice(0, 6).forEach(x => {
         S.dot(fr.X(x), fr.Y(0), { f: TONES.info.line });
-        if (!win.pi && !peaks.some(p => Math.abs(p.x - x) < 1e-4))
+        if (!win.pi && !focusAt(x) && !peaks.some(p => Math.abs(p.x - x) < 1e-4))
           S.label(fr.X(x), fr.Y(0), pt(x, 0), { z: 12, p: 'ne' });
       });
       peaks.slice(0, 6).forEach(e => {
         S.dot(fr.X(e.x), fr.Y(e.y), { f: TONES.accent.line });
-        S.label(fr.X(e.x), fr.Y(e.y), pt(e.x, e.y), { z: 12, p: e.kind === 'max' ? 'n' : 's' });
+        if (!focusAt(e.x)) S.label(fr.X(e.x), fr.Y(e.y), pt(e.x, e.y), { z: 12, p: e.kind === 'max' ? 'n' : 's' });
       });
       const y0 = base(0);
       if (isNum(y0) && a < 0 && b > 0 && Math.abs(y0) > 1e-9 && !peaks.some(p => Math.abs(p.x) < 1e-3) && !win.pi) {
@@ -233,10 +237,9 @@ function plot(S, sources, o) {
       }
     }));
   }
-  const touch = opt(o, 'tangent', 'tangentAt', '切线');
-  for (const raw of touch === undefined || touch === false ? [] : [].concat(touch).slice(0, 2)) {
+  for (const raw of touches) {
     const x = num(raw) ?? 1, y = base(x), k = slope(base, x);
-    if (!isNum(y) || !isNum(k)) continue;
+    if (!smoothAt(base, x, y, k)) return false;
     const kk = snap(k), c = snap(y - k * x), line = q => y + k * (q - x);
     drawCurve(S, fr, line, { s: TONES.accent.line, w: 1.9 });
     S.dot(fr.X(x), fr.Y(y), { f: TONES.accent.line, r: 5 });
@@ -253,6 +256,16 @@ function plot(S, sources, o) {
       S.label(fr.X(x), fr.Y(y), str(Array.isArray(p) ? p[2] : '') || pt(x, y), { p: 'ne' });
     }
   }
+  if (!touches.length && !area && (solo || fs[1]?.prime)) {
+    const points = range(49, i => a + (b - a) * i / 48).map(x => {
+      const y = base(x), other = fs[1]?.(x);
+      if (!isNum(y) || y < fr.ya || y > fr.yb) return null;
+      if (fs[1] && (!isNum(other) || other < fr.ya || other > fr.yb)) return null;
+      return [fr.X(x), fr.Y(y), `${base.arg} = ${fmt(x)}   ·   y = ${fmt(y)}${fs[1] ? '   ·   y′ = ' + fmt(other) : ''}`,
+        fr.X(x), fs[1] ? fr.Y(other) : fr.ay];
+    }).filter(Boolean);
+    S.probe(tr('沿曲线读数', 'Trace'), points, Math.floor(points.length / 2));
+  }
   if (info.length) facts(S, info.slice(0, 5));
   return true;
 }
@@ -267,7 +280,10 @@ function implicit(S, sources, o) {
     .filter(sure(Boolean))
     .filter(atMost(5));
   if (!eqs.length) return false;
-  const env = scopeOf(o), F = eqs.map(e => (x, y) => e.run({ ...env, x, y }));
+  const env = scopeOf(o), F = eqs.map(e => {
+    const point = { ...env, x: 0, y: 0 };
+    return (x, y) => { point.x = x; point.y = y; return e.run(point); };
+  });
   let x = interval(o.x), y = interval(o.y);
   if (!x || !y) {
     let R = 2;
@@ -458,7 +474,66 @@ def('equation implicit relation 方程曲线 隐函数', (d, o, S) =>
 def('region inequality inequalities lp linearprogramming constraints feasible 不等式 可行域 线性规划', (d, o, S, key) => region(
   S, sourcesOf(d), of(d, o), !/^(?:ineq|不等式)/i.test(key)
 ));
-def('derivative differentiate 导数 导函数', (d, o, S) => plot(S, sourcesOf(d), { ...o, derivative: true }));
+// A symmetric difference alone gives a convincing but false slope at a cusp.
+function smoothAt(f, x, y, k) {
+  if (![x, y, k].every(isNum)) return false;
+  const h = Math.max(1, Math.abs(x)) * 1e-6;
+  const left = (y - f(x - h)) / h, right = (f(x + h) - y) / h;
+  return Math.max(Math.abs(left - k), Math.abs(right - k)) < 0.0005 * Math.max(1, Math.abs(k));
+}
+
+/** A value after the function is an abscissa, not a second function.
+ * Draw the rise over the run on the tangent itself, never on the curve. */
+def('derivative differentiate 导数 导函数', (d, o, S) => {
+  const opts = of(d, o), src = sourcesOf(d);
+  const given = opt(opts, 'at', 'x0', 'point');
+  const at = Array.isArray(d) && d.length === 2 ? d[1] : given;
+  if (given !== undefined && num(at) !== num(given)) return false;
+  if (at === undefined) return src.length === 1 && plot(S, src, { ...opts, derivative: true });
+  if (src.length > 2 || !src.length || (Array.isArray(d) && d.length !== src.length)) return false;
+  const x = typeof at === 'string' && !/^[\s+−\d./πpi√-]+$/i.test(at) ? null : num(at);
+  if (!isNum(x) || Math.abs(x) > 1e6) return false;
+  const env = scopeOf(opts), f = fnOf(src[0], env);
+  if (!f || f.free.length > 1) return false;
+  const tree = diff(f.tree, f.arg);
+  if (!tree) return false;
+  const y = f(x), k = build(tree)({ ...env, [f.arg]: x });
+  if (!smoothAt(f, x, y, k)) return false;
+  const span = xRange(opts) || [x - 2.5, x + 2.5];
+  if (x < span[0] || x > span[1] || undersampled(f.tree, f.arg, env, span)) return false;
+  const width = span[1] - span[0], sign = span[1] - x >= width * 0.32 ? 1 : -1;
+  const dx = sign * (width >= 4 && width <= 8 ? 1 : width / 4), dy = k * dx;
+  const ys = range(81, i => f(span[0] + i / 80 * width)).filter(isNum).sort((a, b) => a - b);
+  if (ys.length < 3) return false;
+  const lo = Math.min(y, y + dy, ys[Math.floor(ys.length * 0.08)]), hi = Math.max(y, y + dy, ys[Math.floor(ys.length * 0.92)]);
+  const pad = (hi - lo || 2) * 0.22;
+  const fr = frame(S, { x: span, y: [lo - pad, hi + pad], w: 392, h: 238, xl: f.arg, yl: 'y' });
+  const { X, Y } = fr, a = [X(x), Y(y)], b = [X(x + dx), Y(y)], c = [b[0], Y(y + dy)];
+  const base = TONES.info, line = TONES.accent, rise = TONES.teal;
+  const curve = drawCurve(S, fr, f, { s: base.line, w: 2.8 });
+  if (!curve.length) return false;
+  const [ex, ey] = curveEnd(curve, fr);
+  S.label(ex, ey, `y = ${f.text}`, { b: 650, f: base.text, p: 'nw' });
+  if (dy) S.poly([a, b, c], { f: rise.line, o: 0.14, l: 'back' });
+  const t = q => y + k * (q - x);
+  drawCurve(S, fr, t, { s: line.line, w: 2.3 });
+  const format = v => exact(v, { digits: 4 });
+  const operand = v => /[−/]/.test(format(v)) ? `(${format(v)})` : format(v);
+  if (Math.abs(b[1] - c[1]) > 7) {
+    S.line([a, b, c], { s: rise.line, d: '4 3', w: 1.8, e: 6 });
+    S.label(c[0], (b[1] + c[1]) / 2, `Δy = ${format(dy)}`, { p: sign > 0 ? 'e' : 'w', f: rise.text, b: 650 });
+  }
+  S.label((a[0] + b[0]) / 2, a[1], `Δx = ${format(dx)}`, { p: dy >= 0 ? 's' : 'n', f: rise.text, b: 650 });
+  S.dot(...a, { f: line.line, r: 5.5 });
+  S.label(...a, pt(x, y), { p: sign > 0 ? 'nw' : 'ne', b: 650, f: line.text });
+  S.flush();
+  const resultY = S.box[3] + 28;
+  S.text(196, resultY, [[`f′(${format(x)})`, { f: line.text }], [' = '],
+    [`${operand(dy)} ÷ ${operand(dx)}`, { f: rise.text }], [` = ${format(k)}`, { f: line.text }]], { z: 17, b: 700 });
+  facts(S, [[tr('导函数', 'Derivative'), `f′(${f.arg}) = ${show(tree)}`],
+    [tr('切线斜率', 'Tangent slope'), format(k)]]);
+  return true;
+});
 def('integral area-under 积分 定积分', (d, o, S) => {
   const a = Array.isArray(d) && d.length > 2 && isNum(num(d[1])) ? d : null,
     own = isObj(d) && isNum(num(d.a)) && isNum(num(d.b)) ? [num(d.a), num(d.b)] : null,

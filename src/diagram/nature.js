@@ -1,6 +1,6 @@
 /** Matter and energy on the move: photosynthesis, respiration, the great cycles, rocks, heat, water, terrain. */
 import { C, P, TONES, atMost, clamp, facts, fmt, isNum, isObj, num, nums, of, opt, range, str, sure, tr } from './core.js';
-import { contour } from './plane.js';
+import { contourGrid } from './plane.js';
 
 export const kinds = {};
 const def = (names, draw) => { const all = names.split(' '); kinds[all[0]] = { names: all, draw }; };
@@ -383,23 +383,22 @@ def('contourmap contourlines topography topographicmap 等高线 等高线地形
       const dx = x - p.x, dy = y - p.y, w = dx < 0 ? 54 : 104, v = 58;
       return p.h * Math.exp(-((dx / w) ** 2 + (dy / v) ** 2) / 1.25);
     },
-    known = new Map(),
-    // Every level asks for the same grid of heights, so each is worked out once.
     height = (x, y) => {
-      const key = x * 4096 + y;
-      let h = known.get(key);
-      if (h === undefined) {
-        const all = at.map(p => hill(p, x, y));
-        known.set(key, h = Math.max(...all) + (all.length > 1 ? 0.32 * Math.min(...all) : 0));
+      let hi = 0, lo = Infinity;
+      for (const p of at) {
+        const h = hill(p, x, y);
+        hi = Math.max(hi, h);
+        lo = Math.min(lo, h);
       }
-      return h;
+      return at.length > 1 ? hi + 0.32 * lo : hi;
     },
     top = Math.max(...at.map(p => p.h));
   const fr = { xa: 0, xb: W, ya: 0, yb: H, w: W, h: H, X: x => x, Y: y => y },
     levels = range(Math.floor(top / step), i => (i + 1) * step).filter(h => h < top * 1.02);
+  const cutAt = contourGrid(fr, height, 64);
   S.rect(0, 0, W, H, { f: T.ok.soft, s: C.ink3, w: 1.3 });
   levels.forEach((h, i) => {
-    const lines = contour(fr, (x, y) => height(x, y) - h, 64);
+    const lines = cutAt(h);
     if (!lines.length) return;
     S.path(lines.map(l => `M${l.map(p => P(...p)).join('L')}`).join(''), {
       s: T.warn.line, w: (i + 1) % 5 ? 1.3 : 2.4

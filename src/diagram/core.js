@@ -264,6 +264,10 @@ const boxHit = (a, b, m = 0) =>
   );
 /** Length of segment pq inside box b (Liang–Barsky). */
 export function segInBox(px, py, qx, qy, b) {
+  // Most sampled curve segments lie entirely outside the candidate label.
+  // Reject them before allocating edge pairs or computing their length.
+  if ((px < b[0] && qx < b[0]) || (px > b[2] && qx > b[2])
+    || (py < b[1] && qy < b[1]) || (py > b[3] && qy > b[3])) return 0;
   let t0 = 0, t1 = 1;
   const dx = qx - px, dy = qy - py;
   for (const [p, q] of [[-dx, px - b[0]], [dx, b[2] - px], [-dy, py - b[1]], [dy, b[3] - py]]) {
@@ -457,7 +461,7 @@ export class Scene {
     }
     const layer = q.l || (q.h ? 'top' : 'main');
     this.add(
-      `<text x="${r1(x)}" y="${r1(y + z * 0.36)}"${tilt}${z !== BASE ? ` font-size="${z}"` : ''}${q.b ? ` font-weight="${q.b}"` : ''}${q.a === 'l' ? ' text-anchor="start"' : q.a === 'r' ? ' text-anchor="end"' : ''}${q.f ? ` fill="${q.f}"` : ''}${q.i ? ' font-style="italic"' : ''}${q.m ? ' font-family="var(--stg-font-mono,ui-monospace,Consolas,monospace)"' : ''}${q.u ? ` text-decoration="${q.u === true ? 'underline' : q.u}"` : ''}${q.o ? ` opacity="${q.o}"` : ''}>${runs ? runs.map(([t, p]) => `<tspan${p.dx ? ` dx="${p.dx}"` : ''}${p.b ? ` font-weight="${p.b}"` : ''}${p.f ? ` fill="${p.f}"` : ''}>${esc(t)}</tspan>`).join('') : esc(s)}</text>`,
+      `<text x="${r1(x)}" y="${r1(y + z * 0.36)}"${tilt}${z !== BASE ? ` font-size="${z}"` : ''}${q.b ? ` font-weight="${q.b}"` : ''}${q.a === 'l' ? ' text-anchor="start"' : q.a === 'r' ? ' text-anchor="end"' : ''}${q.f ? ` fill="${q.f}"` : ''}${q.i ? ' font-style="italic"' : ''}${q.m ? ' font-family="var(--stg-font-mono,ui-monospace,Consolas,monospace)"' : ''}${q.u ? ` text-decoration="${q.u === true ? 'underline' : q.u}"` : ''}${q.o ? ` opacity="${q.o}"` : ''}>${runs ? runs.map(([t, p]) => `<tspan${p.dx ? ` dx="${p.dx}"` : ''}${p.b ? ` font-weight="${p.b}"` : ''}${p.f ? ` fill="${p.f}"` : ''}${p.u ? ` text-decoration="${p.u}"` : ''}>${esc(t)}</tspan>`).join('') : esc(s)}</text>`,
       layer
     );
     return box;
@@ -512,14 +516,28 @@ export class Scene {
           const cx = x + ux * (gap + w / 2) * (uy ? (ux ? 0.86 : 1) : 1), cy = y + uy * (gap + h / 2) * (ux ? 0.86 : 1);
           const b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
           let cost = i * 5 + ring * 16;
-          for (const t of this.texts) cost += boxHit([b[0] - 4, b[1], b[2] + 4, b[3]], t, 2) * 1.6;
-          for (const [pts, k] of this.lines)
-            for (let n = 0; n + 1 < pts.length; n++)
-              cost += segInBox(pts[n][0], pts[n][1], pts[n + 1][0], pts[n + 1][1], b) * 2.2 * k;
+          // Costs are nonnegative. Once beaten, a position cannot win by
+          // testing more obstacles. Keep the original preference on ties.
+          if (best && cost >= best.cost) continue;
           if (this.limit) {
             const m = this.limit;
             cost += (Math.max(0, m[0] - b[0]) + Math.max(0, b[2] - m[2]) + Math.max(0, m[1] - b[1])
               + Math.max(0, b[3] - m[3])) * 7;
+          }
+          if (best && cost >= best.cost) continue;
+          const padded = [b[0] - 4, b[1], b[2] + 4, b[3]];
+          for (const t of this.texts) {
+            cost += boxHit(padded, t, 2) * 1.6;
+            if (best && cost >= best.cost) break;
+          }
+          if (best && cost >= best.cost) continue;
+          for (const [pts, k] of this.lines) {
+            if (k === 0) continue;
+            for (let n = 0; n + 1 < pts.length; n++) {
+              cost += segInBox(pts[n][0], pts[n][1], pts[n + 1][0], pts[n + 1][1], b) * 2.2 * k;
+              if (best && cost >= best.cost) break;
+            }
+            if (best && cost >= best.cost) break;
           }
           if (!best || cost < best.cost) best = { cost, cx, cy };
         }
@@ -540,8 +558,18 @@ export class Scene {
 
   flush() { while (this.queue.length) this.queue.shift()(); }
 
+  // Readouts are computed from the original data, not interpolated from the
+  // simplified display path. A probe is optional even on a static export.
+  probe(label, rows, initial = 0, key = '', mode = '') {
+    if (rows.length < 2 || rows.length > 81) return;
+    const points = rows.map(row => row.map((v, i) => i === 2 ? v : r1(v)));
+    if (points.some(p => p.some((v, i) => i === 2 ? ![].concat(v).every(s => typeof s === 'string' && s.length <= 120) : !isNum(v)))) return;
+    const value = JSON.stringify([label, points, initial, key, mode]);
+    if (value.length <= 8000) this.probeAttr = ` data-vp="${esc(value)}"`;
+  }
+
   /** Final SVG string. */
-  render({ pad = 12, minW = 120 } = {}) {
+  render({ pad = 12, minW = 120, page = 0 } = {}) {
     this.flush();
     let [x1, y1, x2, y2] = this.box;
     if (!Number.isFinite(x1)) return null;
@@ -553,14 +581,21 @@ export class Scene {
     const layer = items => {
       let out = '', open = '';
       for (const [at, wrap, markup] of items) {
-        const key = `${at ? ` data-step="${at}"` : ''}${wrap ? ` ${wrap}` : ''}`;
+        if (page && at) {
+          const [from, to] = at.split('-').map(Number);
+          if (page < from || (to !== undefined && page > to)) continue;
+        }
+        const key = `${at && !page ? ` data-step="${at}"` : ''}${wrap ? ` ${wrap}` : ''}`;
         if (key !== open) { if (open) out += '</g>'; if (key) out += `<g${key}>`; open = key; }
         out += markup;
       }
       return open ? `${out}</g>` : out;
     };
     const top = layer(this.parts.top);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x1} ${y1} ${x2 - x1} ${y2 - y1}"><g text-anchor="middle" font-size="${BASE}" stroke-width="1.5">${layer(this.parts.back)}${layer(this.parts.main)}${top ? `<g paint-order="stroke" stroke="${C.sheet}" stroke-width="4" stroke-linejoin="round">${top}</g>` : ''}${layer(this.parts.plain)}</g></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x1} ${y1} ${x2 - x1} ${y2 - y1}"><g text-anchor="middle" font-size="${BASE}" stroke-width="1.5">${layer(this.parts.back)}${layer(this.parts.main)}${top ? `<g paint-order="stroke" stroke="${C.sheet}" stroke-width="4" stroke-linejoin="round">${top}</g>` : ''}${layer(this.parts.plain)}</g></svg>`;
+    if (!this.probeAttr || this.steps.length > 1) return svg;
+    const interactive = '<svg' + this.probeAttr + svg.slice(4);
+    return new TextEncoder().encode(interactive).length <= 20000 ? interactive : svg;
   }
 }
 const pull = ([ax, ay], [bx, by], by2) => {

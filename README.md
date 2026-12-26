@@ -4,7 +4,7 @@
 
 **对照讲义做题，选中不懂的那句话提问，再回到原题看自己的答案和导师反馈。**
 
-[**下载 Windows x64 便携版 v0.4.2**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.2/STG-Desk-0.4.2-Windows.exe) · [选择导师](#选择导师) · [更新说明](docs/releases/v0.4.2.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.2/SHA256SUMS.txt) · [English](README.en.md)
+[**下载 Windows x64 便携版 v0.4.3**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.3/STG-Desk-0.4.3-Windows.exe) · [选择导师](#选择导师) · [更新说明](docs/releases/v0.4.3.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.3/SHA256SUMS.txt) · [English](README.en.md)
 
 [![版本](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![构建状态](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
@@ -14,7 +14,7 @@
 
 STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本地 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 课程就能开始学习，也可以直接阅读、搜索和编辑 Markdown 笔记。**阅读、作答和保存都能离线完成。**
 
-- **v0.4.2** 新增 327 种本地图解，可逐步查看二叉树插入、函数变化等过程。点标题栏的下载图标，就能检查更新。
+- **v0.4.3** 新增 53 种图解，共 380 种。拖动角度，看单位圆上的点如何画出正弦曲线，也可以用同一组数据对照两张图。点标题栏的下载图标检查更新。
 - **[选择导师](#选择导师)** 可以切换 Codex、Antigravity（反重力）、ZCode、豆包工作、Claude Code 和 DSH。豆包工作需要手动复制和粘贴。
 
 <picture>
@@ -26,7 +26,7 @@ STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本�
 
 ## 先试一节课
 
-1. 双击下载的 `STG-Desk-0.4.2-Windows.exe`。免安装，试读无需登录。
+1. 双击下载的 `STG-Desk-0.4.3-Windows.exe`。免安装，试读无需登录。
 2. 在首页点 **试读一节示例课**，打开内置的 Python 变量课。已有课程就点 **选择学习文件夹**，选中包含 `我的学习` 的那一层。
 3. 在右侧写下第一题的答案，切到下一题。按 `Ctrl+S` 或点 **保存本轮作答**，再打开 **学生回答**，就能看到刚写进 Markdown 的内容。
 4. 卡住时点 **给点提示**。想让导师看完本轮答案再点评，点 **请导师评估**。两种操作都会先生成草稿，检查后再发送。
@@ -144,7 +144,7 @@ StepsToGreat/
       └─ 01_学生回答.md
 ```
 
-参考 [内置示例课](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以解压 [EditorShowcase 示例包](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.2/STG-Desk-0.4.2-EditorShowcase.zip)，再选择解压后的文件夹。
+参考 [内置示例课](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以解压 [EditorShowcase 示例包](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.3/STG-Desk-0.4.3-EditorShowcase.zip)，再选择解压后的文件夹。
 
 还可以用 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 建课，在支持技能的客户端使用 [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill)，或在 DeepSeek Harness 中用 [dsh-stg](https://github.com/wildcat430524/dsh-stg) 继续学。换工具前先保存。
 
@@ -152,7 +152,7 @@ StepsToGreat/
 
 ## 在 Desk 里更新
 
-**从 v0.4.0 或更早的版本升级**　先手动下载并打开一次 v0.4.2 便携版。下次有新版时，就可以在 Desk 里更新了。
+**从 v0.4.0 或更早的版本升级**　先手动下载并打开一次 v0.4.3 便携版。下次有新版时，就可以在 Desk 里更新了。
 
 点击标题栏右侧的下载图标，查看版本和更新说明。Desk 打开后会定期检查 GitHub 正式版，发现新版时在图标旁显示「更新」。检查和下载不会向 GitHub 发送课程、作答或聊天记录。
 
@@ -160,10 +160,10 @@ StepsToGreat/
 
 ## 下载校验
 
-Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.2) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
+Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.3) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.2-Windows.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.3-Windows.exe
 ```
 
 ## 从源码运行

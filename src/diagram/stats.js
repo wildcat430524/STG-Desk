@@ -178,28 +178,31 @@ def('hist histogram distribution 直方图', (d, o, S) => {
   const v = nums(isObj(d) ? opt(d, 'data', 'values') : d).sort((a, b) => a - b);
   if (v.length < 3) return false;
   const lo = v[0], hi = v.at(-1), want = num(opt(o, 'bins', 'n')) || Math.ceil(Math.log2(v.length)) + 1,
-    t = ticks(lo, hi, clamp(want, 3, 14)), w = num(opt(o, 'width', 'binWidth')) || t.step, a = Math.floor(lo / w) * w,
-    n = Math.max(
-      1, Math.ceil((hi - a) / w + 1e-9) + (Math.abs((hi - a) / w - Math.round((hi - a) / w)) < 1e-9 ? 1 : 0)
-    ),
-    bins = Array(n).fill(0);
-  v.forEach(x => { bins[Math.min(n - 1, Math.floor((x - a) / w + 1e-9))]++; });
-  while (bins.at(-1) === 0) bins.pop();
+    t = ticks(lo, hi, clamp(want, 3, 14)), w = num(opt(o, 'width', 'binWidth')) ?? t.step;
+  if (!(w > 0) || !isNum(w) || Math.abs(lo / w) > 1e12) return false;
+  const a = Math.floor(lo / w + 1e-9) * w, bin = x => Math.max(0, Math.floor((x - a) / w + 1e-9)), n = bin(hi) + 1;
+  if (!Number.isSafeInteger(n) || n > 40) return false;
+  const bins = Array(n).fill(0);
+  v.forEach(x => { bins[bin(x)]++; });
   const m = bins.length,
     fr = frame(S, {
       x: [a, a + m * w], y: nice(0, Math.max(...bins)), w: clamp(m * 46, 240, 420), h: 200, box: 1,
-      xt: range(m + 1, i => a + i * w).filter((_, i) => m < 11 || i % 2 === 0), xl: axis(o, 'unit', 'x', 'xl'),
+      xt: range(m + 1, i => a + i * w).filter((_, i) => i % Math.ceil(m / 10) === 0), xl: axis(o, 'unit', 'x', 'xl'),
       yl: tr('频数', 'Count')
     }),
     bw = fr.w / m;
   bins.forEach((c, i) => {
     if (!c) return;
     S.rect(i * bw + 1, fr.Y(c), bw - 2, fr.h - fr.Y(c), { f: TONES.info.line, o: 0.82 });
-    S.text((i + 0.5) * bw, fr.Y(c) - 9, c, { z: 11.5, b: 600 });
+    if (measureTextWidth(String(c), 12) + 2 < bw) S.text((i + 0.5) * bw, fr.Y(c) - 9, c, { z: 12, b: 600 });
   });
   const avg = mean(v), mid = quantile(v, 0.5);
+  if (v.length <= 81) S.probe(tr('从小到大', 'Sorted'), v.map((x, i) => {
+    const count = bins[bin(x)];
+    return [fr.X(x), fr.Y(count), tr(`第 ${i + 1} 个 · ${fmt(x)}，同组 ${count} 个`, `#${i + 1} · ${fmt(x)}, ${count} in bin`), fr.X(x), fr.h];
+  }), Math.floor(v.length / 2), 'rank');
   S.line([[fr.X(avg), -18], [fr.X(avg), fr.h]], { s: TONES.accent.line, w: 1.6, d: '6 4', l: 'back' });
-  S.text(fr.X(avg), -26, tr('平均 ', 'Mean ') + fmt(avg, 2), { z: 11.5, b: 600, f: TONES.accent.text, h: 1 });
+  S.text(fr.X(avg), -38, tr('平均 ', 'Mean ') + fmt(avg, 2), { z: 12, b: 600, f: TONES.accent.text, h: 1 });
   facts(S, [
     ['n', fmt(v.length)], [tr('平均数', 'Mean'), fmt(avg, 2)], [tr('中位数', 'Median'), fmt(mid, 2)],
     [tr('标准差', 'SD'), fmt(sd(v), 2)]
@@ -230,18 +233,27 @@ def('box boxplot quartile quartiles 箱线图 四分位', (d, o, S) => {
     );
     S.rect(X(q1), y - 13, X(q3) - X(q1), 26, { f: t.soft, s: t.line, w: 1.5, r: 3 });
     S.path(`M${P(X(q2), y - 13)}V${P(y + 13)}`, { s: t.line, w: 3 });
-    v.filter(x => x < a || x > b).forEach(x => {
+    const outliers = [...new Set(v.filter(x => x < a || x > b))];
+    let lastOutlier = -Infinity;
+    outliers.forEach(x => {
       S.dot(X(x), y, { f: TONES.danger.line, open: 1 });
-      S.text(X(x), y - 14, fmt(x), { z: 11, f: C.ink2 });
+      const room = measureTextWidth(fmt(x), 12) / 2 + 2;
+      if (X(x) - room > lastOutlier) {
+        S.text(X(x), y - 14, fmt(x), { z: 12, f: C.ink2 });
+        lastOutlier = X(x) + room;
+      }
     });
+    if (groups.length === 1 && v.length <= 81) S.probe(tr('从小到大', 'Sorted'), v.map((x, j) => [
+      X(x), y, `#${j + 1} · ${fmt(x)}  ${x < a || x > b ? tr('离群值', 'outlier') : x === q2 ? tr('中位数', 'median') : ''}`.trim()
+    ]), Math.floor(v.length / 2), 'rank');
     if (k) S.text(-10, y, k, { a: 'r', b: 600, z: 12.5 });
     if (groups.length < 4) {
-      let last = -1e9;
-      for (const [x, n] of [[a, 0], [q1, 0], [q2, 1], [q3, 0], [b, 0]]) {
-        const px = X(x);
-        if (px - last < 24 && !n) continue;
+      const labels = [];
+      for (const [x, n] of [[q2, 1], [a, 0], [b, 0], [q1, 0], [q3, 0]]) {
+        const px = X(x), half = measureTextWidth(fmt(x, 2), 11) / 2 + 4;
+        if (labels.some(([cx, r]) => Math.abs(cx - px) < half + r)) continue;
         S.text(px, y + 23, fmt(x, 2), { z: 11, b: n ? 700 : 0, f: n ? t.text : C.ink2 });
-        last = px;
+        labels.push([px, half]);
       }
     }
   });
@@ -266,8 +278,9 @@ def('normal gaussian normaldistribution 正态分布', (d, o, S) => {
   const inf = q => (q === null || q === undefined || /^-|−/.test(String(q)) && /inf|∞/.test(String(q)) ? -Infinity
       : /inf|∞/.test(String(q)) ? Infinity
       : num(q)),
-    a = shade.length ? inf(shade[0]) : null, b = shade.length > 1 ? inf(shade[1]) : shade.length ? Infinity : null,
+    a = shade.length ? inf(shade[0]) : null, b = shade.length > 1 && shade[1] != null ? inf(shade[1]) : shade.length ? Infinity : null,
     f = x => phi((x - mu) / s) / s;
+  if (shade.length && (a === null || b === null || a >= b || (a === -Infinity && b === Infinity))) return false;
   const fr = frame(S, {
     x: [mu - 3.7 * s, mu + 3.7 * s], y: [0, f(mu) * 1.12], w: 440, h: 190, box: 1, yt: false, grid: false,
     xt: range(7, i => { const x = mu + (i - 3) * s; return [x, fmt(x, 2)]; })
@@ -276,8 +289,13 @@ def('normal gaussian normaldistribution 正态分布', (d, o, S) => {
     const x = mu + (i - 3) * s;
     S.line([[fr.X(x), fr.Y(f(x))], [fr.X(x), fr.h]], { s: C.rule2, w: 1, d: i === 3 ? 0 : '4 3', k: 0.2, l: 'back' });
   });
+  if (a === null) S.probe(tr('左侧面积', 'Area to the left'), range(75, i => {
+    const z = (i - 37) / 10, x = mu + s * z;
+    return [fr.X(x), fr.Y(f(x)), `P(X ≤ ${fmt(x)}) = ${pct(Phi(z), 2)}`, fr.X(x), fr.h];
+  }), 37, '', 'area');
   if (a !== null) {
     const A = Math.max(a, fr.xa), B = Math.min(b, fr.xb);
+    if (A >= B) return false;
     drawArea(S, fr, f, A, B, { f: TONES.accent.line, o: 0.24 });
     const p = Phi((b - mu) / s) - Phi((a - mu) / s);
     S.label(
@@ -304,7 +322,7 @@ def('normal gaussian normaldistribution 正态分布', (d, o, S) => {
       );
       S.text(fr.X(mu), y, `±${k === 1 ? '' : k}σ  ${label}`, { z: 12, b: 600, f: t.text, h: 1 });
     });
-    drawArea(S, fr, f, mu - s, mu + s, { f: TONES.info.line, o: 0.16 });
+    S.tag('data-vref="shade"', () => drawArea(S, fr, f, mu - s, mu + s, { f: TONES.info.line, o: 0.16 }));
   }
   drawCurve(S, fr, f, { s: TONES.info.line, w: 2.4 });
   return true;
@@ -574,50 +592,60 @@ def('confusion confusionmatrix 混淆矩阵', (d, o, S) => {
   return true;
 });
 def('bayes bayestheorem 贝叶斯', (d, o, S) => {
-  const q = isObj(d)
-      ? [
-          opt(d, 'prior', 'base', '患病率', 'p'), opt(d, 'sens', 'sensitivity', 'hit', 'tpr', '灵敏度'),
-          opt(d, 'fpr', 'falseAlarm', 'false_positive', '误报率')
-            ?? (opt(d, 'spec', 'specificity', '特异度') !== undefined ? 1 - num(opt(d, 'spec', 'specificity', '特异度'))
-              : undefined)
-        ]
-      : list(d),
-    v = q.map(num);
-  if (v.length < 3 || v.slice(0, 3).some(x => !isNum(x))) return false;
-  const [prior, sens, fpr] = v.map(x => (x > 1 ? x / 100 : x)),
-    total = num(opt(o, 'total', 'n', 'N')) || (prior * 1000 >= 5 ? 1000 : 10000),
-    names = list(opt(o, 'labels', 'names') ?? []), A = str(names[0]) || tr('有病', 'Has it'),
-    B = str(names[1]) || tr('没病', 'Does not'), Y = str(names[2]) || tr('阳性', 'Positive'),
-    Z = str(names[3]) || tr('阴性', 'Negative');
-  const a = total * prior, b = total - a, ap = a * sens, bp = b * fpr, X = [0, 150, 320],
-    node = (x, y, n, k, t) => {
-      S.rect(x - 46, y - 21, 92, 42, { f: t.soft, s: t.line, w: 1.3, r: 8 });
-      S.text(x, y - 7, fmt(n, 1), { b: 700, z: 14, f: C.head });
-      S.text(x, y + 10, k, { z: 11.5, f: C.ink2 });
-    },
-    link = (x1, y1, x2, y2, p) => {
-      S.curve([x1 + 46, y1], [x1 + 78, y1], [x2 - 78, y2], [x2 - 46, y2], { s: C.ink3, w: 1.4 });
-      S.text((x1 + x2) / 2, (y1 + y2) / 2 - (y1 === y2 ? 9 : 0), pct(p, 2), { z: 11.5, h: 1, f: C.ink2 });
-    };
-  link(X[0], 104, X[1], 42, prior);
-  link(X[0], 104, X[1], 166, 1 - prior);
-  link(X[1], 42, X[2], 12, sens);
-  link(X[1], 42, X[2], 72, 1 - sens);
-  link(X[1], 166, X[2], 136, fpr);
-  link(X[1], 166, X[2], 196, 1 - fpr);
-  node(X[0], 104, total, tr('人（假想）', 'people (imagined)'), TONES.neutral);
-  node(X[1], 42, a, A, TONES.accent);
-  node(X[1], 166, b, B, TONES.info);
-  node(X[2], 12, ap, Y, TONES.accent);
-  node(X[2], 72, a - ap, Z, TONES.muted);
-  node(X[2], 136, bp, Y, TONES.info);
-  node(X[2], 196, b - bp, Z, TONES.muted);
-  S.path('M372 12h14v124h-14', { s: TONES.warn.line, w: 1.6 }, [372, 12, 386, 136]);
-  S.text(394, 66, tr(`${Y}共 ${fmt(ap + bp, 1)}`, `${fmt(ap + bp, 1)} ${Y.toLowerCase()}`), {
-    a: 'l', z: 12, f: C.ink2
+  const from = (...keys) => (isObj(d) ? opt(d, ...keys) : undefined) ?? opt(o, ...keys);
+  const probability = raw => {
+    if (typeof raw === 'string' && !/^\s*(?:\d*\.?\d+\s*%?|\d+\s*\/\s*\d+)\s*$/.test(raw)) return null;
+    const v = num(raw);
+    if (!isNum(v) || v < 0 || v > 100) return null;
+    if (v <= 1) return v;
+    return /[%/]/.test(String(raw)) ? null : v / 100;
+  };
+  const input = isObj(d) ? [
+    from('prior', 'base', '患病率', 'p'), from('sens', 'sensitivity', 'hit', 'tpr', '灵敏度'),
+    from('fpr', 'falseAlarm', 'false_positive', '误报率')
+  ] : list(d);
+  if (input.length !== 3) return false;
+  const [prior, sens, given] = input.map(probability);
+  const specificity = probability(from('spec', 'specificity', '特异度'));
+  const fpr = input[2] === undefined && specificity != null ? 1 - specificity : given;
+  if (![prior, sens, fpr].every(isNum) || (specificity != null && Math.abs(1 - specificity - fpr) > 1e-8)) return false;
+  const base = from('total', 'n', 'N');
+  const weights = [prior, prior * sens, (1 - prior) * fpr];
+  const whole = n => weights.every(q => Math.abs(n * q - Math.round(n * q)) < 1e-7);
+  const total = base === undefined ? [1000, 10000, 100000, 1000000].find(whole) || 10000 : num(base);
+  if (!Number.isSafeInteger(total) || total <= 0 || total > 1e9) return false;
+  const names = list(from('labels', 'names') ?? []), a = str(names[0]) || tr('有病', 'Has it'),
+    b = str(names[1]) || tr('没病', 'Does not'), yes = str(names[2]) || tr('阳性', 'Positive'),
+    no = str(names[3]) || tr('阴性', 'Negative');
+  const ap = total * weights[1], bp = total * weights[2], positive = ap + bp;
+  if (!(positive > 0)) return false;
+  const p = ap / positive, count = v => fmt(Math.abs(v - Math.round(v)) < 1e-8 ? Math.round(v) : v, 3);
+  const left = TONES.accent, right = TONES.info;
+  const groups = [[a, prior, sens, ap, left], [b, 1 - prior, fpr, bp, right]];
+  const texts = groups.map(([name, rate, hit, pass]) => [
+    `${name}  ${count(total * rate)}  (${pct(rate, 2)})`,
+    `${yes}  ${count(pass)}  (${pct(hit, 2)})`,
+    `${no}  ${count(total * rate - pass)}`
+  ]);
+  const W = Math.max(382, ...texts.flat().map(s => measureTextWidth(s, 14) * 2.22 + 38));
+  if (W > 720) return false;
+  S.text(W / 2, 0, tr(`以 ${total} 个样本估算`, `Expected counts in ${total} cases`), { b: 650, z: 15 });
+  groups.forEach(([, , , , tone], i) => {
+    const x = W * (i ? 0.75 : 0.25), x1 = i ? W * (1 + p) / 2 : W * p / 2;
+    S.path(`M${P(W / 2, 13)}V22H${P(x)}V31`, { s: C.ink3, w: 1.3 });
+    S.text(x, 46, texts[i][0], { b: 650, f: tone.text, z: 14 });
+    S.text(x, 69, texts[i][2], { z: 12, f: C.ink2 });
+    S.text(x, 94, texts[i][1], { b: 700, f: tone.text, z: 14 });
+    if (i ? p < 1 : p > 0) {
+      S.curve([x, 106], [x, 127], [x1, 116], [x1, 139], { s: tone.line, w: 1.8, e: 7 });
+    }
   });
-  S.text(394, 85, `${A} ${pct(ap / (ap + bp))}`, { a: 'l', b: 700, z: 14, f: TONES.accent.text });
-  facts(S, [[`P(${A} | ${Y})`, `${fmt(ap, 1)} ÷ (${fmt(ap, 1)} + ${fmt(bp, 1)}) = ${pct(ap / (ap + bp))}`]]);
+  S.rect(0, 145, W * p, 24, { f: left.line });
+  S.rect(W * p, 145, W * (1 - p), 24, { f: right.line });
+  if (p > 0 && p < 1) S.path(`M${P(W * p, 144)}v26`, { s: C.sheet, w: 1.5 });
+  S.text(W / 2, 190, tr(`只看 ${count(positive)} 个${yes}样本`, `Among ${count(positive)} ${yes.toLowerCase()} cases`), { f: C.ink2 });
+  S.text(W / 2, 220, [[`P(${a} | ${yes}) = `], [count(ap), { f: left.text }], [` ÷ ${count(positive)} = `],
+    [pct(p), { f: left.text }]], { b: 700, z: 17 });
   return true;
 });
 def('galton clt 高尔顿板 中心极限定理', (d, o, S) => {

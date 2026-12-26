@@ -98,9 +98,10 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
   };
   let savedCatalog=new Map(),catalogRequest=0;
   const catalogKey=payload=>payload?`${payload.kind}\0${payload.title.trim()}\0${payload.svg.trim()}`:'';
+  const isSaved=key=>Array.isArray(key)?key.map(k=>savedCatalog.has(k)):savedCatalog.has(key);
   const syncBookmarks=()=>{
     for(const entry of entries.values()){
-      for(const [card,key] of entry.bookmarks)card._dshvSetSaved?.(savedCatalog.has(key));
+      for(const [card,key] of entry.bookmarks)card._dshvSetSaved?.(isSaved(key));
     }
   };
   const refreshCatalog=async()=>{
@@ -159,12 +160,12 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
             clearVisuals(entry,keep);
             for (let i=keep; i<parsed.visuals.length; i++) {
               const item=parsed.visuals[i];
-              const payload=visualBookmarkPayload(item);
-              const cKey=catalogKey(payload);
+              const keys=item.type==='views'?item.panels.map(panel=>catalogKey(visualBookmarkPayload(panel))):catalogKey(visualBookmarkPayload(item));
               const card=createVisualCardElement(item,{
                 compact:true,
-                saved:savedCatalog.has(cKey),
+                saved:isSaved(keys),
                 onBookmark:state.root&&api?.mentalModelsSave?async(bmPayload,currentlySaved)=>{
+                  const cKey=catalogKey(bmPayload);
                   const existingId=savedCatalog.get(cKey);
                   if(currentlySaved&&existingId&&api.mentalModelsDelete){
                     await api.mentalModelsDelete(existingId);
@@ -181,7 +182,7 @@ export function mountConversation({conversation,messages,renderMD,escape,api}){
                   return true;
                 }:null,
               });
-              if(payload)entry.bookmarks.set(card,cKey);
+              if(keys)entry.bookmarks.set(card,keys);
               entry.visuals.push({item,card});
               entry.visualsBox.append(card);
             }

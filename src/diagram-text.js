@@ -6,17 +6,23 @@ export function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+// Repeated labels, ticks and line-break trials use the same small alphabet.
+// Keep units in a fixed table instead of testing three regexes per character
+// or storing student text in an unbounded cache.
+const widths = new Float64Array(128).fill(0.56);
+widths[32] = 0.34;
+for (let i = 65; i <= 90; i++) widths[i] = 0.68;
+for (const c of 'MWmw@#%&') widths[c.charCodeAt(0)] = 0.9;
+for (const c of "il1.,:;!|'`()[]") widths[c.charCodeAt(0)] = 0.36;
+
 /** Estimate rendered pixel width of mixed CJK + ASCII string at `fontSize`. */
 export function measureTextWidth(text, fontSize = 13) {
   let units = 0;
-  for (const ch of String(text ?? '')) {
-    const code = ch.codePointAt(0) || 0;
-    if (code >= 0x2e80 || (code >= 0xff00 && code <= 0xffef)) units += 1.04;
-    else if (ch === ' ') units += 0.34;
-    else if (/[MWmw@#%&]/.test(ch)) units += 0.9;
-    else if (/[A-Z]/.test(ch)) units += 0.68;
-    else if (/[il1.,:;!|'`()[\]]/.test(ch)) units += 0.36;
-    else units += 0.56;
+  const raw = String(text ?? '');
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.codePointAt(i);
+    units += code < 128 ? widths[code] : code >= 0x2e80 ? 1.04 : 0.56;
+    if (code > 0xffff) i++;
   }
   return Math.ceil(units * fontSize);
 }

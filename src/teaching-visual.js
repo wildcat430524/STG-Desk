@@ -3,7 +3,7 @@ import { lessonLayouts } from './lesson-layouts.js';
 import { compileDiagram, compileDiagramSvg, inferDiagramLayout, normalizeDiagramSpec, normalizeDiagramSteps, resolveDiagramLayout } from './diagram-compiler.js';
 import { clipText, pickText, parseLooseJson, findJsonEnd, hasUnsafeSvgContent, repairSvgMarkup, fallbackVisual } from './visual-repair.js';
 import { mermaidToVisualSpec } from './mermaid-lite.js';
-import { unfoldSpec } from './named-spec.js';
+import { unfoldSpec, viewSpecs } from './named-spec.js';
 import { diagramEngine, diagramEngineExpected, diagramEngineLanguage, diagramEngineRevision, loadDiagramEngine } from './diagram-engine.js';
 
 /*
@@ -405,7 +405,7 @@ function resolvePanelSvg(panel) {
     return repairSvgMarkup(panel.svg, { maxSteps: 0 });
   }
   const spec = unfoldSpec(isObject(panel.diagram) ? panel.diagram : panel);
-  const redrawn = engineSpec(spec), computed = from => diagramEngine()?.compileKind(from)?.svg;
+  const redrawn = engineSpec(spec), computed = from => diagramEngine()?.compileKind(from, { still: true })?.svg;
   return (namesComputedKind(spec) && computed(spec)) || (redrawn && computed(redrawn)) || compileDiagramSvg(spec, { compactPanel: true }) || computed(spec);
 }
 
@@ -472,11 +472,30 @@ function validateRetell(value, fields) {
  */
 export function validateTeachingVisual(written) {
   if (!isObject(written)) return null;
+  if (Array.isArray(written.views) || Array.isArray(written.联图)) {
+    const pair = viewSpecs(written);
+    if (!pair) return null;
+    const panels = pair.map(validateSingle);
+    if (panels.some(v => !v?.svg || !['draw', 'walkthrough'].includes(v.type))
+      || panels[0].svg === panels[1].svg) return null;
+    const { head, takeaway } = baseFields(written, 'diagram');
+    return { ...head, type: 'views', title: clipText(pickText(written, TITLE_KEYS), 100),
+      panels, shared: Object.hasOwn(written, 'data'), ...(takeaway ? { takeaway } : {}) };
+  }
+  return validateSingle(written);
+}
+
+function validateSingle(written) {
   const value = unfoldSpec(written);
+  const named = namesComputedKind(value);
+  if (named) {
+    const picture = validateComputed(value);
+    if (picture) return picture;
+  }
   const redrawn = engineSpec(value);
-  return (namesComputedKind(value) && validateComputed(value)) || (redrawn && validateComputed(value, redrawn)) || validateClassic(value)
+  return (redrawn && validateComputed(value, redrawn)) || validateClassic(value)
     // A bar chart without its unit and source stays refused.
-    || (resolveType(value) === 'bars' ? null : validateComputed(value));
+    || (named || resolveType(value) === 'bars' ? null : validateComputed(value));
 }
 
 function validateClassic(value) {
@@ -504,7 +523,7 @@ const openPattern = () => new RegExp(OPEN_SOURCE, 'gi');
 // The start of a marker still being typed at the very end of a streaming answer.
 const PARTIAL_OPEN_TAIL = /<!--[ \t]*(?:s(?:t(?:g(?:[-_ ]?(?:v(?:i(?:s(?:u(?:a(?:l)?)?)?)?)?)?)?)?)?)?$/i;
 
-const ENGINE_MERMAID = /^\s*(?:---\n[\s\S]*?\n---\s*)?(?:%%.*\n\s*)*(?:pie|gantt|stateDiagram|classDiagram|erDiagram|mindmap|timeline|quadrantChart|gitGraph|xychart|sankey|packet|kanban|radar|treemap)/i;
+const ENGINE_MERMAID = /^\s*(?:---\n[\s\S]*?\n---\s*)?(?:%%.*\n\s*)*(?:pie|gantt|journey|stateDiagram|classDiagram|erDiagram|mindmap|timeline|quadrantChart|gitGraph|xychart|sankey|packet|kanban|radar|treemap)/i;
 /** Is this block one that only the drawing engine, still on its way, can draw? */
 function awaitsEngine(value, body, format) {
   if (!diagramEngineExpected()) return false;
@@ -684,6 +703,10 @@ function soleMarkerBody(code) {
 
 function looksLikeVisualJson(value) {
   if (!isObject(value) || !pickText(value, ['title'])) return false;
+  // These common application fields do not identify a teaching figure.
+  // Keep JSON records verbatim unless the author explicitly marks a diagram.
+  if (!value.type && !value.layout && !value.kind &&
+      ['views', 'revision', 'scene', 'phase', 'gradient', 'merge', 'shares', 'alignment', 'composition', 'easing'].some(k => Object.hasOwn(value, k))) return false;
   const type = String(value.type ?? '').trim().toLowerCase();
   if (Array.isArray(value.quadratic) || lessonLayouts.some(key => Array.isArray(value[key]))) return true;
   // {"title":"Song","chord":"C"} is a record; a picture brings a list, a table or a formula.

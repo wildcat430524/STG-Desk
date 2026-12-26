@@ -91,8 +91,40 @@ const UNFOLD = {
 const CARD = new Set('version title name heading caption topic summary description desc subtitle explanation explain intro takeaway conclusion insight keypoint remember tip alt aria arialabel lang theme'.split(' '));
 const PANELS = ['yours', 'corrected'];
 
+/**
+ * Two representations of one question. A shared input is given just once:
+ * {views:['hist','box'],data:[…]} or {views:[{kind:'bst',find:3},'heap'],data:[…]}.
+ * Different inputs use two complete, independent specs. No recursive groups,
+ * raw markup, expression interpolation or implicit copying of answers.
+ */
+export function viewSpecs(value) {
+  const list = value.views ?? value.联图;
+  if (!Array.isArray(list) || list.length !== 2) return null;
+  const shared = Object.hasOwn(value, 'data');
+  const specs = [];
+  for (const entry of list) {
+    const spec = typeof entry === 'string' ? { kind: entry } : entry;
+    if (!isObject(spec) || has(spec, 'views', '联图', 'svg', 'yours', 'corrected', 'retell')) return null;
+    if (!shared) {
+      if (typeof entry === 'string') return null;
+      specs.push(spec);
+      continue;
+    }
+    const { kind, ...opts } = spec;
+    if (typeof kind !== 'string' || !kind.trim() || kind.length > 60 ||
+        has(opts, kind, 'type', 'layout', 'data') || CARD.has(plain(kind)) || kind in Object.prototype) return null;
+    specs.push({ [kind]: value.data, ...opts });
+  }
+  return specs;
+}
+
 /** The same visual in the fields the native cards read. */
 export function unfoldSpec(value) {
+  if (isObject(value) && !has(value, 'type', 'layout', 'kind', 'slots', 'items', 'slice', 'dotarray', 'cuts', 'pointers')
+    && typeof value.array === 'string' && /^\s*\d{1,2}\s*[x×]\s*\d{1,2}\s*$/i.test(value.array)) {
+    const { array, ...rest } = value;
+    if (Object.keys(rest).every(k => CARD.has(plain(k)))) return { ...rest, dotarray: array };
+  }
   if (!isObject(value)) return value;
   let spec = value;
   for (const key of Object.keys(value)) {

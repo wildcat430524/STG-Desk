@@ -417,28 +417,52 @@ def('knapsack 背包 01背包 背包问题', (d, o, S) => {
       return typeof r[0] === 'string' && r.length > 2 ? { k: r[0], w: num(r[1]), v: num(r[2]) }
         : { k: tr(`物品${i + 1}`, `Item ${i + 1}`), w: num(r[0]), v: num(r[1]) };
     }),
-    cap = num(opt(isObj(d) && d.items ? { ...o, ...d } : o, 'cap', 'capacity', 'W', 'size')) || 10;
-  if (items.length > 8 || cap > 16 || items.some(q => !(q.w > 0) || !isNum(q.v))) return false;
+    cap = num(opt(isObj(d) && d.items ? { ...o, ...d } : o, 'cap', 'capacity', 'W', 'size') ?? 10);
+  if (!items.length || items.length > 8 || !Number.isInteger(cap) || cap < 0 || cap > 16
+      || items.some(q => !Number.isSafeInteger(q.w) || !(q.w > 0) || !isNum(q.v))) return false;
   const T = [Array(cap + 1).fill(0)];
   items.forEach((q, i) => T.push(range(cap + 1, c => Math.max(T[i][c], c >= q.w ? T[i][c - q.w] + q.v : 0))));
-  const take = [];
-  let c = cap;
-  for (let i = items.length; i; i--) if (T[i][c] !== T[i - 1][c]) { take.unshift(i - 1); c -= items[i - 1].w; }
-  const cells = new Set();
-  c = cap;
-  for (let i = items.length; i; i--) { cells.add(`${i},${c}`); if (take.includes(i - 1)) c -= items[i - 1].w; }
+  function pack(capacity, trace) {
+    const chosen = [];
+    let c = capacity;
+    for (let i = items.length; i; i--) {
+      trace?.add(`${i},${c}`);
+      if (T[i][c] !== T[i - 1][c]) { chosen.unshift(i - 1); c -= items[i - 1].w; }
+    }
+    return chosen;
+  }
+  const cells = new Set(), take = pack(cap, cells);
   const rows = [
     [tr('容量', 'Capacity'), ...range(cap + 1)], [tr('不选', 'None'), ...T[0]],
     ...items.map((q, i) => [`${q.k} (${q.w}, ${q.v})`, ...T[i + 1]])
   ];
-  table(S, 0, 0, rows, {
-    cw: [Math.max(...rows.map(r => measureTextWidth(str(r[0]), 12.5))) + 22, ...range(cap + 1, () => 30)], ch: 28,
+  const cellWidth = Math.max(30, ...T.flat().map(q => measureTextWidth(fmt(q), 12.5) + 14));
+  const grid = table(S, 0, 0, rows, {
+    cw: [Math.max(...rows.map(r => measureTextWidth(str(r[0]), 12.5))) + 22, ...range(cap + 1, () => cellWidth)], ch: 28,
     z: 12.5, side: true,
     tint: (i, j) => (i > 1 && j && cells.has(`${i - 1},${j - 1}`) ? (take.includes(i - 2) ? TONES.ok : TONES.muted)
       : null)
   });
+  if (cap > 0) {
+    const width = grid.w / cap;
+    S.rect(0, -47, grid.w, 30, { f: C.paper, s: C.rule2, r: 4 });
+    let at = 0;
+    for (const [i, idx] of take.entries()) {
+      const item = items[idx], dx = item.w * width, t = toneAt(i);
+      S.rect(at + 1, -47, dx - 2, 30, { f: t.soft, s: t.line, r: 4 });
+      const label = `${item.k} · ${item.w}`, fits = measureTextWidth(label, 13) < dx - 12;
+      S.text(at + dx / 2, -32, fits ? label : item.w, { b: 700, f: t.text });
+      at += dx;
+    }
+    S.path(range(cap - 1, j => `M${P(width * (j + 1), -17)}v-5`).join(''), { s: C.ink3, w: 1 });
+    const names = chosen => chosen.map(i => items[i].k).join(' + ') || '∅';
+    S.probe(tr('查看其他容量', 'Check capacity'), range(cap + 1, c => [
+      grid.xs[c + 1] + cellWidth / 2, grid.h + 10, `${c}  ·  ${names(pack(c))}  →  ${fmt(T.at(-1)[c])}`
+    ]), cap);
+    S.grow(0, grid.h + 16);
+  }
   facts(S, [
-    [tr('最大价值', 'Best value'), fmt(T.at(-1)[cap])], [tr('选', 'Take'), take.map(i => items[i].k).join(' + ')],
+    [tr('最大价值', 'Best value'), fmt(T.at(-1)[cap])], [tr('选', 'Take'), take.map(i => items[i].k).join(' + ') || '∅'],
     [tr('括号里', 'In brackets'), tr('重量，价值', 'weight, value')]
   ]);
   return true;
@@ -900,7 +924,8 @@ def('lru pagereplacement cache fifo 页面置换 缓存 页面置换算法', (d,
     ref = list(isObj(d) ? opt(d, 'refs', 'pages', 'access', 'sequence') : d).map(q => str(q)).filter(atMost(24)),
     n = num(opt(src, 'size', 'frames', 'capacity', 'cap', 'k')) || 3,
     how = str(opt(src, 'policy', 'method', 'algorithm', 'algo') ?? (o.fifo ? 'fifo' : 'lru')).toLowerCase();
-  if (ref.length < 2 || n > 6) return false;
+  if (ref.length < 2 || !Number.isInteger(n) || n < 1 || n > 6) return false;
+  S.called = how.toUpperCase();
   const slots = Array(n).fill(''), used = {}, came = {};
   let miss = 0;
   const W = 32, H = 30, live = ref.length <= 12;

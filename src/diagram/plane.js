@@ -161,22 +161,42 @@ export function curveEnd(pieces, fr) {
 }
 /** Zero contour of F(x, y) by marching squares, joined into polylines (pixel space). */
 export function contour(fr, F, n = 84) {
+  return contourGrid(fr, F, n)(0);
+}
+
+/** Sample once even when a terrain is cut at many altitudes. Use a flat
+ * array and reject uniform cells before making points for the drawing. */
+export function contourGrid(fr, F, n = 84) {
   const m = Math.max(24, Math.round(n * fr.h / fr.w)), dx = (fr.xb - fr.xa) / n, dy = (fr.yb - fr.ya) / m;
-  const v = range(m + 1, j => range(n + 1, i => F(fr.xa + i * dx, fr.ya + j * dy)));
-  const segs = [], key = p => `${Math.round(p[0] * 20)},${Math.round(p[1] * 20)}`;
-  for (let j = 0; j < m; j++)
-    for (let i = 0; i < n; i++) {
-      const c = [[i, j, v[j][i]], [i + 1, j, v[j][i + 1]], [i + 1, j + 1, v[j + 1][i + 1]], [i, j + 1, v[j + 1][i]]],
-        hit = [];
-      for (let k = 0; k < 4; k++) {
-        const [x1, y1, a] = c[k], [x2, y2, b] = c[(k + 1) % 4];
-        if ((a > 0) !== (b > 0) && isNum(a) && isNum(b)) {
-          const t = a / (a - b);
-          hit.push([fr.X(fr.xa + (x1 + (x2 - x1) * t) * dx), fr.Y(fr.ya + (y1 + (y2 - y1) * t) * dy)]);
-        }
+  if (!(n > 0 && m > 0 && (m + 1) * (n + 1) <= 50000)) throw new RangeError('Unbounded grid');
+  const stride = n + 1, v = new Float64Array(stride * (m + 1));
+  for (let j = 0; j <= m; j++) {
+    const y = fr.ya + j * dy;
+    for (let i = 0; i <= n; i++) v[j * stride + i] = F(fr.xa + i * dx, y);
+  }
+  return level => {
+    const segs = [];
+    for (let j = 0; j < m; j++)
+      for (let i = 0; i < n; i++) {
+        const p = j * stride + i;
+        const a = v[p] - level, b = v[p + 1] - level, c = v[p + stride + 1] - level, d = v[p + stride] - level;
+        if ((a > 0) === (b > 0) && (a > 0) === (c > 0) && (a > 0) === (d > 0)) continue;
+        if (!(isNum(a) && isNum(b) && isNum(c) && isNum(d))) continue;
+        const point = (x, y) => [fr.X(fr.xa + x * dx), fr.Y(fr.ya + y * dy)], hit = [];
+        if ((a > 0) !== (b > 0)) hit.push(point(i + a / (a - b), j));
+        if ((b > 0) !== (c > 0)) hit.push(point(i + 1, j + b / (b - c)));
+        if ((c > 0) !== (d > 0)) hit.push(point(i + 1 - c / (c - d), j + 1));
+        if ((d > 0) !== (a > 0)) hit.push(point(i, j + 1 - d / (d - a)));
+        if (hit.length === 2) segs.push(hit);
+        // Resolve the saddle using the bilinear interpolant of this cell.
+        else if (a * c < b * d) segs.push([hit[0], hit[3]], [hit[1], hit[2]]);
+        else segs.push([hit[0], hit[1]], [hit[2], hit[3]]);
       }
-      if (hit.length === 2) segs.push(hit); else if (hit.length === 4) segs.push([hit[0], hit[1]], [hit[2], hit[3]]);
-    }
+    return joinContours(segs);
+  };
+}
+function joinContours(segs) {
+  const key = p => `${Math.round(p[0] * 20)},${Math.round(p[1] * 20)}`;
   const by = new Map();
   segs.forEach((s, i) => s.forEach(p => { const k = key(p); by.set(k, [...(by.get(k) || []), i]); }));
   const used = new Set(), out = [];

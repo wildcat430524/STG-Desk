@@ -13,18 +13,37 @@ const dots = (S, pts, r, f) => S.path(
   pts.map(([x, y]) => `M${P(x - r, y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join(''), { f }
 );
 
-/** Part names in two aligned columns with leader lines that never cross. */
-function callouts(S, items, o) {
-  const hide = list(opt(o, 'hide', 'ask', 'quiz', 'blank') ?? []).map(fold),
-    mark = list(opt(o, 'mark', 'highlight', 'focus') ?? []).map(fold), only = list(o.only ?? []).map(fold),
+/** Interpret named parts before drawing a single answer. A multiword
+ * anatomical name is one key in either interface language. */
+function selectedParts(S, items, o) {
+  const chosen = v => {
+    if (typeof v === 'string' && items.some(it => [fold(it[0]), fold(it[1])].includes(fold(v)))) return [fold(v)];
+    const parts = v === true ? ['all'] : list(v ?? []);
+    if (parts.length > 64 || parts.some(k => typeof k !== 'string' || k.length > 100))
+      throw new RangeError('Expected a short list of part names');
+    return parts.map(fold);
+  };
+  const exact = new Set(items.flatMap(it => [fold(it[0]), fold(it[1])]));
+  const hide = chosen(opt(o, 'hide', 'ask', 'quiz', 'blank')),
+    mark = chosen(opt(o, 'mark', 'highlight', 'focus')), only = chosen(o.only),
     hit = (set, it) => set.some(k =>
-      k && (fold(it[0]).includes(k) || k.includes(fold(it[0])) || fold(it[1]).includes(k)));
-  const [x1, y1, x2, y2] = S.box, mid = (x1 + x2) / 2, show = items.filter(it => !only.length || hit(only, it)),
+      k && (exact.has(k) ? fold(it[0]) === k || fold(it[1]) === k : fold(it[0]).includes(k) || fold(it[1]).includes(k)));
+  const show = items.filter(it => !only.length || hit(only, it)),
     quiz = hide.length ? show.filter(it => hide.includes('all') || hide.includes('全部') || hit(hide, it)) : [];
+  if (!show.length || hide.some(k => !['all', '全部'].includes(k) && !quiz.some(it => hit([k], it))))
+    throw new RangeError('Unknown part in a recall diagram');
   if (quiz.length) {
+    S.recall = true;
     S.step(tr('先想一想', 'Recall first'), tr('问号处是什么？', 'What belongs at the question marks?'));
     S.step(tr('对答案', 'Check'), quiz.map(it => tr(it[0], it[1])).join(tr('、', ', ')));
   }
+  return { show, quiz, marked: it => hit(mark, it) };
+}
+
+/** Part names in two aligned columns with leader lines that never cross. */
+function callouts(S, items, o) {
+  const { show, quiz, marked } = selectedParts(S, items, o);
+  const [x1, y1, x2, y2] = S.box, mid = (x1 + x2) / 2;
   for (const side of [-1, 1]) {
     const col = show.filter(it => (it[4] ? it[4] === (side < 0 ? 'l' : 'r') : (it[2] < mid) === (side < 0)))
         .sort((a, b) => a[3] - b[3]),
@@ -38,7 +57,7 @@ function callouts(S, items, o) {
       for (let i = y.length - 2; i >= 0; i--) y[i] = Math.min(y[i], y[i + 1] - gap);
     }
     col.forEach((it, i) => {
-      const on = hit(mark, it), t = on ? T.accent : null, name = tr(it[0], it[1]);
+      const on = marked(it), t = on ? T.accent : null, name = tr(it[0], it[1]);
       S.line([[it[2], it[3]], [X - side * 4, y[i]]], { s: t ? t.line : C.ink3, w: t ? 1.5 : 1, k: 0 });
       S.circle(it[2], it[3], 2.6, { f: t ? t.line : C.ink2, s: C.sheet, w: 1 });
       const put = (s, z) => S.text(X, y[i], s, {
@@ -57,8 +76,11 @@ const pic = (names, draw, labels, note) => {
     run = (d, o, S) => {
       const opts = { ...o, ...(isObj(d) ? d : {}) };
       if (Array.isArray(d) || (typeof d === 'string' && !all.includes(d) && d !== 'true')) opts.mark = d;
+      if (Array.isArray(d) && d.length > 64) return false;
+      S.subject = all[0];
       draw(S, opts);
       if (labels) callouts(S, labels, opts);
+      if (opt(opts, 'hide', 'ask', 'quiz', 'blank') && !S.steps.length) return false;
       if (note) facts(S, [[tr(note[0], note[1]), tr(note[2], note[3])]]);
       return true;
     };
@@ -296,15 +318,13 @@ pic('helix doublehelix dnahelix 双螺旋 DNA双螺旋 DNA结构', S => {
 /* ----------------------------------------------------------------- organs */
 pic(
   'heart circulation 心脏 血液循环 心脏结构 体循环 肺循环',
-  S => {
+  (S, o) => {
     const B = T.info, R = T.accent,
       tube = (d, t, box) => { S.path(d, { s: t.line, w: 15 }, box); S.path(d, { s: t.soft, w: 11.4 }); };
     tube('M140 338H26V156H90', B, [18, 148, 140, 346]);
     tube('M206 34H290V156H240', R, [206, 26, 298, 164]);
     S.rect(118, 4, 94, 60, { ...q(T.violet, 1.8), r: 14 });
-    S.text(165, 34, tr('肺', 'Lungs'), { b: 700, z: 15, f: T.violet.text });
     S.rect(112, 308, 106, 60, { ...q(T.neutral, 1.8), s: C.ink2, r: 14 });
-    S.text(165, 338, tr('全身', 'Body'), { b: 700, z: 15 });
     S.path(
       'M165 122C146 106 84 108 74 156C66 206 116 256 165 278C214 256 264 206 256 156C246 108 184 106 165 122Z',
       { f: C.sheet, s: C.head, w: 2.4 }, [68, 108, 262, 278]
@@ -315,23 +335,32 @@ pic(
     S.path('M171 194H243C236 222 204 248 171 264Z', q(R, 1.6));
     tube('M150 212V64', B, [142, 64, 158, 212]);
     tube('M180 212V88H322V338H218', R, [172, 80, 330, 346]);
-    [
-      [114, 152, '右心房', 'right atrium', B], [218, 152, '左心房', 'left atrium', R],
-      [117, 211, '右心室', 'right ventricle', B], [213, 211, '左心室', 'left ventricle', R]
-    ].forEach(([x, y, zh, en, t]) => tr(zh, en)
-      .split(tr('中', 'e') === 'e' ? ' ' : /$/)
-      .filter(Boolean)
-      .forEach((w, i, all) => S.text(x, y + (i - (all.length - 1) / 2) * 13, w, {
-        b: 700, z: all.length > 1 ? 11.5 : 13, f: t.text, l: 'plain'
-      })));
+    const { show, quiz, marked } = selectedParts(S, [
+      ['肺', 'Lungs', 165, 34, T.violet], ['全身', 'Body', 165, 338, T.neutral],
+      ['右心房', 'right atrium', 114, 152, B, 'm', true], ['左心房', 'left atrium', 218, 152, R, 'm', true],
+      ['右心室', 'right ventricle', 117, 211, B, 'm', true], ['左心室', 'left ventricle', 213, 211, R, 'm', true],
+      ['肺动脉', 'pulmonary artery', 136, 84, T.neutral, 'r'], ['肺静脉', 'pulmonary vein', 256, 16, T.neutral],
+      ['腔静脉', 'vena cava', 12, 254, T.neutral, 'r'], ['主动脉', 'aorta', 336, 254, T.neutral, 'l']
+    ], o);
+    for (const it of show) {
+      const [zh, en, x, y, t, anchor = 'm', chamber] = it;
+      const focused = marked(it);
+      if (focused && chamber) S.ellipse(x, y, 29, 17, { s: T.warn.line, w: 2 });
+      const put = name => {
+        const words = chamber ? name.split(' ') : [name];
+        words.forEach((word, i) => S.text(x, y + (i - (words.length - 1) / 2) * 13, word, {
+          a: anchor, b: 700, z: words.length > 1 ? 11.5 : chamber ? 13 : 13.5, f: t.text, l: 'plain', u: focused && !chamber
+        }));
+      };
+      if (quiz.includes(it)) {
+        S.on(1, 1, () => put('?'));
+        S.on(2, () => put(tr(zh, en)));
+      } else put(tr(zh, en));
+    }
     [[114, B], [218, R]].forEach(([x, t]) => S.line([[x, 168], [x, 194]], { s: t.line, w: 2, e: 8 }));
     [[150, 92, 150, 76, B], [290, 92, 290, 108, R], [26, 262, 26, 244, B], [322, 244, 322, 262, R]].forEach(
       ([a, b, c, d, t]) => S.path(S.head([a, b], [c, d], 11), { f: t.line })
     );
-    [
-      [136, 84, '肺动脉', 'pulmonary artery', 'r'], [256, 16, '肺静脉', 'pulmonary vein', 'm'],
-      [12, 254, '腔静脉', 'vena cava', 'r'], [336, 254, '主动脉', 'aorta', 'l']
-    ].forEach(([x, y, zh, en, a]) => S.text(x, y, tr(zh, en), { a, b: 600 }));
   },
   null, ['肺循环去换气，体循环去送氧', 'Two loops', '蓝色缺氧，红色富氧', 'blue is low in oxygen, red is rich']
 );

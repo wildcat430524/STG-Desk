@@ -358,9 +358,24 @@ def('bst binarysearchtree searchtree 二叉搜索树 二叉查找树 二叉排�
   }
   placeBinary(root);
   const find = opt(o, 'find', 'search', '查找'), stepwise = log.length <= 12 && o.steps !== false && find === undefined;
+  if (find !== undefined) S.called = tr(`查找 ${str(find)}`, `Find ${str(find)}`);
+  if (stepwise && log.length > 1) {
+    const cw = Math.max(34, ...log.map(n => measureTextWidth(str(n.k), 13) + 14));
+    const left = (log.length - 1) * (38 - cw) / 2;
+    S.text(left - cw / 2 - 8, -55, tr('插入顺序', 'Insert'), { a: 'r', f: C.ink2, z: 12 });
+    log.forEach((n, i) => {
+      const x = left + cw * i;
+      S.on(i + 1, i + 1, () => S.rect(x - cw / 2 + 2, -69, cw - 4, 28, {
+        r: 5, f: TONES.accent.soft, s: TONES.accent.line, l: 'back'
+      }));
+      S.text(x, -55, str(n.k), { b: 600 });
+    });
+    S.path(`M${P(left - cw / 2, -33)}h${P(log.length * cw)}`, { s: C.rule, w: 1 });
+  }
   log.forEach((n, i) => {
     const at = stepwise ? i + 1 : 0;
-    S.on(at, () => { if (n.p) ballLink(S, n.p, n); ball(S, n); });
+    S.on(at, () => { if (n.p) ballLink(S, n.p, n); });
+    if (!stepwise || at < log.length) S.on(stepwise ? at + 1 : 0, () => ball(S, n));
     if (!stepwise) return;
     S.on(at, at, () => {
       n.path.forEach((p, j) => {
@@ -386,7 +401,7 @@ def('bst binarysearchtree searchtree 二叉搜索树 二叉查找树 二叉排�
     path.forEach((p, i) => {
       S.on(i + 1, () => {
         if (i) ballLink(S, path[i - 1], p, { s: TONES.accent.line, w: 2.6 });
-        ball(S, p, cmp(k, p.k) ? TONES.accent : TONES.ok, { w: 2.3 });
+        S.circle(p.x, p.y, R + 2, { s: (cmp(k, p.k) ? TONES.accent : TONES.ok).line, w: 2.5 });
       });
       S.step(
         tr(`第 ${i + 1} 次比较`, `Compare ${i + 1}`),
@@ -562,6 +577,7 @@ def('heap maxheap minheap 大顶堆 小顶堆 大根堆 小根堆 priorityqueue 
   const how = `${key} ${str(opt(o, 'order', 'mode', 'variant') ?? '')}`, keys = keysOf(d).filter(atMost(31)),
     isMin = /min|小/i.test(how) || o.min === true || !/max|大/i.test(`${how} ${str(o.title)}`) && !o.max;
   if (keys.length < 2) return false;
+  S.called = isMin ? tr('小顶堆', 'Min heap') : tr('大顶堆', 'Max heap');
   const a = [...keys], better = (x, y) => (isMin ? cmp(x, y) < 0 : cmp(x, y) > 0),
     frames = [{
       a: [...a], sw: [], label: tr('按层放进树', 'Fill level by level'),

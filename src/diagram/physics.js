@@ -164,6 +164,13 @@ def('projectile throw 抛体 抛体运动 平抛 斜抛', (d, o, S) => {
     S.label(p[0], (p[1]) * 0.45, `H = ${n2(top)} m`, { p: 'e', b: 600 });
   }
   measure(S, 0, 14, R * k, 14, `R = ${n2(R)} m`, { off: 6 });
+  const times = range(41, i => i * T / 40);
+  if (tt > 0 && tt < T) times[clamp(Math.round(tt * 40 / T), 1, 39)] = tt;
+  S.probe(tr('飞行时间', 'Flight time'), times.map(t => {
+    const p = at(t);
+    const height = Math.max(0, h + vy * t - g * t * t / 2);
+    return [...p, `${n2(t)} s   ·   x ${n2(vx * t)} m   ·   y ${n2(height)} m`, p[0], 0];
+  }), tt > 0 ? times.indexOf(tt) : 0);
   facts(S, [
     [tr('飞行时间', 'Time in air'), `${n2(T)} s`], [tr('射程', 'Range'), `${n2(R)} m`], [tr('最高点', 'Peak'), `${n2(top)} m`],
     [tr('落地速度', 'Landing speed'), `${n2(Math.hypot(vx, vy - g * T))} m/s`]

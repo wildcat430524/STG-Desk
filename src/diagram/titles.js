@@ -4,6 +4,59 @@
  * would not do as a heading.
  */
 const NAMES = `
+composition=给主体留出空间|Composing a frame
+fov=焦距与视角|Focal length and field of view
+aperture=光圈与进光量|Aperture and light
+shutter=快门与拖影|Exposure time and blur
+easing=缓动与速度|Easing and speed
+colorcontrast=文字与底色|Foreground and background
+gradient=颜色如何过渡|Colour interpolation
+aliasing=采样与混叠|Sampling and aliasing
+beats=拍频|Beats
+phase=相位差|Phase difference
+lissajous=李萨如曲线|Lissajous figure
+modulation=调幅与调频|Amplitude and frequency modulation
+echo=回声测距|Echo ranging
+pianoroll=钢琴卷帘|Piano roll
+pitchratio=音高与频率|Pitch and frequency
+scene=组合示意图|Schematic
+alignment=短语与语序|Phrase alignment
+revision=改动在哪里|Wording changes
+rhyme=看韵脚|Rhyme scheme
+storyboard=分镜与时长|Storyboard and timing
+pyslice=带步长的切片|Slice with stride
+inversions=逆序对|Inversions
+partition=三路划分|Three-way partition
+merge=合并有序数组|Merge sorted lists
+monostack=下一个更大的数|Next greater element
+rainwater=接雨水|Trapped rainwater
+histrect=柱状图中的最大矩形|Largest rectangle
+maxsubarray=最大连续子数组和|Maximum subarray sum
+lis=最长递增子序列|Longest increasing subsequence
+rle=游程编码|Run-length encoding
+circlearea=把圆拼成长方形|Area by rearranging sectors
+circumference=滚一圈有多远|One full turn
+cycloid=轮缘上的轨迹|Cycloid
+sinecircle=圆与正弦|Sine from a circle
+completesquare=配成正方形|Completing the square
+bezier=贝塞尔曲线|Bézier curve
+voronoi=最近点分区|Voronoi diagram
+shoelace=用坐标求面积|Shoelace formula
+similarshadow=用影子测高度|Height from shadows
+inscribedpolygon=夹逼圆周率|Bounding π
+slopechart=变化斜线图|Slope chart
+dumbbell=前后对照|Paired values
+bump=名次变化|Rank changes
+forestplot=区间估计|Point estimates and intervals
+tornado=敏感性分析|Sensitivity to change
+stacked=各组的构成|Stacked columns
+shares=组内占比|Shares by group
+mosaic=组的大小与构成|Mosaic plot
+pareto=累计占比|Pareto chart
+ecdf=经验分布函数|Empirical distribution
+stripplot=数轴点图|Dot plot
+simpson=分组与合并|Grouped and pooled rates
+journey=体验曲线|Journey
 fn=函数图像|Function graph; equation=方程曲线|Equation curve; region=不等式区域|Region of inequalities; interval=数轴|Number line; fraction=分数|Fractions; limit=极限|Limit; lineartransform=线性变换|Linear transformation; progression=数列|Sequence; pascal=杨辉三角|Pascal's triangle; factoring=十字相乘|Factoring; ratio=比例|Ratio; photosynthesis=光合作用|Photosynthesis; respiration=细胞呼吸|Cellular respiration; carboncycle=碳循环|Carbon cycle; nitrogencycle=氮循环|Nitrogen cycle; rockcycle=岩石循环|Rock cycle; greenhouse=温室效应|Greenhouse effect; osmosis=渗透作用|Osmosis; contourmap=等高线|Contour lines; forgetting=遗忘曲线|Forgetting curve; eventloop=事件循环|Event loop; btree=B 树|B-tree; unionfind=并查集|Union-find; attention=注意力|Attention; overfitting=欠拟合与过拟合|Underfitting and overfitting; crossvalidation=交叉验证|Cross-validation; hypothesis=假设检验|Hypothesis test; confidence=置信区间|Confidence interval; phasediagram=相图|Phase diagram; pv=热力循环|Heat engine cycle; doubleslit=光的条纹|Light through slits; lattice=晶胞|Unit cell; solubility=溶解度曲线|Solubility; electrolysis=电解|Electrolysis; photoelectric=光电效应|Photoelectric effect; induction=电磁感应|Electromagnetic induction; windbelts=气压带与风带|Pressure and wind belts; threeviews=三视图|Three views; fourier=傅里叶级数|Fourier series; deadlock=死锁|Deadlock; derivative=导数与原函数|Function and derivative
 integral=定积分|Definite integral; tangent=切线|Tangent line; parametric=参数曲线|Parametric curve; polar=极坐标曲线|Polar curve; vectors=向量|Vectors
 complex=复平面|Complex plane; riemann=黎曼和|Riemann sum; taylor=泰勒展开|Taylor polynomials; newton=牛顿法|Newton's method; descent=梯度下降|Gradient descent

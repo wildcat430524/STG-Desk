@@ -170,6 +170,7 @@ const TENSES = {
   futureperfectprogressive: ['将来完成进行时', 'Future perfect progressive', 'bar', [0.1, 0.72], 0.72, 'will have been doing']
 };
 def('tense tenses verbtense 时态 英语时态', (d, o, S) => {
+  if (Array.isArray(d) && d.length > 12) return false;
   const norm = q => str(q).toLowerCase().replace(/continuous/g, 'progressive').replace(/[\s_-]+/g, ''),
     find = q => {
       const k = norm(q);
@@ -330,9 +331,11 @@ def('stress wordstress syllables meter scansion prosody 重音 音节 格律 平
   return true;
 });
 def('argument argumentmap toulmin debate 论证 论证图 论证结构 正反观点 辩论', (d, o, S) => {
+  let remaining = 64;
   const PRO = /^(for|pro|pros|support|supports|because|reason|reasons|evidence|premises?|grounds?|支持|理由|论据|证据|正方|前提)$/i,
     CON = /^(against|con|cons|objections?|but|rebuttals?|反对|反驳|反方|质疑)$/i,
     read = (x, side) => {
+      if (--remaining < 0) throw new RangeError('Too many parts for a single argument map');
       if (!isObj(x)) return { text: str(x, 120), side, kids: [] };
       const e = Object.entries(x), named = opt(x, 'claim', 'text', 'point', '主张', '观点', '结论', 'conclusion'), kids = [];
       let text = named !== undefined ? str(named, 120) : '';

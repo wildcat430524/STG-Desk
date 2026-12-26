@@ -229,6 +229,10 @@ def('compound compoundinterest interest savings growth 复利 单利 利息 复�
   S.text(fr.w + 10, fr.Y(sp[n]) - 8 + up, tr('单利', 'simple'), { a: 'l', b: 600, f: I.text });
   S.text(fr.w + 10, fr.Y(sp[n]) + 8 + up, money(sp[n]), { a: 'l', b: 600, f: I.text });
   const dbl = Math.log(2) / Math.log(1 + r);
+  S.probe(tr('两条线的差', 'Gap'), cp.map((v, i) => [
+    fr.X(i), fr.Y(v), tr(`第 ${i} 年 · 差额 ${money(v - sp[i])}`,
+      `Year ${i} · gap ${money(v - sp[i])}`), fr.X(i), fr.Y(sp[i])
+  ]), Math.ceil(n / 2));
   facts(S, [
     [tr('复利', 'Compound'), `${fmt(p)} × (1 + ${fmt(r, 4)})^${n}${add ? ' + …' : ''} = ${money(cp[n])}`],
     [tr('利滚利多出', 'Extra'), money(cp[n] - sp[n])],

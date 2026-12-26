@@ -115,7 +115,7 @@ function paintMolecule(S, mol, { k = 33, cx = 0, cy = 0, labels = 'hetero', pair
       if (H && right && left) {
         const up = sum(dirs.map(v => v[1])) > 0;
         S.text(a.X, a.Y, a.e + ch, q);
-        S.text(a.X, a.Y + (up ? -14 : 14), H, q);
+        S.text(a.X, a.Y + (up ? -18 : 18), H, { ...q, z: 13 });
       } else if (H && (right || (!left && any > 3)))
         S.text(a.X + w0 / 2, a.Y, H + a.e + ch, { ...q, a: 'r' });
       else
@@ -373,9 +373,17 @@ def('periodic periodictable elements 元素周期表 周期表', (d, o, S) => {
   for (const [t, p] of tint) S.path(p, { f: t.soft });
   S.path(plain.map(([x, y]) => `M${x} ${y}h${W}v${H}h-${W}Z`).join(''), { s: C.rule2, w: 0.8 });
   const rows = new Map();
-  for (const [x, y, e] of plain) rows.set(y, `${rows.get(y) || ''}<tspan x="${x + W / 2}">${e}</tspan>`);
-  for (const [y, t] of rows)
-    S.add(`<text y="${y + H / 2 + 4}" font-size="11" fill="${hits.size ? C.ink2 : C.ink}">${t}</text>`);
+  // Keep discontinuous runs separate, so highlighted elements are not
+  // inside another text's hit box when selecting or reading a row.
+  for (const [x, y, e] of plain) {
+    let row = rows.get(y);
+    if (!row) rows.set(y, row = []);
+    if (!row.length || row.at(-1).until !== x) row.push({ text: '' });
+    row.at(-1).text += `<tspan x="${x + W / 2}">${e}</tspan>`;
+    row.at(-1).until = x + W;
+  }
+  for (const [y, runs] of rows) for (const { text } of runs)
+    S.add(`<text y="${y + H / 2 + 4}" font-size="12" fill="${hits.size ? C.ink2 : C.ink}">${text}</text>`);
   legend(S, 9 * W, 9.5 * H + 18, GROUPS.map(([zh, en, t]) => [tr(zh, en), TONES[t]]));
   if (hits.size)
     facts(

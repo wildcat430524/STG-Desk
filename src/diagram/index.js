@@ -35,11 +35,24 @@ import { kinds as study } from './study.js';
 import { kinds as matter } from './matter.js';
 import { kinds as process } from './process.js';
 import { kindName } from './titles.js';
+import { kinds as studio } from './studio.js';
+import { kinds as signals } from './signals.js';
+import { kinds as scenes } from './scenes.js';
+import { kinds as arrayStories } from './array-stories.js';
+import { kinds as constructions } from './constructions.js';
+import { kinds as contrasts } from './contrasts.js';
 
 export { setDiagramTranslator } from './core.js';
 export { mermaidSpec } from './mermaid.js';
+export { attachProbe } from '../visual-probe.js';
 
 const FAMILIES = [
+  studio,
+  signals,
+  scenes,
+  arrayStories,
+  constructions,
+  contrasts,
   functions, stats, trees, graphs, grids, geometry, physics, chem, bio, pictures, language, music, time, quantity,
   relations, algo, economy, fields, solutions, fractions, patterns, nature, study, matter, process
 ];
@@ -149,7 +162,7 @@ function drawOnce(id, data, spec, key) {
   // A failed sum shows as NaN. A lesson about `undefined` may write the word, but never inside a shape.
   if (!svg || (GARBAGE.test(svg) && (GARBAGE.test(svg.replace(/>[^<]*</g, '><')) || !GARBAGE.test(JSON.stringify([data, spec])))))
     return null;
-  return { kind: id, svg, steps: S.steps.slice(0, 12), called: S.called };
+  return { kind: id, svg, steps: S.steps.slice(0, 12), called: S.called, subject: S.subject, scene: S };
 }
 function drawChecked(id, data, spec, key, seen = new Set()) {
   const made = drawOnce(id, isObj(data) ? watch(data, seen) : data, spec, key);
@@ -161,6 +174,7 @@ function drawChecked(id, data, spec, key, seen = new Set()) {
   if (!standard.has(at)) {
     let plain = null;
     try { plain = drawOnce(id, true, {}, key); } catch { /* this kind has no standard figure */ }
+    if (standard.size >= 640) standard.delete(standard.keys().next().value);
     standard.set(at, plain?.svg ?? null);
   }
   if (made.svg !== standard.get(at)) return made;
@@ -201,6 +215,9 @@ const readable = (id, v) => (FORMULAS.has(id) ? String(v).split(/\s*;\s*/).map(p
   : v);
 /** A heading for a picture without one: what it is and, when that is short, what it shows. */
 function titleOf(id, data, called) {
+  if (called && (id === 'sort' || id === 'heap')) return called;
+  // The learner can change this angle. Only the live reading is a value.
+  if (id === 'sinecircle' || id === 'unitcircle') return kindName(id, KINDS.get(id).names, diagramLanguage());
   const parts = isObj(data) ? data.nodes || data.actors || data.timeline : Array.isArray(data) ? data : null,
     plain = parts?.every?.(v => typeof v !== 'object'),
     name = q => (isObj(q) ? q.label ?? q.name ?? q.id ?? '' : Array.isArray(q) ? '' : q),
@@ -223,11 +240,15 @@ export const pictogramPaths = labels => pictogramsFor(labels)?.map(name => (name
  * Compile a spec to { kind, svg, steps, title } or null when it is not one of ours. Where it can be read
  * in several ways, the reading wins that uses everything the tutor wrote.
  */
-export function compileKind(spec, { maxBytes = 20_000, debug = false } = {}) {
+export function compileKind(spec, { maxBytes = 20_000, debug = false, still = false } = {}) {
   if (!lessonSized(spec)) return null;
   let failure = null, best = null;
   startClock();
-  for (const hit of readings(spec)) {
+  const candidates = readings(spec);
+  for (const hit of candidates) {
+    // If the main problem is invalid, its angle, length or time is not
+    // an alternative lesson. Ambiguous names still try their other readings.
+    if (hit.weak && !candidates[0].weak && hit.from !== candidates[0].from) continue;
     const set = typeof hit.data === 'string' && SETTINGS.has(hit.id) ? settings(hit.data) : null;
     for (const data of set ? [set, hit.data] : [hit.data])
       try {
@@ -243,8 +264,16 @@ export function compileKind(spec, { maxBytes = 20_000, debug = false } = {}) {
     if (best?.left === 0) break;
   }
   if (best) {
-    const { called, ...made } = best.made;
-    return { ...made, title: titleOf(made.kind, best.hit.data, called) };
+    const { called, subject, scene, ...made } = best.made;
+    // Recall panels have no step controls. Flatten one real frame so
+    // mutually exclusive overlays are never superimposed or exposed early.
+    if (still && made.steps.length) {
+      made.svg = scene.render({ page: scene.recall ? 1 : made.steps.length });
+      made.steps = [];
+    }
+    const title = subject ? kindName(subject, KINDS.get(subject).names, diagramLanguage())
+      : titleOf(made.kind, best.hit.data, called);
+    return { ...made, title };
   }
   if (failure && debug) throw failure;
   return null;
