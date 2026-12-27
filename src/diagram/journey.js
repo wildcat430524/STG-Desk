@@ -7,7 +7,7 @@ import { C, P, TONES, clamp, measureTextWidth, node, nodeSize, nodeTone, range, 
 import { hueOf, pictogramOf } from './icons.js';
 
 /* Space a station leaves around its label. */
-const ROAD = 7, WIDE = 660;
+const ROAD = 5, WIDE = 530;
 
 /**
  * A chain is drawn as a journey: one road, a station for every step, the goal
@@ -16,7 +16,7 @@ const ROAD = 7, WIDE = 660;
  */
 export function drawRoute(S, g, { order, edges, extra = [] }, toneOfNode = v => nodeTone(v), down = false) {
   const at = order.map(i => g.nodes[i]), n = at.length, pictured = at.some(v => v.icon),
-    R = pictured ? (n > 8 ? 22 : n > 5 ? 24 : 28) : 16;
+    R = pictured ? (n > 8 ? 22 : n > 5 ? 25 : 29) : 18;
   for (const e of edges) e.lines = e.label ? wrapText(e.label, 92, 12, 2) : [];
   const said = Math.max(0, ...edges.flatMap(e => e.lines).map(l => measureTextWidth(l, 12))),
     least = Math.max(92, said ? said + 2 * R + 20 : 0), timed = at.some(v => v.when), late = timed ? 16 : 0,
@@ -35,8 +35,10 @@ export function drawRoute(S, g, { order, edges, extra = [] }, toneOfNode = v => 
   let per = n;
   if (n > fits && !extra.length) {
     const left = k => n % k || k;
-    per = range(fits - 1, i => fits - i).filter(k => k > 1 && fits - k < 3)
-      .sort((p, q) => (left(q) > 1) - (left(p) > 1) || Math.ceil(n / p) - Math.ceil(n / q) || q - p)[0] || fits;
+    per = range(fits - 1, i => fits - i)
+      .sort((p, q) => (left(q) > 1) - (left(p) > 1) || Math.ceil(n / p) - Math.ceil(n / q)
+        || (p - left(p)) - (q - left(q)))[0] || fits;
+    pitch = Math.max(pitch, Math.min(144, (WIDE - 34) / per));
   } else pitch = clamp(WIDE / n, pitch, n < 4 ? 190 : 150);
   fit(pitch);
   if (timed && at.some(v => measureTextWidth(v.when, 13) * 1.05 > pitch - 6)) {
@@ -54,8 +56,8 @@ export function drawRoute(S, g, { order, edges, extra = [] }, toneOfNode = v => 
   });
   edges.forEach((e, i) => S.tag(`data-ve="${e.from}-${e.to}"`, () => {
     const a = at[i], b = at[i + 1], t = e.tone ? toneOf(e.tone) : null, thin = e.dash,
-      road = { s: t ? t.soft : C.rule, w: thin ? 3 : ROAD, d: thin ? '7 6' : 0, l: 'back' },
-      mark = { s: t ? t.line : C.ink3, w: 1.9 }, text = { z: 12, f: t ? t.text : C.ink2, h: 1 };
+      road = { s: t ? t.soft : TONES.info.soft, w: thin ? 3 : ROAD, d: thin ? '7 6' : 0, l: 'back' },
+      mark = { s: t ? t.line : TONES.info.line, w: 2.2 }, text = { z: 12, f: t ? t.text : C.ink2, h: 1 };
     if (a.row === b.row) {
       const way = Math.sign(b.x - a.x), m = (a.x + b.x) / 2;
       S.path(`M${P(a.x, a.y)}H${P(b.x)}`, road, [a.x, a.y - 4, b.x, a.y + 4]);
@@ -152,10 +154,10 @@ function stop(S, v, i, last, R, given) {
   const t = given !== TONES.neutral ? given : v.icon ? TONES[hueOf(v.icon)] : TONES.info,
     solid = (last || v.emphasis) && !v.missing && !v.faded;
   S.circle(v.x, v.y, R, {
-    f: solid ? t.line : C.sheet, s: t.line, w: 2.2, d: v.missing || v.dashed ? '5 3.5' : 0, o: v.faded ? 0.55 : 1
+    f: solid ? t.line : v.missing ? C.sheet : t.soft, s: t.line, w: 1.7, d: v.missing || v.dashed ? '5 3.5' : 0, o: v.faded ? 0.55 : 1
   });
   if (v.icon)
-    S.icon(v.icon, v.x, v.y, R * 1.16, t, solid ? { s: C.sheet, f: 'none' } : {});
+    S.icon(v.icon, v.x, v.y, R * 1.29, t, solid ? { s: C.sheet, f: 'none' } : { f: C.sheet });
   else
     S.text(v.x, v.y, String(i + 1), { b: 700, z: R > 20 ? 17 : 14, f: solid ? C.sheet : t.text });
   if (v.tag) S.chip(v.x + R * 0.7, v.y - R * 0.86, v.tag, { z: 10.5, t, l: 'plain' });

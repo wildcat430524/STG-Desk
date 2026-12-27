@@ -1,5 +1,5 @@
 /** Data and probability: charts, distributions and the numbers read from them. */
-import { C, P, TONES, atMost, clamp, facts, fmt, isNum, isObj, legend, list, measureTextWidth, node, num, nums, opt, pairs, range, str, sum, sure, ticks, toneAt, tr, wrapText } from './core.js';
+import { C, P, TONES, atMost, clamp, facts, fmt, isNum, isObj, legend, list, measureTextWidth, node, num, nums, opt, pairs, range, str, sum, sure, ticks, toneAt, tr, vertices, wrapText } from './core.js';
 import { Phi, choose, mean, phi, quantile, sd } from './math.js';
 import { drawArea, drawCurve, frame } from './plane.js';
 import { pictogramsFor } from './icons.js';
@@ -75,7 +75,9 @@ def('columns bar bars barplot column-chart barchart bargraph 柱状图 条形图
     hot = i =>
       focus !== undefined
         && list(focus).some(q => str(q) === names[i] || (isNum(q) && !names.includes(String(q)) && q === i));
-  const k = stacked ? 1 : series.length, bw = Math.min(24, (slot * 0.74 - 2 * (k - 1)) / k), zero = fr.Y(0);
+  const k = stacked ? 1 : series.length, bw = Math.min(k === 1 ? 43 : 26, (slot * 0.74 - 2 * (k - 1)) / k), zero = fr.Y(0);
+  const solo = series.length === 1 && !stacked;
+  const peak = Math.max(...all), highlight = solo && focus === undefined && n > 1 && peak > 0 && all.filter(v => v === peak).length === 1;
   range(n, i => {
     let base = 0;
     series.forEach(([, v], j) => {
@@ -84,16 +86,18 @@ def('columns bar bars barplot column-chart barchart bargraph 柱状图 条形图
       const cx = slot * (i + 0.5), x = stacked ? cx - bw / 2 : cx - (k * bw + 2 * (k - 1)) / 2 + j * (bw + 2),
         a = fr.Y(stacked ? base : 0), b = fr.Y((stacked ? base : 0) + y);
       base += y;
-      const t = series.length === 1 && hot(i) ? TONES.accent : toneAt(j), h = Math.abs(a - b) - (stacked && j ? 2 : 0),
+      const marked = series.length === 1 && (hot(i) || (highlight && y === peak));
+      const t = marked ? TONES.accent : toneAt(j), h = Math.abs(a - b) - (stacked && j ? 2 : 0),
         r = stacked && series.slice(j + 1).some(q => q[1][i] > 0) ? 0 : Math.min(4, h, bw / 2);
       if (h > 0.5)
         S.path(
           y >= 0
             ? `M${P(x, b + h)}V${P(b + r)}Q${P(x, b)} ${P(x + r, b)}H${P(x + bw - r)}Q${P(x + bw, b)} ${P(x + bw, b + r)}V${P(b + h)}Z`
             : `M${P(x, a)}V${P(b - r)}Q${P(x, b)} ${P(x + r, b)}H${P(x + bw - r)}Q${P(x + bw, b)} ${P(x + bw, b - r)}V${P(a)}Z`,
-          { f: t.line }
+          { f: t.line, o: solo && !marked ? 0.84 : 1 }
         );
-      if (k === 1 && !stacked) S.text(cx, y >= 0 ? b - 9 : b + 10, fmt(y), { z: 11.5, b: 600, f: C.head });
+      if (solo) S.text(cx, y >= 0 ? b - 12 : b + 12, fmt(y),
+        { z: marked ? 15 : 13, b: 700, f: marked ? t.text : C.head, h: true });
     });
     if (icons?.[i]) S.icon(icons[i], slot * (i + 0.5), fr.h + 19, 24);
     S.para(slot * (i + 0.5), fr.h + 17 + low, names[i] ?? String(i + 1), slot - 4, {
@@ -123,7 +127,10 @@ def('lines linechart line plot trend 折线图 折线 趋势图 走势图', (d, 
   });
   const ends = pts.map(([k, p], i) => {
     const t = toneAt(i), q = p.map(a => [fr.X(a[0]), fr.Y(a[1])]);
-    S.line(q, { s: t.line, w: 2.2 });
+    // Only fill a series against a visible zero and ordered positions.
+    if (pts.length === 1 && ya <= 0 && yb >= 0 && q.every(([x], j) => !j || x > q[j - 1][0]))
+      S.path(`${vertices(q)}V${P(fr.Y(0))}H${P(q[0][0])}Z`, { f: t.line, o: 0.12, l: 'back' });
+    S.line(q, { s: t.line, w: pts.length === 1 ? 3 : 2.5 });
     if (p.length <= 14) q.forEach(a => S.dot(...a, { f: t.line, r: 3.8 }));
     return { k, t, x: q.at(-1)[0], y: q.at(-1)[1], v: p.at(-1)[1] };
   })
@@ -138,7 +145,7 @@ def('lines linechart line plot trend 折线图 折线 趋势图 走势图', (d, 
     const p = pts[0][1], top = p.reduce((a, b) => (b[1] > a[1] ? b : a)),
       low = p.reduce((a, b) => (b[1] < a[1] ? b : a));
     for (const q of new Set([top, low, p.at(-1)]))
-      S.label(fr.X(q[0]), fr.Y(q[1]), fmt(q[1]), { z: 12, b: 600, p: q === low ? 's' : 'n' });
+      S.label(fr.X(q[0]), fr.Y(q[1]), fmt(q[1]), { z: 13, b: 700, f: TONES.info.text, p: q === low ? 's' : 'n' });
   }
   return true;
 });
@@ -193,15 +200,18 @@ def('hist histogram distribution 直方图', (d, o, S) => {
     bw = fr.w / m;
   bins.forEach((c, i) => {
     if (!c) return;
-    S.rect(i * bw + 1, fr.Y(c), bw - 2, fr.h - fr.Y(c), { f: TONES.info.line, o: 0.82 });
-    if (measureTextWidth(String(c), 12) + 2 < bw) S.text((i + 0.5) * bw, fr.Y(c) - 9, c, { z: 12, b: 600 });
+    const top = fr.Y(c), height = fr.h - top;
+    S.rect(i * bw + 1, top, bw - 2, height, { f: TONES.info.line, o: 0.21 });
+    S.rect(i * bw + 1, top, bw - 2, Math.min(height, 4), { f: TONES.info.line });
+    if (measureTextWidth(String(c), 12) + 2 < bw)
+      S.text((i + 0.5) * bw, top - 11, c, { z: 13, b: 700, f: TONES.info.text, h: true });
   });
   const avg = mean(v), mid = quantile(v, 0.5);
   if (v.length <= 81) S.probe(tr('从小到大', 'Sorted'), v.map((x, i) => {
     const count = bins[bin(x)];
     return [fr.X(x), fr.Y(count), tr(`第 ${i + 1} 个 · ${fmt(x)}，同组 ${count} 个`, `#${i + 1} · ${fmt(x)}, ${count} in bin`), fr.X(x), fr.h];
   }), Math.floor(v.length / 2), 'rank');
-  S.line([[fr.X(avg), -18], [fr.X(avg), fr.h]], { s: TONES.accent.line, w: 1.6, d: '6 4', l: 'back' });
+  S.line([[fr.X(avg), -26], [fr.X(avg), fr.h]], { s: TONES.accent.line, w: 2, d: '5 4' });
   S.text(fr.X(avg), -38, tr('平均 ', 'Mean ') + fmt(avg, 2), { z: 12, b: 600, f: TONES.accent.text, h: 1 });
   facts(S, [
     ['n', fmt(v.length)], [tr('平均数', 'Mean'), fmt(avg, 2)], [tr('中位数', 'Median'), fmt(mid, 2)],
@@ -316,15 +326,14 @@ def('normal gaussian normaldistribution 正态分布', (d, o, S) => {
     ]);
   } else {
     [[1, '68.3%'], [2, '95.4%'], [3, '99.7%']].forEach(([k, label], i) => {
-      const y = fr.h + 38 + i * 24, x1 = fr.X(mu - k * s), x2 = fr.X(mu + k * s), t = toneAt(i);
-      S.path(
-        `M${P(x1, y - 4)}v8M${P(x2, y - 4)}v8M${P(x1, y)}H${P(x2)}`, { s: t.line, w: 1.5 }, [x1, y - 4, x2, y + 4]
-      );
-      S.text(fr.X(mu), y, `±${k === 1 ? '' : k}σ  ${label}`, { z: 12, b: 600, f: t.text, h: 1 });
+      const y = fr.h + 39 + i * 25, x1 = fr.X(mu - k * s), x2 = fr.X(mu + k * s), t = toneAt(i);
+      S.rect(x1, y - 11, x2 - x1, 22, { f: t.soft, r: 4 });
+      S.path(`M${P(x1, y - 9)}v18M${P(x2, y - 9)}v18`, { s: t.line, w: 2 });
+      S.text(fr.X(mu), y, [[`±${k === 1 ? '' : k}σ`], [label, { b: 750, dx: 9 }]], { z: 13, b: 500, f: t.text });
     });
     S.tag('data-vref="shade"', () => drawArea(S, fr, f, mu - s, mu + s, { f: TONES.info.line, o: 0.16 }));
   }
-  drawCurve(S, fr, f, { s: TONES.info.line, w: 2.4 });
+  drawCurve(S, fr, f, { s: TONES.info.line, w: 2.9 });
   return true;
 });
 function discrete(S, ps, first, name, info, mark) {
@@ -627,25 +636,36 @@ def('bayes bayestheorem 贝叶斯', (d, o, S) => {
     `${yes}  ${count(pass)}  (${pct(hit, 2)})`,
     `${no}  ${count(total * rate - pass)}`
   ]);
-  const W = Math.max(382, ...texts.flat().map(s => measureTextWidth(s, 14) * 2.22 + 38));
+  const W = Math.max(412, ...texts.flat().map(s => measureTextWidth(s, 14) * 2.22 + 38));
   if (W > 720) return false;
-  S.text(W / 2, 0, tr(`以 ${total} 个样本估算`, `Expected counts in ${total} cases`), { b: 650, z: 15 });
-  groups.forEach(([, , , , tone], i) => {
-    const x = W * (i ? 0.75 : 0.25), x1 = i ? W * (1 + p) / 2 : W * p / 2;
-    S.path(`M${P(W / 2, 13)}V22H${P(x)}V31`, { s: C.ink3, w: 1.3 });
-    S.text(x, 46, texts[i][0], { b: 650, f: tone.text, z: 14 });
-    S.text(x, 69, texts[i][2], { z: 12, f: C.ink2 });
-    S.text(x, 94, texts[i][1], { b: 700, f: tone.text, z: 14 });
-    if (i ? p < 1 : p > 0) {
-      S.curve([x, 106], [x, 127], [x1, 116], [x1, 139], { s: tone.line, w: 1.8, e: 7 });
-    }
+  // Each band has its own denominator. The first is the whole sample.
+  // The second contains just the positives, in the same colour order.
+  S.text(W / 2, 0, tr(`以 ${total} 个样本估算`, `Expected counts in ${total} cases`), { b: 600, z: 14 });
+  function band(y, h, split) {
+    if (split) S.rect(0, y, W * split, h, { f: left.line });
+    if (split < 1) S.rect(W * split, y, W * (1 - split), h, { f: right.line });
+    if (Math.min(split, 1 - split) * W > 4) S.path(`M${P(W * split, y)}v${h}`, { s: C.sheet, w: 1.5 });
+  }
+  band(19, 10, prior);
+  groups.forEach(([, rate, hit, pass, t], i) => {
+    const x = W * (i ? 0.75 : 0.25), origin = W * (i ? 1 + prior : prior) / 2;
+    if (rate) S.path(`M${P(origin, 29)}C${P(origin, 46, x, 33, x, 49)}`, { s: t.line });
+    S.text(x, 63, texts[i][0], { b: 650, f: t.text, z: 14 });
+    S.text(x, 86, texts[i][2], { z: 12, f: C.ink2 });
+    S.text(x, 113, [[yes + '  '], [count(pass), { b: 750 }], [`  (${pct(hit, 2)})`, { b: 500 }]],
+      { b: 600, f: t.text, z: 15 });
+    if (!pass) return;
+    const l = i ? W * p : 0, r = i ? W : W * p;
+    const half = Math.min(40, (r - l) / 2);
+    S.path(`M${P(x - half, 128)}H${P(x + half)}C${P(x + half, 151, r, 141, r, 170)}H${P(l)}C${P(l, 141, x - half, 151, x - half, 128)}Z`,
+      { f: t.line, o: 0.18 });
+    const dest = (l + r) / 2;
+    S.curve([x, 128], [x, 152], [dest, 141], [dest, 167], { s: t.line, w: 1.8, e: 7 });
   });
-  S.rect(0, 145, W * p, 24, { f: left.line });
-  S.rect(W * p, 145, W * (1 - p), 24, { f: right.line });
-  if (p > 0 && p < 1) S.path(`M${P(W * p, 144)}v26`, { s: C.sheet, w: 1.5 });
-  S.text(W / 2, 190, tr(`只看 ${count(positive)} 个${yes}样本`, `Among ${count(positive)} ${yes.toLowerCase()} cases`), { f: C.ink2 });
-  S.text(W / 2, 220, [[`P(${a} | ${yes}) = `], [count(ap), { f: left.text }], [` ÷ ${count(positive)} = `],
-    [pct(p), { f: left.text }]], { b: 700, z: 17 });
+  band(170, 20, p);
+  S.text(W / 2, 210, tr(`只看 ${count(positive)} 个${yes}样本`, `Among ${count(positive)} ${yes.toLowerCase()} cases`), { f: C.ink2 });
+  S.text(W / 2, 241, [[`P(${a} | ${yes}) = `], [count(ap), { f: left.text }], [` ÷ ${count(positive)} = `],
+    [pct(p), { f: left.text }]], { b: 700, z: 18 });
   return true;
 });
 def('galton clt 高尔顿板 中心极限定理', (d, o, S) => {

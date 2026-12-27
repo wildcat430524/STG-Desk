@@ -178,7 +178,7 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
 .dshv-card{
   container-type:inline-size;
   width:100%;box-sizing:border-box;
-  margin:0;padding:16px 18px;border:0;border-radius:14px;
+  margin:0;padding:16px clamp(11px,3.3%,18px);border:0;border-radius:12px;
   background:var(--sheet);color:var(--ink);font-size:13px;line-height:1.6;
   box-shadow:inset 0 0 0 1px var(--rule);
 }
@@ -197,10 +197,10 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
 .dshv-card-expanded{padding:0;background:transparent;box-shadow:none;border-radius:0}
 .dshv-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.dshv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 12px;margin-bottom:10px;flex-wrap:wrap}
+.dshv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 12px;margin-bottom:6px;flex-wrap:wrap}
 .dshv-title-block{min-width:0;flex:1 1 200px;padding-top:2px}
 .dshv-title-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.dshv-head strong{display:inline;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink-heading);line-height:1.4;text-wrap:balance}
+.dshv-head strong{display:inline;font-size:clamp(16px,3.3cqi,19px);font-weight:700;color:var(--ink-heading);line-height:1.45;text-wrap:balance}
 .dshv-step-counter,.dshv-meta-unit{font-size:12px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .dshv-head p{margin:4px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2);text-wrap:pretty}
 
@@ -226,10 +226,10 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
 /* The drawing stands on the card itself. No second box and no graph-paper dots:
    the only marks in here are the ones that teach something. */
 .dshv-stage{
-  position:relative;margin:4px 0 0;padding:14px 2px;border-radius:9px;
+  position:relative;margin:4px 0 0;padding:5px 0 6px;border-radius:9px;
   overflow-x:auto;overflow-y:hidden;
 }
-.dshv-stage-compact{padding:10px 2px}
+.dshv-stage-compact{padding:4px 0}
 .dshv-stage-expanded{padding:22px 20px;overflow:auto;max-height:min(64vh,620px)}
 .dshv-stage-zoomable{cursor:zoom-in}
 .dshv-stage[data-zoomed=true]{cursor:grab;user-select:none}
@@ -271,19 +271,25 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
 }
 .dshv-stage svg path,.dshv-stage svg line,.dshv-stage svg polyline{stroke-linecap:round;stroke-linejoin:round}
 .dshv-stage .stg-probe{
-  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:2px 12px;
-  width:min(100%,420px);position:sticky;left:0;margin:10px auto 0;cursor:default;
-  font-weight:500;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink-2)
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:3px 12px;
+  width:min(100%,460px);position:sticky;left:0;margin:8px auto 0;padding:10px 3px 0;border-top:1px solid var(--rule);
+  cursor:default;font-weight:500;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink-2)
 }
-.dshv-stage .stg-probe output{color:var(--ink-heading);text-align:right;font-weight:600;overflow-wrap:anywhere}
-.dshv-stage .stg-probe input[type=range]{grid-column:1/-1;cursor:ew-resize;accent-color:var(--r-contains);width:100%;height:20px;margin:0;padding:0}
-.dshv-stage .stg-probe input[type=range]{appearance:none;background:none;border:0;box-shadow:none}
+.dshv-stage .stg-probe output{color:var(--r-contains-text);text-align:right;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.dshv-stage .stg-probe input[type=range]{
+  grid-column:1/-1;cursor:ew-resize;accent-color:var(--r-contains);width:100%;height:24px;margin:0;padding:0;
+  appearance:none;background:none;border:0;box-shadow:none
+}
 .dshv-stage .stg-probe input[type=range]::-webkit-slider-runnable-track{
-  height:4px;border-radius:4px;background:linear-gradient(to right,var(--r-contains) var(--read),var(--rule-strong) var(--read))
+  height:5px;border-radius:5px;background:linear-gradient(to right,var(--r-contains) var(--read),var(--rule-strong) var(--read))
 }
 .dshv-stage .stg-probe input[type=range]::-webkit-slider-thumb{
-  appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-5px;
-  background:var(--ink-heading);border:2px solid var(--sheet);box-shadow:0 0 0 1px var(--ink-heading)
+  appearance:none;width:16px;height:16px;border-radius:50%;margin-top:-5.5px;
+  background:var(--sheet);border:4px solid var(--r-contains);box-shadow:0 0 0 2px var(--sheet)
+}
+@container (max-width:360px){
+  .dshv-stage .stg-probe{grid-template-columns:1fr;gap:1px}
+  .dshv-stage .stg-probe output{text-align:left}
 }
 .dshv-stage .stg-probe input:focus-visible{outline:2px solid var(--r-contains);outline-offset:2px}
 .dshv-stage svg [data-step],.dshv-stage svg [data-say]{transition:opacity .24s cubic-bezier(.22,1,.36,1)}
@@ -295,7 +301,7 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
 /* ── Walkthrough Caption & Stepper ── */
 .dshv-walk-caption{
   display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
-  padding:10px 14px;border-radius:9px;background:var(--paper);
+  padding:8px 12px;border-radius:2px 7px 7px 2px;background:var(--r-contains-soft);border-left:3px solid var(--r-contains);
   font-size:13.5px;line-height:1.7;margin:8px 0 0;color:var(--ink);
 }
 .dshv-walk-caption[hidden]{display:none}
@@ -327,7 +333,7 @@ html[data-app-palette=classic][data-app-theme=dark] .dshv-lightbox{
 .dshv-walk-nav>button{flex-shrink:0;min-height:32px}
 .dshv-walk-nav :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @container (max-width:420px){
-  .dshv-stage:not(.dshv-stage-expanded){padding:10px 6px}
+  .dshv-stage:not(.dshv-stage-expanded){padding:6px 0}
   .dshv-walk-nav>button{padding-inline:8px}
   .dshv-walk-nav:has(.dshv-dot:nth-child(6)){flex-wrap:wrap}
   .dshv-walk-nav:has(.dshv-dot:nth-child(6)) .dshv-dots{order:-1;flex-basis:100%}

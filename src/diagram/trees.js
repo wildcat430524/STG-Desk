@@ -120,14 +120,13 @@ export function drawTree(S, root, q = {}) {
     n.h = n.label ? n.size.h : 2;
   });
   measureAll(q.max || 150);
-  let dir = q.dir;
-  if (!dir) { const box = tidyTree(root, { gapX: 16, gapY: 40 }); dir = box.w > 600 ? 'LR' : 'TB'; }
+  // The trial layout already contains the coordinates and depths when it fits.
+  const dir = q.dir || (tidyTree(root, { gapX: 16, gapY: 40 }).w > 600 ? 'LR' : 'TB');
   if (dir === 'LR') {
     walk(root, n => { [n.w, n.h] = [n.h, n.w]; });
     tidyTree(root, { gapX: 10, gapY: 46 });
     walk(root, n => { const y = n.x, x = n.y; [n.w, n.h] = [n.h, n.w]; n.x = x + n.w / 2; n.y = y - n.h / 2; });
-  } else
-    tidyTree(root, { gapX: 16, gapY: 40 });
+  } else if (q.dir) tidyTree(root, { gapX: 16, gapY: 40 });
   walk(root, n => { n.id = index++; });
   walk(root, (n, p) => {
     if (!p || !p.label) return;
@@ -135,7 +134,9 @@ export function drawTree(S, root, q = {}) {
       if (dir === 'TB') {
         const y1 = p.y + p.h, my = y1 + 18;
         S.path(
-          `M${P(p.x, y1)}V${P(my)}H${P(n.x)}V${P(n.y)}`, { s: p.hue?.line || C.rule2, w: 1.5, l: 'back' },
+          n.edge ? `M${P(p.x, y1)}V${P(my)}H${P(n.x)}V${P(n.y)}`
+            : `M${P(p.x, y1)}C${P(p.x, my + 9, n.x, my - 6, n.x, n.y)}`,
+          { s: n.hue?.line || p.hue?.line || C.rule2, w: n.hue ? (p.hue ? 1.8 : 2.6) : 1.5, l: 'back' },
           [Math.min(p.x, n.x), y1, Math.max(p.x, n.x), n.y]
         );
         if (n.edge) S.text(n.x, (my + n.y) / 2 + 1, n.edge, { z: 12, h: 1, f: C.ink2 });
@@ -152,17 +153,12 @@ export function drawTree(S, root, q = {}) {
   });
   walk(root, (n, p) => {
     if (!n.label) return;
-    const depth = levelOf(root, n);
+    const depth = n.depth;
     node(S, n.x, n.y + n.h / 2, n.size, {
       t: n.tone ? toneOf(n.tone) : q.tone ? q.tone(n, p, depth) : depth === 0 ? TONES.info : TONES.neutral
     });
   });
 }
-const levelOf = (root, target) => {
-  let d = 0;
-  (function go(n, k) { if (n === target) d = k; else n.kids.forEach(c => go(c, k + 1)); })(root, 0);
-  return d;
-};
 def(
   'tree hierarchy taxonomy org orgchart classification family structure 树 树状图 树形图 层级 分类 组织结构 组织架构',
   (d, o, S) => {

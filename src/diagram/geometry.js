@@ -1,5 +1,5 @@
 /** Geometry kinds: figures are solved first, then drawn to scale. */
-import { C, P, TONES, angleMark, atMost, clamp, facts, fmt, isNum, isObj, list, measure, measureTextWidth, num, nums, of, opt, rad, range, str, sum, sure, toneAt, tr } from './core.js';
+import { C, P, TONES, angleMark, atMost, clamp, dial, facts, fmt, isNum, isObj, list, measure, measureTextWidth, num, nums, of, opt, rad, range, str, sum, sure, toneAt, tr } from './core.js';
 import { exact } from './math.js';
 import { frame } from './plane.js';
 
@@ -521,10 +521,10 @@ def('unitcircle trigonometric trigonometricfunctions 单位圆 三角函数', (d
   const R = 112, t = rad(a), x = R * Math.cos(t), y = -R * Math.sin(t);
   S.line([[-R - 24, 0], [R + 30, 0]], { s: C.ink3, w: 1.3, e: 8, k: 0.4 });
   S.line([[0, R + 24], [0, -R - 30]], { s: C.ink3, w: 1.3, e: 8, k: 0.4 });
-  S.circle(0, 0, R, { s: C.ink2, w: 1.8 });
+  dial(S, R);
   const m = ((a % 360) + 360) % 360;
   S.tag('data-vref="original"', () => {
-    S.path(`M0 0L${P(x, y)}L${P(x, 0)}Z`, { f: TONES.info.soft });
+    S.path(`M0 0L${P(x, y)}L${P(x, 0)}Z`, { f: TONES.info.line, o: 0.19 });
     S.line([[0, 0], [x, 0]], { s: TONES.info.line, w: 3.4 });
     S.line([[x, 0], [x, y]], { s: TONES.accent.line, w: 3.4 });
     S.line([[0, 0], [x, y]], { s: C.head, w: 2 });

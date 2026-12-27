@@ -47,21 +47,29 @@ function callouts(S, items, o) {
   for (const side of [-1, 1]) {
     const col = show.filter(it => (it[4] ? it[4] === (side < 0 ? 'l' : 'r') : (it[2] < mid) === (side < 0)))
         .sort((a, b) => a[3] - b[3]),
-      gap = 20, X = side < 0 ? x1 - 18 : x2 + 18;
+      X = side < 0 ? x1 - 22 : x2 + 22;
     if (!col.length) continue;
+    // Distribute dense labels on both sides of their true heights. A
+    // one-way sweep would push the entire cluster down past the drawing.
+    const gap = clamp((y2 - y1) / col.length, 20, 30);
     const y = col.map(it => it[3]);
-    for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] + gap);
-    const over = Math.max(0, y.at(-1) - Math.max(y2, (y1 + y2) / 2 + (col.length - 1) * gap / 2));
-    if (over) {
-      y[y.length - 1] -= over;
-      for (let i = y.length - 2; i >= 0; i--) y[i] = Math.min(y[i], y[i + 1] - gap);
+    for (let i = 1; i < y.length; i++) {
+      if (y[i] >= y[i - 1] + gap) continue;
+      let lo = i, centre = y[i];
+      while (lo && centre - (i - lo) * gap / 2 < y[lo - 1] + gap) {
+        lo--;
+        centre += (y[lo] - centre) / (i - lo + 1);
+      }
+      for (let j = lo; j <= i; j++) y[j] = centre + (j - (lo + i) / 2) * gap;
     }
     col.forEach((it, i) => {
       const on = marked(it), t = on ? T.accent : null, name = tr(it[0], it[1]);
-      S.line([[it[2], it[3]], [X - side * 4, y[i]]], { s: t ? t.line : C.ink3, w: t ? 1.5 : 1, k: 0 });
-      S.circle(it[2], it[3], 2.6, { f: t ? t.line : C.ink2, s: C.sheet, w: 1 });
+      const end = X - side * 6;
+      S.line([[it[2], it[3]], [end - side * 12, y[i]], [end, y[i]]],
+        { s: t ? t.line : C.ink2, w: t ? 1.8 : 1, k: 0, o: t ? 1 : 0.82 });
+      S.circle(it[2], it[3], on ? 4.2 : 2.9, { f: t ? t.line : C.head, s: C.sheet, w: 1.3 });
       const put = (s, z) => S.text(X, y[i], s, {
-        a: side < 0 ? 'r' : 'l', b: on ? 700 : 500, f: t ? t.text : C.ink, ...z
+        a: side < 0 ? 'r' : 'l', b: on ? 750 : 550, f: t ? t.text : C.ink, ...z
       });
       if (quiz.includes(it)) {
         S.on(1, 1, () => put('?', { b: 700, f: T.accent.text, z: 15 }));
@@ -104,82 +112,88 @@ kinds.picture = {
 
 /* ------------------------------------------------------------------ cells */
 const mito = (S, x, y, a = 0, k = 1) => {
-  const c = Math.cos(rad(a)), s = Math.sin(rad(a)), at = (u, v) => P(x + (u * c - v * s) * k, y + (u * s + v * c) * k);
-  S.ellipse(x, y, 22 * k, 11 * k, { ...q(T.accent), t: a });
-  S.path(
-    `M${at(-15, 0)}${[[-11, -7], [-7, 6], [-3, -8], [1, 7], [5, -8], [9, 6], [13, -5]].map(p => `L${at(...p)}`).join('')}`,
-    { s: T.accent.line, w: 1.2 }
-  );
+  S.tag(`transform="translate(${P(x, y)}) rotate(${a}) scale(${k})"`, () => {
+    S.path('M-21 0C-20 -11 -10 -14 0 -10C7 -8 16 -11 21 -3C26 6 14 12 6 10C-6 7 -12 15 -19 8Q-22 5 -21 0Z',
+      { f: '#f79764', s: '#aa4930', w: 1.5 });
+    S.path('M-17 2Q-16 -8 -12 -7T-9 0Q-7 9 -5 1T-2 -6Q1 -6 0 0T4 2Q6 -7 9 -5T10 1Q11 9 15 2L17 -1',
+      { s: '#fff1c8', w: 2.8 });
+  });
+  S.grow(x - 22 * k, y - 12 * k, x + 22 * k, y + 12 * k);
 };
 const nucleus = (S, x, y, r) => {
-  S.circle(x, y, r, { ...q(T.violet, 2), d: '9 3' });
-  S.path(
-    `M${P(x - r * 0.5, y - r * 0.3)}q${P(r * 0.3, -r * 0.35, r * 0.6, 0)}t${P(r * 0.45, r * 0.1)}M${P(x - r * 0.55, y + r * 0.45)}q${P(r * 0.4, r * 0.3, r * 0.9, 0)}`,
-    { s: T.violet.line, w: 1.2, o: 0.6 }
-  );
-  S.circle(x + r * 0.12, y + r * 0.08, r * 0.27, { f: T.violet.line });
+  S.circle(x, y, r, { f: '#b7a1de', s: '#72559f', w: 2.5 });
+  S.circle(x, y, r - 4, { s: '#f4eaff', w: 1.4, d: '7 4' });
+  S.tag(`transform="translate(${P(x, y)}) scale(${r / 42})"`, () => {
+    S.path('M-33 -5C-26 -24 -13 -20 -19 -6S-4 22 -16 20S-27 8 -18 6M-14 -27Q-1 -36 1 -23T14 -19Q24 -27 28 -12T19 9Q16 25 5 23T-4 32M30 8Q26 24 16 26', { s: '#8063b2', w: 2 });
+    S.path('M-22 -10Q-11 -22 -4 -19T10 -15M-27 7Q-21 21 -10 22T8 30', { s: '#f1e1ff', w: 1.6 });
+  });
+  S.circle(x + r * 0.12, y + r * 0.08, r * 0.29, { f: '#654390', s: '#efe4ff', w: 1.2 });
 };
-const golgi = (S, x, y) => S.path(
-  range(4, i => `M${P(x - 24 + i * 2.5, y + i * 7)}q${P(24 - i * 2.5, -11 + i * 2, 48 - i * 5, 0)}`).join(''),
-  { s: T.warn.line, w: 3.4 }, [x - 24, y - 7, x + 24, y + 22]
-);
+const golgi = (S, x, y) => {
+  S.tag(`transform="translate(${x} ${y})"`, () => {
+    S.path('M-21 -3Q-6 6 20 -6M-22 3Q-5 13 23 0M-19 11Q-3 19 22 7M-13 19Q-5 24 15 17', { s: '#d38426', w: 4.3 });
+    S.path('M-21 -4Q-6 5 20 -7M-22 2Q-5 12 23 -1M-19 10Q-3 18 22 6M-13 18Q-5 23 15 16', { s: '#ffd891', w: 1.4 });
+    dots(S, [[-24, 10], [23, 15], [8, -9]], 2.2, '#d9913b');
+  });
+  S.grow(x - 27, y - 12, x + 27, y + 23);
+};
 const er = (S, x, y) => {
-  S.path(
-    range(3, i => `M${P(x + i * 10, y - 40 + i * 3)}q${P(17, 18, 3, 40 - i)}t${P(-1, 38 - i * 4)}`).join(''),
-    { s: T.teal.line, w: 2.2 }, [x, y - 40, x + 34, y + 38]
-  );
-  dots(
-    S, range(3, i => range(5, j => [x + i * 10 + [9, 14, 9, 5, 7][j], y - 30 + j * 15 + i * 2])).flat(), 1.7, C.head
-  );
+  const waves = range(4, i => `M${P(x - 30 + i * 12, y - 46 - i * 2)}q31 17 23 47t-21 45`).join('');
+  S.path(waves, { s: '#187782', w: 7 });
+  S.path(waves, { s: '#79d7cd', w: 4 });
+  dots(S, range(4, i => range(6, j => [x + i * 12 + [-12, -4, -2, -4, -8, -16][j], y - 41 + j * 15 - i * 2])).flat(), 1.8, '#16546b');
 };
 pic(
   'animalcell 动物细胞 动物细胞结构',
   S => {
     S.path(
-      'M160 6C252 2 316 48 314 112C314 182 250 226 158 224C66 224 6 178 8 112C10 48 72 10 160 6Z', q(T.info, 2.2),
-      [6, 4, 316, 226]
+      'M147 9C223 -8 316 40 313 115C310 193 243 216 176 221C92 228 4 191 9 116C13 58 62 27 147 9Z',
+      { f: '#c5e9ee', s: '#236285', w: 3 }, [6, 4, 316, 226]
     );
+    S.path('M148 15C223 -2 309 43 307 115C304 189 240 209 176 215C95 222 10 188 15 116C19 61 65 33 148 15Z',
+      { s: '#54adbc', f: '#e0f5f4', w: 2 });
+    S.path('M30 136Q51 161 109 160T211 180Q245 191 291 149C272 199 210 209 164 211Q61 207 30 136Z', { f: '#69c7c8', o: 0.22 });
     nucleus(S, 132, 112, 43);
-    er(S, 186, 112);
+    er(S, 190, 112);
     mito(S, 78, 52, -28);
-    mito(S, 238, 58, 24);
-    mito(S, 86, 180, 18);
+    mito(S, 249, 61, 24);
+    mito(S, 83, 167, 18);
     golgi(S, 246, 146);
-    dots(S, [[176, 192], [208, 196], [56, 118]], 8, T.ok.line);
-    S.path('M140 182h14v8h-14ZM158 176v14h8v-14Z', { ...q(T.neutral, 1.4), s: C.ink2 });
-    dots(S, [[108, 34], [150, 30], [204, 32], [284, 108], [30, 150], [124, 206], [276, 90], [180, 42]], 1.9, C.head);
+    const vesicles = [[176, 192], [212, 186], [56, 118], [259, 100]];
+    dots(S, vesicles, 8, '#178467');
+    dots(S, vesicles.map(([x, y]) => [x - 1, y - 2]), 4.7, '#65c8a4');
+    S.path('M137 183h17v8h-17ZM157 174v15h8v-15Z', { f: '#ffd79a', s: '#92551f', w: 1.3 });
+    S.path('M141 183v8m4 -8v8m4 -8v8M157 178h8m-8 4h8m-8 4h8', { s: '#b4712d', w: 1.1 });
+    dots(S, [[108, 34], [166, 29], [204, 32], [284, 108], [48, 146], [124, 201], [276, 90], [180, 42],
+      [41, 83], [46, 87], [50, 78], [121, 46], [131, 42], [248, 120], [238, 115], [184, 173]], 1.8, '#16546b');
   },
   [
-    ['细胞膜', 'cell membrane', 46, 40], ['细胞质', 'cytoplasm', 40, 96], ['溶酶体', 'lysosome', 56, 118],
-    ['细胞核', 'nucleus', 104, 126], ['核仁', 'nucleolus', 136, 116, 'l'], ['中心体', 'centrosome', 148, 187, 'l'],
-    ['核糖体', 'ribosome', 204, 32], ['线粒体', 'mitochondrion', 246, 60], ['内质网', 'endoplasmic reticulum', 208, 108],
+    ['细胞膜', 'cell membrane', 53, 45], ['细胞质', 'cytoplasm', 40, 96], ['溶酶体', 'lysosome', 56, 118],
+    ['细胞核', 'nucleus', 108, 141], ['核仁', 'nucleolus', 136, 116, 'l'], ['中心体', 'centrosome', 148, 187, 'l'],
+    ['核糖体', 'ribosome', 204, 32], ['线粒体', 'mitochondrion', 246, 60], ['内质网', 'endoplasmic reticulum', 218, 112],
     ['高尔基体', 'Golgi apparatus', 262, 150]
   ]
 );
 pic(
   'plantcell 植物细胞 植物细胞结构',
   S => {
-    S.rect(0, 0, 320, 216, { ...q(T.ok, 4), r: 22 });
-    S.rect(8, 8, 304, 200, { f: T.info.soft, s: T.info.line, w: 1.5, r: 16 });
+    S.rect(0, 0, 320, 216, { f: '#a5d477', s: '#287154', w: 3.5, r: 22 });
+    S.rect(8, 8, 304, 200, { f: '#e7f4d4', s: '#529a67', w: 1.8, r: 16 });
     S.path(
       'M98 40C140 24 224 26 252 46C274 64 272 146 250 166C222 182 134 184 106 168C84 150 80 56 98 40Z',
-      { f: C.sheet, s: T.teal.line, w: 1.8 }
+      { f: '#bceaf0', s: '#33899c', w: 2 }
     );
+    S.path('M98 91Q92 55 116 48T200 39M140 168Q235 178 248 153T258 108', { s: '#eafbf9', w: 4 });
     nucleus(S, 52, 112, 29);
     for (const [x, y, a] of [[46, 40, -14], [286, 58, 84], [288, 150, 96], [170, 194, 2], [100, 194, -6], [170, 20, 0]]) {
-      S.ellipse(x, y, 21, 10, { ...q(T.ok), t: a });
-      const c = Math.cos(rad(a)), s = Math.sin(rad(a));
-      S.path(
-        range(3, i => {
-          const u = -10 + i * 10;
-          return `M${P(x + u * c + 5 * s, y + u * s - 5 * c)}L${P(x + u * c - 5 * s, y + u * s + 5 * c)}`;
-        }).join(''),
-        { s: T.ok.line, w: 4 }
-      );
+      S.ellipse(x, y, 21, 9, { f: '#79c87f', s: '#14765e', w: 1.5, t: a });
+      S.tag(`transform="translate(${x} ${y}) rotate(${a})"`, () => {
+        S.path('M-17 0H17M-14 -3h7m-7 3h7m-7 3h7M-3 -5h6m-6 3h6m-6 4h6m-6 3h6M7 -3h7m-7 3h7m-7 3h7', { s: '#166f4e', w: 1.8 });
+      });
     }
     mito(S, 48, 176, 20, 0.8);
     mito(S, 238, 194, 0, 0.72);
-    golgi(S, 66, 58);
+    golgi(S, 60, 58);
   },
   [
     ['叶绿体', 'chloroplast', 34, 40], ['高尔基体', 'Golgi apparatus', 62, 62, 'l'], ['细胞核', 'nucleus', 34, 114],
@@ -473,30 +487,64 @@ pic('atmosphere 大气 大气层 大气分层 大气垂直分层', S => {
   facts(S, [[tr('红线', 'Red line'), tr('气温随高度的变化', 'temperature by height')]]);
 });
 pic('watercycle hydrologic 水循环 水循环示意图', S => {
-  S.path('M0 210L70 96L104 140L150 62L236 196L300 210V250H0Z', q(T.ok, 1.8), [0, 62, 300, 250]);
-  S.path('M150 62L132 90L146 86L156 96L172 92Z', { f: C.sheet, s: T.ok.line, w: 1.2 });
-  S.path('M300 210H480V250H300Z', q(T.info, 1.8), [300, 210, 480, 250]);
-  S.path('M176 128C196 160 214 170 236 192S284 214 306 216', { s: T.info.line, w: 4 });
-  const cloud = (x, y, k = 1) => S.path(
-    `M${P(x - 34 * k, y + 12 * k)}a${13 * k} ${13 * k} 0 0 1 ${2 * k} ${-26 * k}a${20 * k} ${20 * k} 0 0 1 ${36 * k} ${-8 * k}a${15 * k} ${15 * k} 0 0 1 ${26 * k} ${12 * k}a${11 * k} ${11 * k} 0 0 1 ${2 * k} ${22 * k}Z`,
-    { f: C.sheet, s: C.ink2, w: 1.8 }, [x - 48 * k, y - 30 * k, x + 42 * k, y + 12 * k]
-  );
-  cloud(140, 18);
-  cloud(372, 22, 1.1);
-  S.path(range(5, i => `M${112 + i * 14} 36l-7 18`).join(''), { s: T.info.line, w: 1.9 });
-  S.line([[322, 12], [196, 8]], { s: C.ink2, w: 1.8, e: 9 });
-  S.line([[400, 200], [400, 52]], { s: T.accent.line, w: 2.2, e: 10 });
-  S.line([[430, 200], [430, 62]], { s: T.accent.line, w: 2.2, e: 10 });
-  S.line([[50, 122], [50, 50]], { s: T.teal.line, w: 2.2, e: 10 });
-  S.line([[196, 200], [212, 232]], { s: T.info.line, w: 2, e: 8 });
-  S.line([[222, 238], [298, 238]], { s: T.info.line, w: 2, e: 8, d: '5 4' });
-  [
-    [448, 128, '蒸发', 'evaporation', T.accent, 'l'], [40, 84, '蒸腾', 'transpiration', T.teal, 'r'],
-    [372, 50, '凝结', 'condensation', T.neutral, 'm'], [90, 56, '降水', 'precipitation', T.info, 'r'],
-    [262, -6, '水汽输送', 'vapour transport', T.neutral, 'm'], [262, 182, '地表径流', 'runoff', T.info, 'l'],
-    [186, 224, '下渗', 'infiltration', T.info, 'r'], [250, 262, '地下径流', 'groundwater', T.info, 'm']
-  ].forEach(([x, y, zh, en, t, a]) => S.text(x, y, tr(zh, en), { b: 700, f: t.text, a, h: 1 }));
-  S.circle(470, 6, 15, q(T.warn, 1.8));
+  // One watershed, from the snow line to the aquifer. The coloured
+  // arrows follow the actual river and air flow through the section.
+  const sea = '#126494', fresh = '#0d7184', air = '#9d441c', ink = '#193e58';
+  S.rect(0, 0, 480, 302, { f: '#e0f3fb', r: 12 });
+  S.circle(412, 44, 39, { f: '#fff4cd', o: 0.74 });
+  S.circle(412, 44, 28, { f: '#ffca53' });
+  S.path('M0 154L54 111L79 128L133 79L177 118L202 102L246 146L276 135L335 174Q402 190 480 166V214H0Z', { f: '#b8ddea' });
+  S.path('M0 147L33 122L55 134L103 90L121 101L154 73L191 116L207 109L270 177L280 198H0Z', { f: '#769eb3' });
+  S.path('M154 73L142 108L147 122L123 148L196 165L183 128L198 135L184 108ZM103 90L74 145L111 132L128 149L121 104Z', { f: '#456e89' });
+  S.path('M86 106L103 90L121 101L154 73L184 108L166 99L170 112L151 96L144 113L141 103L121 116L110 105L104 112L102 102ZM194 119L207 109L227 131L208 121L202 127Z', { f: '#fff' });
+  S.path('M0 166Q50 129 90 135Q138 148 191 142Q215 134 234 153L308 199H0Z', { f: '#67ae98' });
+  S.path('M0 162Q71 141 128 155T228 170Q244 171 281 203H0Z', { f: '#398675' });
+  // Forest canopies share a path, independent of the number of trees.
+  for (const [x, y, n, f] of [[4, 174, 10, '#145e55'], [100, 178, 5, '#215f5a'], [196, 178, 4, '#205e54']]) {
+    S.path(range(n, i => {
+      const h = 22 + (i * 13 + x) % 19;
+      return `M${x + 9 * i} ${y}l4 -11h-2l3 -8h-2l4 ${19 - h} 4 ${h - 19}h-2l4 8h-2l4 11Z`;
+    }).join(''), { f });
+  }
+  S.path('M0 174Q69 153 127 174T229 185Q254 182 309 207L380 285H0Z', { f: '#9dc878' });
+  S.path('M0 186Q53 171 133 185T249 198L298 207L367 268H0Z', { f: '#e7b878' });
+  S.path('M0 201Q63 190 119 210T232 219T318 235L432 302H12Q0 302 0 290Z', { f: '#c3895d' });
+  S.path('M0 256Q68 235 159 255T341 258L420 302H12Q0 302 0 290Z', { f: '#93674f' });
+  S.path('M0 222Q68 210 139 230T307 235L366 251Q263 286 126 248Q65 231 0 247Z', { f: '#9ae4eb' });
+  S.path('M0 278Q64 256 156 278T321 281M12 202h9M189 291h50', { s: '#f5ce97', w: 2, o: 0.58 });
+  S.path('M279 196H480V290Q480 302 468 302H389C332 282 327 206 279 196Z', { f: '#168eb7' });
+  S.path('M278 196H480V223Q403 215 327 230L311 216Z', { f: '#3fc3d0' });
+  S.path('M335 252Q396 233 480 247V290Q480 302 468 302H389Q363 292 335 252Z', { f: '#126d9c' });
+  S.path('M315 204h32m13 9h19m35 -6h42m-13 14h25m-98 12h14m19 29h19m-19 12h46M287 196H480', { s: '#c2f9f9', w: 1.7 });
+  S.path('M148 113C139 149 196 150 169 164C130 185 235 171 249 189Q265 203 289 209L322 212Q278 202 259 185C239 166 160 176 178 165C207 145 145 141 148 113Z', { f: '#7feef8', s: '#207d9f', w: 1.1 });
+  const cloud = (x, y, f) => {
+    S.path(`M${x} ${y}a12 12 0 0 1 0 -24a19 19 0 0 1 36 -7a14 14 0 0 1 23 10a11 11 0 0 1 2 21Z`, { f });
+    S.path(`M${x - 10} ${y - 6}q19 0 22 -5q9 8 23 3q12 -6 17 1l18 -2q-1 9 -9 9H${x}Z`, { f: '#4f8caa', o: 0.24 });
+  };
+  cloud(87, 62, '#f9fdff');
+  cloud(304, 76, '#fff');
+  S.path(range(10, i => `M${85 + i * 7} ${67 + (i % 2) * 5}l-4 10`).join(''), { s: sea, w: 1.8 });
+  const arrow = (d, x, y, t, f) => {
+    S.path(d, { s: f, w: 2.4 });
+    S.path(S.head([x - Math.cos(t), y - Math.sin(t)], [x, y], 8), { f });
+  };
+  arrow('M287 45Q241 32 185 41', 178, 42, 3, ink);
+  arrow('M400 186C370 157 426 136 398 103', 394, 98, -2.2, air);
+  arrow('M440 186C417 161 463 141 439 114', 435, 109, -2.2, air);
+  arrow('M38 137Q26 120 44 98', 48, 93, -0.9, fresh);
+  arrow('M178 155C185 171 149 170 180 175L223 177', 230, 178, 0.08, sea);
+  arrow('M108 183L117 218', 119, 225, 1.3, ink);
+  arrow('M126 234Q208 261 324 245', 332, 244, -0.12, sea);
+  const label = (x, y, zh, en, f = ink) => S.text(x, y, tr(zh, en), { z: 13.5, b: 700, f });
+  label(232, 21, '水汽输送', 'Vapour transport');
+  label(315, 91, '凝结', 'Condensation');
+  label(119, 47, '降水', 'Rainfall', sea);
+  label(55, 82, '蒸腾', 'Transpiration', fresh);
+  label(312, 157, '地表径流', 'Runoff', sea);
+  S.path('M289 164L254 187', { s: ink, w: 1.2 });
+  label(425, 90, '蒸发', 'Evaporation', air);
+  label(58, 205, '下渗', 'Infiltration');
+  label(225, 275, '地下径流', 'Groundwater flow', '#fff');
 });
 pic(
   'volcano 火山 火山结构 火山剖面',
@@ -647,16 +695,35 @@ pic('seabreeze thermalcirculation landbreeze 热力环流 海陆风 海风', S =
 });
 
 /* -------------------------------------------------------------------- sky */
+// The night side stays dark on both paper and dark themes. The same
+// globe and sunlight key are used for the orbit and the shadow diagrams.
+const sky = '#10243f', stars = '#f2f7ff', dim = '#b2c9e0', day = '#ffcd70';
+function globe(S, x, y, r) {
+  S.circle(x, y, r, { f: '#3198d1', s: '#9ee5ff', w: 1.3 });
+  S.tag(`transform="translate(${P(x, y)}) scale(${r / 24})"`, () => {
+    S.path('M-22 -8L-17 -15L-10 -20L-4 -17L-5 -11L-10 -10L-9 -7L-13 -3L-10 0L-15 1Z M-12 1L-6 3L-4 6L0 7L-4 13L-9 19L-10 11L-14 7Z M0 -10L6 -17L12 -18L19 -12L22 -6L17 -7L12 -4L10 0L7 -6L2 -5Z M1 -4L8 -3L11 1L15 1L10 8L7 14L4 11L3 5L-2 3L-3 -1Z', { f: '#85d7ac' });
+    S.path('M-14 -17Q-7 -12 2 -17M8 17Q14 14 16 10M-19 -5Q-15 -3 -12 -6', { s: '#dcf7ff', w: 2, o: 0.83 });
+  });
+}
+function sunlight(S, x, y, r) {
+  S.circle(x, y, r * 1.27, { f: day, o: 0.12 });
+  S.circle(x, y, r * 1.12, { f: day, o: 0.25 });
+  S.circle(x, y, r, { f: '#ffb346' });
+  S.circle(x - r * 0.12, y - r * 0.09, r * 0.83, { f: day });
+}
 /** Lit part of a disc; phase 0 new, 0.5 full. */
 const moon = (S, x, y, r, p) => {
-  const k = Math.cos(2 * Math.PI * p), wax = p < 0.5;
-  S.circle(x, y, r, { f: C.ink2, s: C.ink3, w: 1 });
-  if (p > 0.01 && p < 0.99) {
-    const rx = Math.abs(k) * r, right = wax ? 1 : 0;
+  const k = Math.cos(2 * Math.PI * p), right = p < 0.5;
+  S.circle(x, y, r, { f: '#293f5e', s: '#7592b0', w: 1 });
+  if (p > 0 && p < 1) {
+    const rx = Math.abs(k) * r;
     S.path(
-      `M${P(x, y - r)}A${r} ${r} 0 0 ${right} ${P(x, y + r)}A${P(rx, r)} 0 0 ${(k > 0) === wax ? 0 : 1} ${P(x, y - r)}Z`,
-      { f: C.sheet }
+      `M${P(x, y - r)}A${r} ${r} 0 0 ${+right} ${P(x, y + r)}A${P(rx, r)} 0 0 ${(k > 0) === right ? 0 : 1} ${P(x, y - r)}Z`,
+      { f: '#fff1cd' }
     );
+  }
+  if (r >= 16) {
+    S.path(`M${P(x - 6, y - 2)}a5 5 0 1 0 0 -10a5 5 0 0 0 0 10M${P(x + 3, y + 5)}a4 4 0 1 0 7 -2a4 4 0 1 0 -7 2M${P(x - 6, y + 8)}h3`, { f: '#797568', o: 0.24 });
   }
 };
 const PHASE = [
@@ -665,23 +732,27 @@ const PHASE = [
   ['下弦月', 'last quarter', '廿三'], ['下蛾眉月', 'waning crescent', '廿六']
 ];
 pic('moonphases moonphase lunarphases 月相 月相变化 月相成因', S => {
-  S.circle(0, 0, 20, q(T.info, 2));
-  S.text(0, 0, tr('地球', 'Earth'), { z: 11, b: 700, f: T.info.text });
-  S.circle(0, 0, 82, { s: C.rule2, w: 1.3, d: '4 4' });
+  S.rect(-194, -180, 458, 360, { f: sky, r: 12 });
+  S.circle(0, 0, 102, { f: '#153254' });
+  S.circle(0, 0, 78, { s: '#7094b1', w: 1, d: '3 5' });
+  globe(S, 0, 0, 25);
+  S.path('M0 -25A25 25 0 0 0 0 25Z', { f: sky, o: 0.55 });
+  S.text(0, 41, tr('地球', 'Earth'), { z: 12, b: 650, f: stars });
+  const spokes = [];
   range(8, i => {
-    const a = -i * Math.PI / 4, x = 82 * Math.cos(a), y = 82 * Math.sin(a), X = 140 * Math.cos(a),
-      Y = 140 * Math.sin(a), mid = Math.abs(Math.cos(a)) > 0.95;
-    S.circle(x, y, 10, { f: C.ink2, s: C.ink3, w: 1 });
-    S.path(`M${P(x, y - 10)}A10 10 0 0 1 ${P(x, y + 10)}Z`, { f: C.sheet });
-    moon(S, X, Y, 17, i / 8);
-    const side = mid ? 0 : Math.sign(Math.round(Math.cos(a) * 10));
-    S.text(
-      X + side * 25, Y + (mid || !side ? (Y < 0 && !mid ? -28 : 28) : 0), tr(PHASE[i][0], PHASE[i][1]),
-      { a: side > 0 ? 'l' : side < 0 ? 'r' : 'm', b: 600, z: 12.5 }
-    );
+    const a = -i * Math.PI / 4, X = Math.cos(a), Y = Math.sin(a);
+    spokes.push(`M${P(91 * X, 91 * Y)}L${P(109 * X, 109 * Y)}`);
+    moon(S, 78 * X, 78 * Y, 10, 0.25);
+    moon(S, 134 * X, 134 * Y, 19, i / 8);
+    S.text(134 * X, 134 * Y + (Y < -0.1 ? -31 : 32), tr(PHASE[i][0], PHASE[i][1]),
+      { f: stars, b: 600, z: 13 });
   });
-  range(5, i => S.line([[262, -60 + i * 30], [214, -60 + i * 30]], { s: T.warn.line, w: 1.8, e: 8 }));
-  S.text(238, -82, tr('太阳光', 'sunlight'), { b: 700, f: T.warn.text });
+  S.path(spokes.join(''), { s: dim, w: 1, d: '2 4' });
+  S.path('M264 -130Q179 0 264 130Z', { f: day, o: 0.12 });
+  S.path('M264 -100Q205 0 264 100Z', { f: day, o: 0.24 });
+  S.path('M264 -82Q224 0 264 82Z', { f: day });
+  range(5, i => S.line([[233, -48 + i * 24], [177, -48 + i * 24]], { s: day, w: 1.7, e: 8 }));
+  S.text(198, -70, tr('太阳光', 'Sunlight'), { b: 700, f: day });
   facts(S, [
     [tr('内圈', 'Inner ring'), tr('从太空看，总有一半被照亮', 'from space: always half lit')],
     [tr('外圈', 'Outer ring'), tr('从地球看到的样子', 'as seen from Earth')]
@@ -690,17 +761,17 @@ pic('moonphases moonphase lunarphases 月相 月相变化 月相成因', S => {
 pic('seasons 四季 四季成因 四季变化 地球公转', S => {
   const A = 190, B = 78;
   S.ellipse(0, 0, A, B, { s: C.rule2, w: 1.5, d: '5 5' });
-  S.circle(0, 0, 24, q(T.warn, 2.2));
-  S.text(0, 0, tr('太阳', 'Sun'), { b: 700, f: T.warn.text });
+  sunlight(S, 0, 0, 25);
+  S.text(0, 0, tr('太阳', 'Sun'), { b: 700, f: '#71360a' });
   [
     [180, '夏至 6月21日', 'June 21', '北半球夏', 'summer in the north'], [90, '秋分 9月23日', 'Sept 23', '', ''],
     [0, '冬至 12月22日', 'Dec 22', '北半球冬', 'winter in the north'], [270, '春分 3月21日', 'March 21', '', '']
   ].forEach(([g, zh, en, n, e]) => {
     const x = A * Math.cos(rad(g)), y = B * Math.sin(rad(g)), r = 21, toSun = Math.atan2(-y, -x), t = rad(23.5);
-    S.circle(x, y, r, { f: T.info.soft, s: T.info.line, w: 1.8 });
+    globe(S, x, y, r);
     S.path(
       `M${P(x + r * Math.cos(toSun + Math.PI / 2), y + r * Math.sin(toSun + Math.PI / 2))}A${r} ${r} 0 0 1 ${P(x + r * Math.cos(toSun - Math.PI / 2), y + r * Math.sin(toSun - Math.PI / 2))}Z`,
-      { f: C.ink2, o: 0.75 }
+      { f: sky, o: 0.6 }
     );
     const u = [Math.sin(t), -Math.cos(t)];
     S.line([[x - u[0] * 32, y - u[1] * 32], [x + u[0] * 32, y + u[1] * 32]], { s: T.accent.line, w: 2 });
@@ -727,25 +798,41 @@ const PLANETS = [
 ];
 pic('solarsystem planets 太阳系 八大行星 行星', (S, o) => {
   const mark = list(o.mark ?? []).map(fold);
-  S.path('M0 -86A150 150 0 0 1 0 86Z', q(T.warn, 2), [0, -86, 32, 86]);
-  S.text(11, 0, tr('太阳', 'Sun'), { b: 700, f: T.warn.text, t: -90 });
-  let x = 62;
+  const centers = [52, 92, 134, 174, 247, 332, 413, 461];
+  const pigments = ['#b5aba2', '#ffca7a', '#51b3d8', '#f37e56', '#f6d4b1', '#efc589', '#85e0e7', '#649eff'];
+  S.rect(-12, -112, 512, 224, { f: sky, r: 12 });
+  S.path('M-12 -99Q62 0 -12 99Z', { f: '#884d2a' });
+  S.path('M-12 -91Q51 0 -12 91Z', { f: '#ff9f32' });
+  S.path('M-12 -83Q41 0 -12 83Z', { f: day });
+  S.text(0, 0, tr('太阳', 'Sun'), { b: 700, f: '#73330c', t: -90 });
+  // Separate the two halves of the rings so the back half is occluded.
   PLANETS.forEach(([zh, en, au, d], i) => {
-    const r = 5 + 8.4 * Math.sqrt(d) * 0.95, t = toneAt([3, 3, 0, 1, 3, 2, 0, 4][i]),
-      on = mark.some(k => fold(zh).includes(k) || fold(en).includes(k));
-    x += r + 10;
-    S.path(`M${P(x - 0, -86)}Q${P(x + 9, 0)} ${P(x, 86)}`, { s: C.rule, w: 1, l: 'back' });
-    S.circle(x + 4.5, 0, r, { f: t.soft, s: t.line, w: on ? 3.4 : 1.8 });
-    if (i === 5) S.ellipse(x + 4.5, 0, r * 1.62, r * 0.36, { s: t.line, w: 2, t: -14 });
-    const up = i % 2;
-    S.text(x + 4.5, up ? -56 : 56, tr(zh, en), { b: 700, z: 12.5, h: 1 });
-    S.text(x + 4.5, up ? -72 : 72, `${au} AU`, { z: 11.5, f: C.ink2, h: 1 });
-    x += r + (i === 5 ? 28 : 14);
-    if (i === 3) {
-      S.path(range(26, k => `M${P(x + 4 + (k * 7) % 13, -82 + k * 6.5)}h1.6`).join(''), { s: C.ink3, w: 2 });
-      x += 22;
+    const r = 4 + 8.4 * Math.sqrt(d), x = centers[i], up = i % 2 ? -1 : 1;
+    const on = mark.some(k => fold(zh).includes(k) || fold(en).includes(k));
+    S.path(`M${x - 7} -112q14 112 0 224`, { s: '#25405e', w: 1 });
+    S.path(`M${x} ${up * (r + 6)}V${up * 57}`, { s: on ? day : '#7294b4', w: 1 });
+    if (on) S.circle(x, 0, r + 4, { s: day, w: 2 });
+    if (i === 5) S.ellipse(x, 0, 49, 10, { t: -15, s: '#b69472', w: 5 });
+    if (i === 2) globe(S, x, 0, r);
+    else {
+      S.circle(x, 0, r, { f: pigments[i] });
+      if (i === 4) {
+        S.path('M225 -21q22 8 44 1M218 -11q28 9 58 2M219 10q27 8 56 3M228 22q17 5 38 1', { s: '#bb7458', w: 5 });
+        S.path('M217 -2q34 8 60 2M221 -15q22 8 52 3', { s: '#fff2d3', w: 3 });
+        S.ellipse(258, 10, 8, 4.5, { f: '#b55841', s: '#ffe7bd', w: 1.4 });
+      }
+      if (i === 5) S.path('M307 -11q27 7 50 0M305 -2q29 6 54 0M312 16q19 6 40 0', { s: '#d59d62', w: 4 });
+      if (i === 7) S.path('M444 -7q17 4 34 1M445 9q14 3 29 0', { s: '#4373c8', w: 3.5 });
+      S.path(`M${P(x, -r)}A${P(r, r)} 0 0 1 ${P(x, r)}A${P(r * 0.61, r)} 0 0 0 ${P(x, -r)}Z`, { f: '#142346', o: 0.45 });
     }
+    if (i === 5) {
+      S.path('M284.7 12.7A49 10 -15 0 0 379.3 -12.7', { s: '#f6dbad', w: 5 });
+      S.path('M284.7 12.7A49 10 -15 0 0 379.3 -12.7', { s: '#a5805a', w: 1.1 });
+    }
+    S.text(x, up * 71, tr(zh, en), { b: 700, z: 13.5, f: on ? day : stars });
+    S.text(x, up * 90, `${au} AU`, { z: 12, f: dim });
   });
+  S.path(range(24, k => `M${P(192 + (k * 7) % 13, -92 + k * 8)}h1.2`).join(''), { s: '#9e9a91', w: 2 });
   facts(S, [
     [tr('大小', 'Size'), tr('按比例压缩过，木星直径其实是地球的 11 倍', 'compressed; Jupiter is really 11 Earths wide')],
     ['1 AU', tr('日地距离，约 1.5 亿 km', 'Earth–Sun distance, about 150 million km')]
@@ -794,34 +881,31 @@ pic('spectrum emspectrum electromagneticspectrum light 电磁波谱 光谱 可�
   S.text(N / 2, -74, tr('波长变短，频率变高，能量变大', 'shorter waves, higher frequency, more energy'), { z: 12.5, b: 600 });
 });
 pic('eclipse solareclipse lunareclipse 日食 月食 日月食', S => {
+  S.rect(-58, -77, 480, 297, { f: sky, r: 12 });
+  S.path('M-38 72H402', { s: '#35516f', w: 1 });
   const E = (y, solar) => {
-    S.circle(0, y, 40, q(T.warn, 2));
-    S.text(0, y, tr('太阳', 'Sun'), { b: 700, f: T.warn.text });
-    const ex = 330, mx = solar ? 236 : 404;
-    if (solar) {
-      S.poly([[236, y - 9], [236, y + 9], [307, y + 1.5], [307, y - 1.5]], { f: C.ink2, o: 0.85 });
-      S.poly([[236, y - 9], [310, y - 26], [310, y + 26], [236, y + 9]], { f: C.ink2, o: 0.18 });
-      S.line([[0, y - 40], [309, y + 2]], { s: C.ink3, w: 0.9, k: 0 });
-      S.line([[0, y + 40], [309, y - 2]], { s: C.ink3, w: 0.9, k: 0 });
-    } else {
-      S.poly([[330, y - 24], [330, y + 24], [452, y + 13], [452, y - 13]], { f: C.ink2, o: 0.6 });
-      S.line([[0, y - 40], [452, y - 13]], { s: C.ink3, w: 0.9, k: 0 });
-      S.line([[0, y + 40], [452, y + 13]], { s: C.ink3, w: 0.9, k: 0 });
-    }
-    S.circle(ex, y, 24, q(T.info, 2));
-    S.text(ex, y, tr('地球', 'Earth'), { z: 11.5, b: 700, f: T.info.text });
-    S.circle(mx, y, 9, { f: solar ? C.sheet : T.accent.soft, s: C.ink2, w: 1.7 });
-    S.text(mx, y - 20, tr('月球', 'Moon'), { z: 12, b: 600, h: 1 });
-    S.text(500, y - 8, solar ? tr('日食', 'Solar eclipse') : tr('月食', 'Lunar eclipse'), { a: 'l', b: 700, z: 14 });
-    S.text(
-      500, y + 10,
-      solar ? tr('月球挡住太阳（新月）', 'the Moon hides the Sun (new moon)')
-        : tr('月球走进地球的影子（满月）', "the Moon enters Earth's shadow (full moon)"),
-      { a: 'l', z: 12, f: C.ink2 }
-    );
+    const ex = 275, mx = solar ? 193 : 356;
+    // Rays start on opposite limbs of the sun. A narrower cone of
+    // umbra and a wider penumbra make the order of the bodies readable.
+    const x = solar ? mx : ex, r = solar ? 10 : 24, end = solar ? ex - 20 : 400;
+    const slope = (r - 34) / x, inner = r + (end - x) * slope, outer = r + (end - x) * (r + 34) / x;
+    S.poly([[x, y - r], [end, y - outer], [end, y + outer], [x, y + r]], { f: '#405776' });
+    S.poly([[x, y - r], [end, y - inner], [end, y + inner], [x, y + r]], { f: '#030c1c' });
+    S.path(`M0 ${y - 34}L${P(end, y - inner)}M0 ${y + 34}L${P(end, y + inner)}`, { s: day, w: 1.1 });
+    sunlight(S, 0, y, 34);
+    globe(S, ex, y, 24);
+    S.path(`M275 ${y - 24}a24 24 0 0 1 0 48Z`, { f: sky, o: 0.69 });
+    if (solar) S.circle(252, y, 3.2, { f: '#070e22' });
+    S.circle(mx, y, 10, { f: solar ? '#aebcd0' : '#ba6655', s: solar ? stars : '#ec9273', w: 1.2 });
+    S.text(0, y, tr('太阳', 'Sun'), { b: 700, f: '#723608' });
+    S.text(ex, y - 40, tr('地球', 'Earth'), { b: 600, f: stars });
+    S.text(mx, y - 39, tr('月球', 'Moon'), { b: 600, f: stars });
+    S.text(65, y - 43, solar ? tr('日食', 'Solar eclipse') : tr('月食', 'Lunar eclipse'), { a: 'l', b: 700, z: 17, f: day });
+    S.text(65, y + 45, solar ? tr('新月时，月影落在地球上', 'At new moon, the Moon can cast a shadow on Earth.')
+      : tr('满月时，月球走进地球的影子', 'At full moon, the Moon can enter Earth’s shadow.'), { a: 'l', z: 13, f: stars });
   };
   E(0, true);
-  E(112, false);
+  E(145, false);
   facts(S, [[
     tr('不按比例', 'Not to scale'), tr('因为月球轨道倾斜约 5°，所以不是每月都发生', 'the Moon’s orbit is tilted 5°, so it is not monthly')
   ]]);

@@ -304,20 +304,24 @@ export function applySvgSizing(stage, svg, { compact = false, expanded = false, 
     return;
   }
 
-  const naturalMax = Math.min(compact ? 760 : 900, Math.round(vbW * (compact ? 1.16 : 1.24)));
+  const hasText = svg.querySelector('text') !== null;
+  // Give compact illustrations the same readable labels as larger plots.
+  const scale = vbW < 320 && vbH < 340 ? (compact ? 1.31 : 1.4) : (compact ? 1.16 : 1.24);
+  const naturalMax = Math.min(compact ? 760 : 900, Math.round(vbW * scale));
   const heightBudget = compact ? 370 : 520;
   // Keep text near its designed size when a tall diagram has enough room.
-  const textFloor = vbH < 750 && svg.querySelector('text') ? vbW : 0;
+  const textFloor = vbH < 750 && hasText ? vbW : 0;
   const maxW = Math.min(naturalMax, Math.max(260, textFloor, Math.round(heightBudget * aspect)));
 
   svg.style.width = '100%';
   svg.style.maxWidth = `${maxW}px`;
 
   const minReadable = Math.round(vbW * 0.86);
-  const wide = innerW > 0 && innerW < minReadable - 20 && svg.querySelector('text') !== null;
+  const wide = innerW > 0 && innerW < minReadable - 20 && hasText;
   // Readouts remain full-sized below the plot. Keep the whole motion
   // visible by default, with the same manual text-size override as before.
-  const fitByDefault = svg.hasAttribute('data-vp') && (stage.dataset.probe === 'projection' || innerW >= vbW * 0.66);
+  const fitByDefault = svg.hasAttribute('data-vp') && (stage.dataset.probe === 'projection' || innerW >= vbW * 0.66)
+    || svg.hasAttribute('data-vplate') && innerW >= vbW * 0.57;
   const fitting = stage.dataset.fit === undefined ? fitByDefault : stage.dataset.fit === 'true';
   const scroll = wide && !fitting;
   if (wide) {
@@ -380,39 +384,38 @@ export function enhanceSvgStage(stage, {
     }
   };
 
+  // Measure a connected card once, before mutating its width. The
+  // observer also fires when only the height of a caption changes.
+  let measuredWidth = 0;
   const run = (attempt = 0) => {
     if (disposed) return;
-    if (!svg.isConnected || stage.clientWidth === 0) {
-      if (attempt < 8 && typeof requestAnimationFrame === 'function') {
-        rafId = requestAnimationFrame(() => run(attempt + 1));
-      } else {
+    const width = svg.isConnected ? stage.clientWidth : 0;
+    if (!width) {
+      if (attempt === 0) {
+        // Desk and document node views are built off-DOM. Set a width
+        // cap now so the first connected paint won't resize the page.
         applySvgSizing(stage, svg, sizingOpts());
         syncStep();
       }
+      if (attempt < 8 && typeof requestAnimationFrame === 'function')
+        rafId = requestAnimationFrame(() => run(attempt + 1));
       return;
     }
-    guardSvgViewBox(svg);
-    classifyDataSayOverlaps(svg);
+    const guarded = svg.dataset.dshvVbGuarded === '1';
+    if (guarded && measuredWidth === width) return;
+    measuredWidth = width;
+    if (!guarded) {
+      guardSvgViewBox(svg);
+      classifyDataSayOverlaps(svg);
+    }
     applySvgSizing(stage, svg, sizingOpts());
-    syncStep();
+    if (!guarded || attempt === 0) syncStep();
   };
-
-  // Immediate first-pass sizing & step hiding to avoid flash of future steps.
-  applySvgSizing(stage, svg, sizingOpts());
-  syncStep();
-  run(0);
+  run();
 
   if (typeof ResizeObserver === 'function') {
     ro = new ResizeObserver(() => {
-      if (disposed) return;
-      if (svg.isConnected && stage.clientWidth > 0) {
-        if (svg.dataset.dshvVbGuarded !== '1') {
-          guardSvgViewBox(svg);
-          classifyDataSayOverlaps(svg);
-          syncStep();
-        }
-        applySvgSizing(stage, svg, sizingOpts());
-      }
+      if (!disposed && svg.isConnected && stage.clientWidth) run();
     });
     ro.observe(stage);
   }

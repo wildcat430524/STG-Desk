@@ -171,7 +171,10 @@ function skyline(S, d) {
   S.grow(0, -H, W, 0);
   index(S, d, w, 16);
   d.forEach((v, i) => {
-    if (v > 0) S.rect(i * w + 1, -h(v), w - 2, h(v), { f: I.soft, s: I.line, w: 1.4 });
+    if (v > 0) {
+      S.rect(i * w + 1, -h(v), w - 2, h(v), { f: I.line, o: 0.84, r: Math.min(3, h(v) / 2) });
+      S.path(`M${P(i * w + 3, -h(v))}h${w - 6}`, { s: I.line, w: 2.3 });
+    }
     S.text(mid(w, i), -h(v) - 12, v, { b: 650, f: I.text, h: 1 });
   });
   return { w, h };
@@ -190,13 +193,14 @@ def('rainwater trappingrainwater 接雨水 雨水量', (d, o, S) => {
   water.forEach((amount, i) => {
     if (amount === 0) return;
     const y = -h(level[i]);
-    S.rect(w * i, y, w, h(amount), { f: T.line, o: 0.26, l: 'back' });
+    S.rect(w * i, y, w, h(amount), { f: T.line, o: 0.28, l: 'back' });
     S.path(`M${P(w * i, y)}h${w}`, { s: T.line, w: 2.4 });
     if (h(amount) >= 43) S.text(mid(w, i), y + 14, `+${amount}`, { f: T.text, b: 700, z: 12 });
   });
   S.probe(tr('每一格', 'Water per bar'), water.map((amount, i) => [
-    mid(w, i), -h(level[i]), `min(${left[i]}, ${right[i]}) − ${d[i]} = ${amount}`
-  ]), water.indexOf(Math.max(...water)), 'index');
+    mid(w, i), -h(level[i]), `min(${left[i]}, ${right[i]}) − ${d[i]} = ${amount}`,
+    d.lastIndexOf(left[i], i), d.indexOf(right[i], i)
+  ]), water.indexOf(Math.max(...water)), 'index', 'pool');
   facts(S, [[tr('总水量', 'Water trapped'), fmt(sum(water))], tr('两边较矮的高墙决定水面。', 'The lower of the two barriers sets the level.')]);
   return true;
 });
@@ -211,12 +215,12 @@ def('histrect largestrectangle 直方图最大矩形 柱状图最大矩形', (d,
     return { l, r, v, area: (r - l + 1) * v };
   });
   const best = spans.reduce((a, b) => b.area > a.area ? b : a);
-  S.rect(best.l * w, -h(best.v), (best.r - best.l + 1) * w, h(best.v), { s: A.line, f: A.soft, w: 2.8 });
+  S.rect(best.l * w, -h(best.v), (best.r - best.l + 1) * w, h(best.v), { s: A.line, w: 2.8 });
   S.path(`M${P(best.l * w, 27)}v6h${(best.r - best.l + 1) * w}v-6`, { s: A.line, w: 1.8 });
   S.text((best.r + best.l + 1) * w / 2, 50, `${best.r - best.l + 1} × ${best.v} = ${fmt(best.area)}`, { z: 16, b: 700, f: A.text });
   S.probe(tr('以这根柱为高', 'For this bar'), spans.map(({ l, r, v, area }, i) => [
-    mid(w, i), -h(v), `[${l}, ${r}]  ·  ${r - l + 1} × ${fmt(v)} = ${fmt(area)}`
-  ]), spans.indexOf(best), 'index');
+    mid(w, i), -h(v), `[${l}, ${r}]  ·  ${r - l + 1} × ${fmt(v)} = ${fmt(area)}`, w * l, w * (r + 1)
+  ]), spans.indexOf(best), 'index', 'span');
   return true;
 });
 

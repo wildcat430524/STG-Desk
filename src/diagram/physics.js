@@ -106,7 +106,8 @@ def('incline inclinedplane slope 斜面', (d, o, S) => {
   const t = rad(a), W = Math.min(300, 190 / Math.tan(t)), H = W * Math.tan(t), u = [Math.cos(t), -Math.sin(t)],
     n = [-Math.sin(t), -Math.cos(t)], c = [W * 0.52 + n[0] * 19, -H * 0.52 + n[1] * 19], w = m * g, N = w * Math.cos(t),
     F = w * Math.sin(t), f = Math.min(mu * N, F), slide = F > mu * N + 1e-9, k = 92;
-  S.poly([[0, 0], [W, 0], [W, -H]], { f: C.paper, s: C.ink2, w: 1.8, j: 1 });
+  S.poly([[0, 0], [W, 0], [W, -H]], { f: TONES.info.soft, s: C.rule2, w: 1.4, j: 1 });
+  S.line([[0, 0], [W, -H]], { s: TONES.info.line, w: 2.6 });
   angleMark(S, 0, 0, 0, -t, 32, { text: `${fmt(a)}°`, b: 700 });
   arrow(S, ...c, 0, k, TONES.accent, `G = ${n2(w)}`);
   const L1 = k * Math.cos(t), L2 = k * Math.sin(t);
@@ -121,9 +122,8 @@ def('incline inclinedplane slope 斜面', (d, o, S) => {
   const q = [[-22, -17], [22, -17], [22, 17], [-22, 17]].map(([x, y]) => [
     c[0] + x * u[0] - y * n[0], c[1] + x * u[1] - y * n[1]
   ]);
-  S.poly(q, { f: C.sheet });
-  S.poly(q, { f: TONES.info.soft, s: TONES.info.line, w: 1.8, j: 1 });
-  S.text(...c, `${fmt(m)} kg`, { z: 12, b: 600, f: TONES.info.text });
+  S.poly(q, { f: TONES.info.line, s: TONES.info.line, w: 1.8, j: 1 });
+  S.text(...c, `${fmt(m)} kg`, { z: 12, b: 700, f: C.sheet, t: -a });
   facts(S, [
     [tr('沿斜面', 'Along the slope'), `G sin θ = ${n2(F)} N`], [tr('垂直斜面', 'Into the slope'), `G cos θ = ${n2(N)} N`],
     mu > 0 && [tr('最大摩擦', 'Friction limit'), `μN = ${n2(mu * N)} N`],
@@ -136,7 +136,7 @@ def('projectile throw 抛体 抛体运动 平抛 斜抛', (d, o, S) => {
     a = si(opt(s, 'angle', 'theta')) ?? (Array.isArray(d) ? si(d[1]) : null) ?? (si(opt(s, 'h', 'height')) ? 0 : 45),
     h = si(opt(s, 'h', 'height')) || 0, g = si(s.g) || G;
   if (!(v > 0) || a < 0 || a > 90) return false;
-  const vx = v * Math.cos(rad(a)), vy = v * Math.sin(rad(a)), T = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g, R = vx * T,
+  const vx = a === 90 ? 0 : v * Math.cos(rad(a)), vy = v * Math.sin(rad(a)), T = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g, R = vx * T,
     top = h + vy * vy / (2 * g), tt = vy / g;
   if (!(T > 0)) return false;
   const wide = Math.max(R, 1e-6), W = clamp(300 * Math.min(1, wide / top * 0.8), 120, 380),
@@ -146,12 +146,21 @@ def('projectile throw 抛体 抛体运动 平抛 斜抛', (d, o, S) => {
     S.rect(-20, -h * k, 20, h * k, { f: C.paper, s: C.ink3, w: 1.3 });
     S.text(-28, -h * k / 2, `${fmt(h)} m`, { a: 'r', z: 12 });
   }
-  S.line(range(49, i => at(T * i / 48)), { s: TONES.info.line, w: 2.4 });
-  range(6, i => { const t = T * i / 5; S.circle(...at(t), 3.4, { f: C.sheet, s: TONES.info.line, w: 1.6 }); });
-  const vk = 46 / v;
+  // Constant acceleration gives an exact quadratic. Equal time intervals
+  // project to equal horizontal distances, even with a raised launch.
+  const end = R * k, arc = `M${P(...at(0))}Q${P(end / 2, -(h + vy * T / 2) * k)} ${P(end, 0)}`;
+  const samples = range(7, i => at(T * i / 6));
+  S.path(arc + 'H0Z', { f: TONES.info.line, o: 0.09, l: 'back' });
+  S.path(arc, { s: TONES.info.line, w: 2.8 }, [0, -top * k, end, 0]);
+  S.lines.push([samples, 1]);
+  if (end > 120)
+    S.path(samples.slice(1, -1).map(([x, y]) => `M${P(x, y)}V0`).join(''), { s: TONES.info.line, o: 0.5, d: '2 4', w: 1 });
+  for (const p of samples) S.circle(...p, 4.1, { f: C.sheet, s: TONES.info.line, w: 2 });
+  const vk = 46 / Math.max(v, Math.hypot(vx, vy - g * T));
   [0, tt > 0 && tt < T ? tt : T * 0.5, T * 0.86].forEach(t => {
     const p = at(t), y = vy - g * t;
-    S.line([p, [p[0] + vx * vk, p[1] - y * vk]], { s: TONES.accent.line, w: 2.2, e: 8 });
+    const length = Math.hypot(vx, y) * vk;
+    if (length > 1) S.line([p, [p[0] + vx * vk, p[1] - y * vk]], { s: TONES.accent.line, w: 2.6, e: Math.min(8, length * 0.6) });
   });
   const p0 = at(0);
   S.label(p0[0] + vx * vk, p0[1] - vy * vk, `v₀ = ${fmt(v)} m/s`, {
@@ -168,11 +177,14 @@ def('projectile throw 抛体 抛体运动 平抛 斜抛', (d, o, S) => {
   if (tt > 0 && tt < T) times[clamp(Math.round(tt * 40 / T), 1, 39)] = tt;
   S.probe(tr('飞行时间', 'Flight time'), times.map(t => {
     const p = at(t);
-    const height = Math.max(0, h + vy * t - g * t * t / 2);
-    return [...p, `${n2(t)} s   ·   x ${n2(vx * t)} m   ·   y ${n2(height)} m`, p[0], 0];
+    // The apex and landing are exact events. Avoid tiny floating-point
+    // residues masquerading as a nonzero speed or altitude.
+    const height = t === T ? 0 : Math.max(0, h + vy * t - g * t * t / 2);
+    return [...p, [`${n2(t)} s`, `x ${n2(vx * t)} m`, `y ${n2(height)} m`,
+      `vᵧ ${n2(t === tt ? 0 : vy - g * t)} m/s`], p[0], 0];
   }), tt > 0 ? times.indexOf(tt) : 0);
   facts(S, [
-    [tr('飞行时间', 'Time in air'), `${n2(T)} s`], [tr('射程', 'Range'), `${n2(R)} m`], [tr('最高点', 'Peak'), `${n2(top)} m`],
+    [tr('飞行时间', 'Time in air'), `${n2(T)} s`], [tr('水平速度', 'Horizontal speed'), `${n2(vx)} m/s`],
     [tr('落地速度', 'Landing speed'), `${n2(Math.hypot(vx, vy - g * T))} m/s`]
   ]);
   return true;
@@ -286,25 +298,32 @@ def('pendulum 单摆 摆', (d, o, S) => {
     at = q => [R * Math.sin(q), R * Math.cos(q)];
   S.path('M-60 0H60', { s: C.ink2, w: 2 }, [-60, -7, 60, 0]);
   S.path(range(11, i => `M${-52 + i * 11} 0l6 -7`).join(''), { s: C.ink3, w: 1 });
-  S.path(`M${P(...at(-t))}A${R} ${R} 0 0 0 ${P(...at(t))}`, { s: C.ink3, w: 1.2, d: '4 4' });
+  const sweep = `M${P(...at(-t))}A${R} ${R} 0 0 0 ${P(...at(t))}`;
+  S.path(sweep + 'L0 0Z', { f: TONES.info.soft, l: 'back' });
+  S.path(sweep, { s: TONES.info.line, w: 1.8, d: '4 4' });
+  S.line([[0, 0], at(-t)], { s: TONES.info.line, w: 1.4, o: 0.48 });
   S.path(`M0 0V${R}`, { s: C.ink3, w: 1.1, d: '4 4' });
-  [-t, 0].forEach(q => S.circle(...at(q), 11, { f: C.paper, s: C.rule2, w: 1.4 }));
+  const bob = Math.min(13, R * Math.sin(t) * 0.44);
+  [-t, 0].forEach(q => S.circle(...at(q), bob, { f: C.sheet, s: TONES.info.line, w: 1.6, o: 0.68 }));
   const p = at(t);
   S.line([[0, 0], p], { s: C.ink2, w: 2 });
-  S.circle(...p, 13, { f: TONES.info.soft, s: TONES.info.line, w: 2 });
+  S.circle(...p, bob, { f: TONES.info.line, s: TONES.info.text, w: 1.4 });
+  S.circle(p[0] - bob * 0.29, p[1] - bob * 0.32, bob * 0.28, { f: C.sheet, o: 0.52 });
+  S.circle(0, 0, 4.6, { s: C.head, f: C.sheet, w: 2 });
   angleMark(S, 0, 0, Math.PI / 2, Math.PI / 2 - t, 44, { text: `${fmt(a)}°`, b: 700 });
   S.text(p[0] / 2 + 14, p[1] / 2 - 4, `L = ${fmt(L)} m`, { a: 'l', b: 700, h: 1 });
   arrow(S, ...p, 0, 52, TONES.accent, 'mg');
   S.line(
-    [p, [p[0] - Math.cos(t) * 52 * Math.sin(t) * 1.6, p[1] + Math.sin(t) * 52 * Math.sin(t) * 1.6]],
-    { s: TONES.teal.line, w: 2.2, e: 8 }
+    [p, [p[0] - Math.cos(t) * 52 * Math.sin(t), p[1] + Math.sin(t) * 52 * Math.sin(t)]],
+    { s: TONES.teal.line, w: 2.6, e: Math.min(8, 26 * Math.sin(t)) }
   );
-  S.label(p[0] - Math.cos(t) * 40 * Math.sin(t) * 1.6, p[1] + 10, 'mg sin θ', {
+  S.block(-bob, R - bob, bob, R + bob);
+  S.label(p[0] - Math.cos(t) * 52 * Math.sin(t), p[1] + 52 * Math.sin(t) ** 2, 'mg sin θ', {
     p: 'sw', f: TONES.teal.text, b: 600, z: 12
   });
   const T = 2 * Math.PI * Math.sqrt(L / g);
   facts(S, [
-    [tr('周期', 'Period'), `2π√(L/g) = ${n2(T)} s`], [tr('频率', 'Frequency'), `${n2(1 / T)} Hz`],
+    [tr('小角度周期', 'Small-angle period'), `2π√(L/g) ≈ ${n2(T)} s`], [tr('频率', 'Frequency'), `${n2(1 / T)} Hz`],
     [tr('和质量', 'Mass'), tr('无关', 'does not matter')]
   ]);
   return true;

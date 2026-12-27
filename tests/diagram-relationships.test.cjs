@@ -93,6 +93,26 @@ test('algorithm traces retain the final pass and distinguish omitted from explic
   assert.ok(Buffer.byteLength(walk.svg) < 20000);
 });
 
+test('moving a diagram uses the original barriers, optimum and physical events', () => {
+  const [, pools, selected, , waterMode] = probe(draw({ rainwater: [3, 0, 2, 0, 4] }));
+  assert.equal(waterMode, 'pool');
+  assert.deepEqual(pools[selected].slice(2), ['min(3, 4) − 0 = 3', 0, 4]);
+  assert.deepEqual(probe(draw({ rainwater: [3, 3, 0, 3, 3] }))[1][2].slice(3), [1, 3]);
+  const [, spans, best, , mode] = probe(draw({ histrect: [2, 1, 5, 6, 2, 3] }));
+  assert.equal(mode, 'span');
+  assert.equal(spans[best][4] - spans[best][3], 2 * (spans[1][0] - spans[0][0]));
+  const card = draw({ knapsack: [['A', 2, 3], ['B', 3, 4], ['C', 4, 8], ['D', 5, 8]], cap: 9 });
+  const [, rows, cap, , packMode] = probe(card);
+  assert.equal(packMode, 'pack');
+  assert.equal(cap, 9);
+  assert.deepEqual(rows.map(row => row[3]), [0, 0, 1, 2, 4, 4, 5, 6, 6, 12]);
+  assert.match(rows[cap][2], /C \+ D.*16/);
+  assert.equal((card.svg.match(/data-vitem=/g) || []).length, 4);
+  const [, flight, apex] = probe(draw({ projectile: [20, 45] }));
+  assert.equal(flight[apex][2][3], 'vᵧ 0 m/s');
+  assert.equal(flight.at(-1)[2][2], 'y 0 m');
+});
+
 test('still panels select the correct layer and protect the concealed label', () => {
   const query = { picture: 'heart', hide: 'left ventricle' };
   const card = draw(query);

@@ -1,5 +1,5 @@
 /** Cut, move and measure. All marks use the same geometric scale within a plate. */
-import { C, P, TONES, facts, fmt, isNum, isObj, measureTextWidth, num, rad, range, sum, toneAt, tr } from './core.js';
+import { C, P, TONES, dial, facts, fmt, isNum, isObj, measureTextWidth, num, rad, range, sum, toneAt, tr, vertices } from './core.js';
 import { exact } from './math.js';
 import { thin } from './plane.js';
 
@@ -100,7 +100,7 @@ def('sinecircle sineprojection 圆与正弦 正弦投影 单位圆展开', (d, o
   const deg = value(d, 45);
   if (!isNum(deg) || deg < 0 || deg > 360) return false;
   const R = 64, start = R + 39, W = 291, X = a => start + W * a / tau, Y = a => -R * Math.sin(a);
-  S.circle(0, 0, R, { s: I.line, f: I.soft, w: 1.6 });
+  dial(S, R);
   S.path(`M-78 0H${start + W + 14}M0 -76V76M${start} -76V76`, { s: C.ink3, w: 1.2 }, [-78, -76, start + W + 14, 76]);
   for (let i = 0; i <= 4; i++) {
     const a = i * pi / 2;
@@ -108,10 +108,16 @@ def('sinecircle sineprojection 圆与正弦 正弦投影 单位圆展开', (d, o
     S.text(X(a), R + 18, ['0', 'π/2', 'π', '3π/2', '2π'][i], { f: C.ink2, z: 12 });
   }
   const a = rad(deg), cx = R * Math.cos(a), y = Y(a), x = X(a);
-  S.line(thin(range(121, i => [X(i * tau / 120), Y(i * tau / 120)])), { s: I.line, w: 2.6 });
+  // Keep the crest and trough distinct even before the slider is used.
+  for (const half of [0, 1]) {
+    const wave = thin(range(61, i => (i / 60 + half) * pi).map(u => [X(u), Y(u)])), t = half ? T : I;
+    S.path(vertices(wave) + 'Z', { f: t.line, o: 0.14, l: 'back' });
+    S.line(wave, { s: t.line, w: 2.9 });
+  }
   S.tag('data-vref="original"', () => {
     line(S, [0, 0], [cx, y], I, 2.3);
-    S.line([[cx, 0], [cx, y], [x, y], [x, 0]], { s: A.line, w: 1.9, d: '5 4' });
+    S.path(`M${P(cx, 0)}V${P(y)}M${P(x, 0)}V${P(y)}`, { s: A.line, w: 3 });
+    S.line([[cx, y], [x, y]], { s: A.line, w: 1.7, d: '5 4' });
     for (const u of [x, cx]) S.dot(u, y, { f: A.line, r: 5.4 });
   });
   const read = q => [`θ = ${fmt(q)}°`, `sin θ = ${exact(Math.sin(rad(q)))}`];

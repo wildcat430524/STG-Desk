@@ -102,6 +102,14 @@ export function readings(spec) {
       out.push({ id, data, key, from, weak: OPTION_WORDS.has(norm(key)) });
   };
   const fields = fieldsOf(spec);
+  // A single unambiguous kind needs no ranking or alias arbitration.
+  if (fields.length === 1 && !spec.type && !spec.layout && !spec.kind) {
+    const k = fields[0], ids = idsOf(k);
+    if (ids.length === 1) {
+      push(ids[0], spec[k], k, k);
+      return out;
+    }
+  }
   for (const field of ['type', 'layout', 'kind'])
     for (const id of typeof spec[field] === 'string' ? idsOf(spec[field]) : []) {
       const own = fields.find(k => idsOf(k).includes(id)),

@@ -34,19 +34,22 @@ function table(S, x, y, rows, { cw, ch = 30, tint = () => null, head = true, sid
     widths = Array.isArray(cw) ? cw
       : range(n, j => cw || Math.max(34, ...rows.map(r => measureTextWidth(str(r[j]), z) * 1.03 + 20))),
     xs = widths.reduce((a, w) => [...a, a.at(-1) + w], [x]), W = xs.at(-1) - x, H = rows.length * ch;
+  // Continuous header bands instead of a stack of individual cell backgrounds.
+  if (head) S.rect(x, y, W, ch, { f: TONES.info.soft, l: 'back', r: 4 });
+  if (side && rows.length > +head)
+    S.rect(x, y + ch * +head, widths[0], H - ch * +head, { f: C.paper, l: 'back' });
   rows.forEach((r, i) => r.forEach((q, j) => {
     const t = tint(i, j), hd = (head && i === 0) || (side && j === 0);
-    if (hd && !t) S.rect(xs[j], y + i * ch, widths[j], ch, { f: C.paper, l: 'back' });
     if (t) S.rect(xs[j], y + i * ch, widths[j], ch, { f: t.soft, l: 'back' });
     S.text(xs[j] + widths[j] / 2, y + (i + 0.5) * ch, str(q), {
-      z, b: hd || t ? 700 : 0, f: t ? t.text : hd ? C.head : C.ink, m: mono && !hd
+      z, b: hd || t ? 700 : 0, f: t ? t.text : head && !i ? TONES.info.text : hd ? C.head : C.ink, m: mono && !hd
     });
   }));
   S.path(
     `${range(rows.length - 1, i => `M${P(x, y + (i + 1) * ch)}h${P(W)}`).join('')}${range(n - 1, j => `M${P(xs[j + 1], y)}v${P(H)}`).join('')}`,
     { s: C.rule, w: 1, l: 'back' }
   );
-  S.rect(x, y, W, H, { s: C.rule2, w: 1.3, r: 5 });
+  S.rect(x, y, W, H, { s: C.rule2, w: 1, r: 4 });
   return { xs, widths, ch, w: W, h: H, at: (i, j) => [xs[j], y + i * ch, widths[j], ch] };
 }
 
@@ -422,16 +425,15 @@ def('knapsack 背包 01背包 背包问题', (d, o, S) => {
       || items.some(q => !Number.isSafeInteger(q.w) || !(q.w > 0) || !isNum(q.v))) return false;
   const T = [Array(cap + 1).fill(0)];
   items.forEach((q, i) => T.push(range(cap + 1, c => Math.max(T[i][c], c >= q.w ? T[i][c - q.w] + q.v : 0))));
-  function pack(capacity, trace) {
+  function pack(capacity) {
     const chosen = [];
     let c = capacity;
     for (let i = items.length; i; i--) {
-      trace?.add(`${i},${c}`);
       if (T[i][c] !== T[i - 1][c]) { chosen.unshift(i - 1); c -= items[i - 1].w; }
     }
     return chosen;
   }
-  const cells = new Set(), take = pack(cap, cells);
+  const take = pack(cap);
   const rows = [
     [tr('容量', 'Capacity'), ...range(cap + 1)], [tr('不选', 'None'), ...T[0]],
     ...items.map((q, i) => [`${q.k} (${q.w}, ${q.v})`, ...T[i + 1]])
@@ -439,30 +441,45 @@ def('knapsack 背包 01背包 背包问题', (d, o, S) => {
   const cellWidth = Math.max(30, ...T.flat().map(q => measureTextWidth(fmt(q), 12.5) + 14));
   const grid = table(S, 0, 0, rows, {
     cw: [Math.max(...rows.map(r => measureTextWidth(str(r[0]), 12.5))) + 22, ...range(cap + 1, () => cellWidth)], ch: 28,
-    z: 12.5, side: true,
-    tint: (i, j) => (i > 1 && j && cells.has(`${i - 1},${j - 1}`) ? (take.includes(i - 2) ? TONES.ok : TONES.muted)
-      : null)
+    z: 12.5, side: true
   });
   if (cap > 0) {
     const width = grid.w / cap;
     S.rect(0, -47, grid.w, 30, { f: C.paper, s: C.rule2, r: 4 });
     let at = 0;
-    for (const [i, idx] of take.entries()) {
-      const item = items[idx], dx = item.w * width, t = toneAt(i);
-      S.rect(at + 1, -47, dx - 2, 30, { f: t.soft, s: t.line, r: 4 });
-      const label = `${item.k} · ${item.w}`, fits = measureTextWidth(label, 13) < dx - 12;
-      S.text(at + dx / 2, -32, fits ? label : item.w, { b: 700, f: t.text });
-      at += dx;
+    // Draw each item once. A slider change only repositions the chosen
+    // items. The weight scale and table remain fixed across capacities.
+    for (const [idx, item] of items.entries()) {
+      if (item.w > cap) continue;
+      const dx = item.w * width, t = toneAt(idx), selected = take.includes(idx);
+      S.tag(`data-vitem="${idx} ${item.w} ${grid.ch}" transform="translate(${P(selected ? at : 0)} 0)" opacity="${+selected}"`, () => {
+        S.rect(1, -47, dx - 2, 30, { f: t.soft, s: t.line, r: 4 });
+        const label = `${item.k} · ${item.w}`, fits = measureTextWidth(label, 13) < dx - 12;
+        S.text(dx / 2, -32, fits ? label : item.w, { b: 700, f: t.text });
+      });
+      if (selected) at += dx;
     }
-    S.path(range(cap - 1, j => `M${P(width * (j + 1), -17)}v-5`).join(''), { s: C.ink3, w: 1 });
+    if (cap > 1) S.path(range(cap - 1, j => `M${P(width * (j + 1), -17)}v-5`).join(''), { s: C.ink3, w: 1 });
     const names = chosen => chosen.map(i => items[i].k).join(' + ') || '∅';
-    S.probe(tr('查看其他容量', 'Check capacity'), range(cap + 1, c => [
-      grid.xs[c + 1] + cellWidth / 2, grid.h + 10, `${c}  ·  ${names(pack(c))}  →  ${fmt(T.at(-1)[c])}`
-    ]), cap);
+    const chosen = range(cap + 1, c => pack(c));
+    // The mask refers to item indices, so equally named items remain distinct.
+    S.probe(tr('容量', 'Capacity'), chosen.map((set, c) => [
+      grid.xs[c + 1] + cellWidth / 2, grid.h + 10,
+      `${c}  ·  ${names(set)}  →  ${fmt(T.at(-1)[c])}`, set.reduce((bits, i) => bits | (1 << i), 0), grid.w
+    ]), cap, '', 'pack');
+    S.tag('data-vref="original"', () => {
+      let col = cap;
+      for (let i = items.length - 1; i >= 0; i--) {
+        if (take.includes(i)) {
+          S.rect(grid.xs[col + 1] + 2, (i + 2) * grid.ch + 2, cellWidth - 4, grid.ch - 4, { s: toneAt(i).line, w: 2, r: 4 });
+          col -= items[i].w;
+        }
+      }
+    });
     S.grow(0, grid.h + 16);
   }
   facts(S, [
-    [tr('最大价值', 'Best value'), fmt(T.at(-1)[cap])], [tr('选', 'Take'), take.map(i => items[i].k).join(' + ') || '∅'],
+    [tr(`容量 ${cap} 时最大价值`, `Best value at capacity ${cap}`), fmt(T.at(-1)[cap])], [tr('选', 'Take'), take.map(i => items[i].k).join(' + ') || '∅'],
     [tr('括号里', 'In brackets'), tr('重量，价值', 'weight, value')]
   ]);
   return true;

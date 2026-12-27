@@ -506,7 +506,7 @@ def('derivative differentiate 导数 导函数', (d, o, S) => {
   const ys = range(81, i => f(span[0] + i / 80 * width)).filter(isNum).sort((a, b) => a - b);
   if (ys.length < 3) return false;
   const lo = Math.min(y, y + dy, ys[Math.floor(ys.length * 0.08)]), hi = Math.max(y, y + dy, ys[Math.floor(ys.length * 0.92)]);
-  const pad = (hi - lo || 2) * 0.22;
+  const pad = (hi - lo || 2) * 0.14;
   const fr = frame(S, { x: span, y: [lo - pad, hi + pad], w: 392, h: 238, xl: f.arg, yl: 'y' });
   const { X, Y } = fr, a = [X(x), Y(y)], b = [X(x + dx), Y(y)], c = [b[0], Y(y + dy)];
   const base = TONES.info, line = TONES.accent, rise = TONES.teal;
@@ -514,17 +514,20 @@ def('derivative differentiate 导数 导函数', (d, o, S) => {
   if (!curve.length) return false;
   const [ex, ey] = curveEnd(curve, fr);
   S.label(ex, ey, `y = ${f.text}`, { b: 650, f: base.text, p: 'nw' });
-  if (dy) S.poly([a, b, c], { f: rise.line, o: 0.14, l: 'back' });
+  if (dy) S.poly([a, b, c], { f: rise.line, o: 0.23, l: 'back' });
   const t = q => y + k * (q - x);
-  drawCurve(S, fr, t, { s: line.line, w: 2.3 });
+  drawCurve(S, fr, t, { s: line.line, w: 2.5 });
   const format = v => exact(v, { digits: 4 });
   const operand = v => /[−/]/.test(format(v)) ? `(${format(v)})` : format(v);
   if (Math.abs(b[1] - c[1]) > 7) {
-    S.line([a, b, c], { s: rise.line, d: '4 3', w: 1.8, e: 6 });
+    S.line([a, b, c], { s: rise.line, w: 2.3, e: 6 });
+    if (Math.abs(c[1] - b[1]) > 20 && Math.abs(a[0] - b[0]) > 30)
+      S.path(`M${P(b[0] - sign * 7, b[1])}v${-Math.sign(dy) * 7}h${sign * 7}`, { s: rise.line, w: 1.2 });
     S.label(c[0], (b[1] + c[1]) / 2, `Δy = ${format(dy)}`, { p: sign > 0 ? 'e' : 'w', f: rise.text, b: 650 });
   }
   S.label((a[0] + b[0]) / 2, a[1], `Δx = ${format(dx)}`, { p: dy >= 0 ? 's' : 'n', f: rise.text, b: 650 });
-  S.dot(...a, { f: line.line, r: 5.5 });
+  S.circle(...a, 11, { f: line.line, o: 0.15 });
+  S.dot(...a, { f: line.line, r: 5.8 });
   S.label(...a, pt(x, y), { p: sign > 0 ? 'nw' : 'ne', b: 650, f: line.text });
   S.flush();
   const resultY = S.box[3] + 28;

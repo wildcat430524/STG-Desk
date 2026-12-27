@@ -1,5 +1,5 @@
 /** Coordinate frame shared by every kind that plots against axes. */
-import { C, P, fmt, isNum, range, segInBox, ticks } from './core.js';
+import { C, P, fmt, isNum, range, segInBox, ticks, vertices, measureTextWidth } from './core.js';
 import { exact } from './math.js';
 
 /**
@@ -31,7 +31,7 @@ export function frame(S, q) {
       ...(q.box ? [] : tx).filter(t => inside(at(t), xa, xb)).map(t => `M${P(X(at(t)), 0)}V${P(h)}`),
       ...ty.filter(t => inside(at(t), ya, yb)).map(t => `M${P(0, Y(at(t)))}H${P(w)}`)
     ];
-    if (lines.length) S.path(lines.join(''), { s: C.rule, w: 1, l: 'back' }, [0, 0, w, h]);
+    if (lines.length) S.path(lines.join(''), { s: C.rule2, w: 0.9, d: '2 5', o: 0.77, l: 'back' }, [0, 0, w, h]);
   }
   S.grow(0, 0, w, h);
   const ay = Y(zeroY), ax = X(zeroX);
@@ -44,14 +44,21 @@ export function frame(S, q) {
     S.path(`M${P(w + 15, ay)}l-8 -3.6v7.2ZM${P(ax, -15)}l-3.6 8h7.2Z`, { f: C.ink3, l: 'back' }, [0, -15, w + 15, h]);
   }
   const labelY = q.box ? h + 14 : ay + 13;
+  let right = -Infinity;
   for (const t of tx) {
     const p = at(t); if (!inside(p, xa, xb) || (!q.box && Math.abs(p - zeroX) < 1e-9 && zeroX === 0)) continue;
     if (!q.box && X(p) > w - 4 && Array.isArray(t) === false && X(p) > w + 1) continue;
-    S.text(X(p), labelY, name(t, q.pi), { z: 11, f: C.ink2, h: !q.box });
+    const label = name(t, q.pi), x = X(p), half = measureTextWidth(label, 12) / 2;
+    // Thin automatic numeric ticks only. Categories and explicit marks
+    // carry information and must remain visible.
+    if (!Array.isArray(q.xt) && !Array.isArray(t) &&
+        (x - half < right + 5 || (!q.box && zeroX === 0 && Math.abs(x - ax) < half + 10))) continue;
+    right = x + half;
+    S.text(x, labelY, label, { z: 12, f: C.ink2, h: !q.box });
   }
   for (const t of ty) {
     const p = at(t); if (!inside(p, ya, yb) || (!q.box && Math.abs(p - zeroY) < 1e-9 && zeroY === 0)) continue;
-    S.text(q.box ? -8 : ax - 7, Y(p), name(t), { z: 11, a: 'r', f: C.ink2, h: !q.box });
+    S.text(q.box ? -9 : ax - 8, Y(p), name(t), { z: 12, a: 'r', f: C.ink2, h: !q.box });
   }
   if (!q.box && zeroX === 0 && zeroY === 0) S.text(ax - 7, ay + 12, 'O', { z: 11, a: 'r', f: C.ink2, i: 1, h: true });
   if (q.xl)
@@ -137,7 +144,7 @@ export function curvePieces(fr, f, a = fr.xa, b = fr.xb, n = 420) {
 }
 export function drawCurve(S, fr, f, q = {}) {
   const pieces = curvePieces(fr, f, q.from, q.to);
-  if (pieces.length) S.path(pieces.map(p => `M${p.map(a => P(...a)).join('L')}`).join(''), { w: 2.2, ...q });
+  if (pieces.length) S.path(pieces.map(vertices).join(''), { w: 2.5, ...q });
   for (const p of pieces) S.lines.push([p, q.k ?? 1]);
   return pieces;
 }
@@ -150,7 +157,7 @@ export function drawArea(S, fr, f, a, b, q = {}, g = () => 0) {
   const low = thin(range(n + 1, i => { const x = b - (b - a) * i / n; return [fr.X(x), clampY(fr.Y(g(x)))]; }).filter(
     p => p.every(Number.isFinite)
   ));
-  if (top.length > 1) S.path(`M${[...top, ...low].map(p => P(...p)).join('L')}Z`, { l: 'back', ...q });
+  if (top.length > 1) S.path(`${vertices(top.concat(low))}Z`, { l: 'back', ...q });
 }
 /** Where a curve can carry its own name: a visible spot near its right end. */
 export function curveEnd(pieces, fr) {

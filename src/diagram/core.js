@@ -74,7 +74,23 @@ export const range = (n, f = i => i) => {
 };
 const r1 = x => { const n = Math.round(x * 10) / 10; return Object.is(n, -0) ? 0 : n; };
 /** Coordinates for path data. */
-export const P = (...xy) => xy.map(r1).join(' ');
+// Points dominate the drawing loop. Format them without a temporary
+// array for every vertex (and keep the same rounding for curves).
+export function P(x, y, ...tail) {
+  if (arguments.length === 1) return String(r1(x));
+  if (!arguments.length) return '';
+  let out = `${r1(x)} ${r1(y)}`;
+  for (const v of tail) out += ' ' + r1(v);
+  return out;
+}
+export function vertices(points) {
+  let out = '';
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    out += (i ? 'L' : 'M') + r1(p[0]) + ' ' + r1(p[1]);
+  }
+  return out;
+}
 
 /** A number the way a textbook prints it: real minus sign, no float dust. */
 export function fmt(x, digits = 3) {
@@ -215,18 +231,26 @@ const GREEK = {
   α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', η: 'eta', θ: 'theta', λ: 'lambda', μ: 'mu', µ: 'mu',
   ν: 'nu', ρ: 'rho', σ: 'sigma', τ: 'tau', φ: 'phi', ω: 'omega'
 };
-const foldKey = k => k.toLowerCase().replace(/[α-ωµ]/g, c => GREEK[c] || c).replace(/[\s_-]+/g, '');
+const foldKey = k => {
+  const lower = k.toLowerCase();
+  if (!/[α-ωµ\s_-]/.test(lower)) return lower;
+  return lower.replace(/[α-ωµ]/g, c => GREEK[c] || c).replace(/[\s_-]+/g, '');
+};
 const foldedKeys = new WeakMap();
 const given = v => v !== undefined && v !== null && v !== '';
 /** First of `keys` that o carries. Words also match in another case or spelling (fixedCost, fixed_cost); single letters never do, since m and M differ. */
 export function opt(o, ...keys) {
   if (!isObj(o)) return undefined;
-  for (const k of keys) if (given(o[k])) return o[k];
+  for (const k of keys) {
+    const value = o[k];
+    if (given(value)) return value;
+  }
   let own = foldedKeys.get(o);
   if (!own)
     foldedKeys.set(
       o, own = new Map(Object.keys(o).filter(k => k.length > 2 || /[α-ωµ]/.test(k)).map(k => [foldKey(k), k]))
     );
+  if (!own.size) return undefined;
   for (const k of keys) { const hit = k.length > 1 && own.get(foldKey(k)); if (hit && given(o[hit])) return o[hit]; }
   return undefined;
 }
@@ -301,7 +325,7 @@ export class Scene {
 
   grow(x1, y1, x2 = x1, y2 = y1) {
     const b = this.box;
-    if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+    if (!isNum(x1) || !isNum(y1) || !isNum(x2) || !isNum(y2)) return;
     b[0] = Math.min(b[0], x1, x2); b[1] = Math.min(b[1], y1, y2);
     b[2] = Math.max(b[2], x1, x2); b[3] = Math.max(b[3], y1, y2);
   }
@@ -384,7 +408,7 @@ export class Scene {
       pts = [pull(a, b, tail * 0.8), ...pts.slice(1)];
     }
     if (q.k !== 0) this.lines.push([pts, q.k ?? 1]);
-    this.add(`<path d="M${pts.map(p => P(...p)).join('L')}${q.c ? 'Z' : ''}"${this.paint(q)}/>`, q.l);
+    this.add(`<path d="${vertices(pts)}${q.c ? 'Z' : ''}"${this.paint(q)}/>`, q.l);
     if (heads.length) this.add(`<path d="${heads.join('')}" fill="${q.s || C.ink2}"/>`, q.l);
     return this;
   }
@@ -421,7 +445,7 @@ export class Scene {
   poly(points, q = {}) {
     for (const [x, y] of points) this.grow(x, y);
     return this.add(
-      `<path d="M${points.map(p => P(...p)).join('L')}Z"${this.paint(q)}${q.j ? ' stroke-linejoin="round"' : ''}/>`, q.l
+      `<path d="${vertices(points)}Z"${this.paint(q)}${q.j ? ' stroke-linejoin="round"' : ''}/>`, q.l
     );
   }
 
@@ -510,15 +534,16 @@ export class Scene {
       const z = q.z || BASE, w = measureTextWidth(s, z) * (q.b >= 600 ? 1.03 : 1), h = z * 1.1;
       const prefer = q.p || 'ne';
       let best = null;
-      for (const [ring, gap] of [[0, q.g ?? 8], [1, (q.g ?? 8) + 9], [2, (q.g ?? 8) + 22]]) {
-        for (const [i, dir] of ORDER[prefer in ORDER ? prefer : 'ne'].entries()) {
+      const dirs = ORDER[Object.hasOwn(ORDER, prefer) ? prefer : 'ne'];
+      for (let ring = 0; ring < 3; ring++) {
+        const gap = (q.g ?? 8) + (ring === 0 ? 0 : ring === 1 ? 9 : 22);
+        for (let i = 0; i < dirs.length; i++) {
+          let cost = i * 5 + ring * 16;
+          if (best && cost >= best.cost) break;
+          const dir = dirs[i];
           const [ux, uy] = DIR[dir];
           const cx = x + ux * (gap + w / 2) * (uy ? (ux ? 0.86 : 1) : 1), cy = y + uy * (gap + h / 2) * (ux ? 0.86 : 1);
           const b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
-          let cost = i * 5 + ring * 16;
-          // Costs are nonnegative. Once beaten, a position cannot win by
-          // testing more obstacles. Keep the original preference on ties.
-          if (best && cost >= best.cost) continue;
           if (this.limit) {
             const m = this.limit;
             cost += (Math.max(0, m[0] - b[0]) + Math.max(0, b[2] - m[2]) + Math.max(0, m[1] - b[1])
@@ -592,7 +617,7 @@ export class Scene {
       return open ? `${out}</g>` : out;
     };
     const top = layer(this.parts.top);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x1} ${y1} ${x2 - x1} ${y2 - y1}"><g text-anchor="middle" font-size="${BASE}" stroke-width="1.5">${layer(this.parts.back)}${layer(this.parts.main)}${top ? `<g paint-order="stroke" stroke="${C.sheet}" stroke-width="4" stroke-linejoin="round">${top}</g>` : ''}${layer(this.parts.plain)}</g></svg>`;
+    const svg = `<svg${this.subject ? ' data-vplate="1"' : ''} xmlns="http://www.w3.org/2000/svg" viewBox="${x1} ${y1} ${x2 - x1} ${y2 - y1}"><g text-anchor="middle" font-size="${BASE}" stroke-width="1.5">${layer(this.parts.back)}${layer(this.parts.main)}${top ? `<g paint-order="stroke" stroke="${C.sheet}" stroke-width="4" stroke-linejoin="round">${top}</g>` : ''}${layer(this.parts.plain)}</g></svg>`;
     if (!this.probeAttr || this.steps.length > 1) return svg;
     const interactive = '<svg' + this.probeAttr + svg.slice(4);
     return new TextEncoder().encode(interactive).length <= 20000 ? interactive : svg;
@@ -713,6 +738,16 @@ export const nodeTone = (n, fallback = TONES.neutral) => (n.missing ? TONES.dang
   : fallback);
 
 const TILE = 38;
+/** Tick marks on the unit circle and on its projection. */
+export function dial(S, radius) {
+  S.circle(0, 0, radius, { s: TONES.info.line, w: 1.9, f: TONES.info.soft, l: 'back' });
+  const marks = range(24, i => {
+    const a = rad(15 * i), c = Math.cos(a), s = Math.sin(a), start = radius - (i % 2 ? 4 : 8);
+    return `M${P(start * c, start * s)}L${P(c * radius, s * radius)}`;
+  });
+  S.path(marks.join(''), { s: TONES.info.line, w: 1.2, l: 'back' });
+}
+
 /** Card-like node: soft fill, tone border, up to two text levels and a drawing. Returns its size. */
 export function nodeSize(label, note = '', { max = 150, min = 56, z = 13, n = 3, px = 24, icon = '', tight = false } = {}) {
   const tile = icon ? (tight ? TILE - 8 : TILE) : 0, lines = wrapText(label || ' ', max - px, z, n);
@@ -789,9 +824,10 @@ export function facts(S, entries, q = {}) {
     .filter(e => e[1]);
   if (!items.length) return;
   S.flush();
-  const z = 12.5, gap = 22, [x1, , x2, y2] = S.box;
+  const z = 13, gap = 20, [x1, , x2, y2] = S.box;
   const cx = q.x ?? (x1 + x2) / 2, max = Math.max(q.max || 0, x2 - x1, 300);
-  const w = ([k, val]) => (k ? measureTextWidth(k, z) + 6 : 0) + measureTextWidth(val, z) * 1.03;
+  const w = item => item.width ??= (item[0] ? measureTextWidth(item[0], z) + 6 : 0)
+    + measureTextWidth(item[1], z) * 1.05;
   // A long explanation wraps instead of widening (and so shrinking) the picture.
   for (let i = 0; i < items.length; i++)
     if (w(items[i]) > max * 1.04) {
@@ -810,7 +846,13 @@ export function facts(S, entries, q = {}) {
     used += (rows.at(-1).length ? gap : 0) + need;
     rows.at(-1).push(it);
   }
-  let y = y2 + (q.gap ?? 20);
+  // Keep related quantities in balanced rows instead of leaving a
+  // short result on its own below three wide pairs.
+  if (rows.length > 1 && rows.at(-1).length === 1 && rows.at(-2).length >= 3) {
+    const last = rows.at(-1), prev = rows.at(-2), pair = prev.at(-1);
+    if (!last[0].own && w(pair) + gap + w(last[0]) <= max) last.unshift(prev.pop());
+  }
+  let y = y2 + (q.gap ?? 25);
   // One text run per row: the browser spaces it with the real font, so a wider
   // system font can never push a value into its neighbour.
   for (const row of rows) {
@@ -818,8 +860,8 @@ export function facts(S, entries, q = {}) {
     S.grow(cx - width / 2, y - 8, cx + width / 2, y + 8);
     S.texts.push([cx - width / 2, y - 8, cx + width / 2, y + 8]);
     S.add(
-      `<text x="${Math.round(cx)}" y="${Math.round(y + 4.5)}" font-size="${z}" font-weight="600" fill="${C.head}">${row.map(([k, val], i) => `${k ? `<tspan${i ? ` dx="${gap}"` : ''} font-weight="400" fill="${C.ink2}">${esc(k)}</tspan>` : ''}<tspan dx="${k ? 6 : i ? gap : 0}">${esc(val)}</tspan>`).join('')}</text>`
+      `<text x="${Math.round(cx)}" y="${Math.round(y + 4.5)}" font-size="${z}" font-weight="600" fill="${C.head}">${row.map(([k, val], i) => `${k ? `<tspan${i ? ` dx="${gap}"` : ''} font-weight="400" fill="${C.ink2}">${esc(k)}</tspan>` : ''}<tspan dx="${k ? 6 : i ? gap : 0}"${k && val.length <= 16 ? ` fill="${TONES.info.text}" font-weight="700"` : ''}>${esc(val)}</tspan>`).join('')}</text>`
     );
-    y += 20;
+    y += 22;
   }
 }
