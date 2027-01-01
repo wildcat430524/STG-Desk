@@ -59,6 +59,7 @@ async function tutorFixture(t,legacyDraft,provider='dsh'){
     call,first,second,storage,open,calls,backend,
     emit:event=>events(event),
     changeTutor:(next,persist=async()=>{})=>controller.setProvider(next,persist),
+    selectDocument:file=>controller.onDocumentSelected(file),
     restart:async()=>{await controller.dispose();start();},
     state:()=>controller.state,
   };
@@ -154,6 +155,30 @@ test('Tutor changes are blocked during connection, reply or switch and recover f
   assert.equal(state().provider,'codex');
   await changeTutor('dsh');
   assert.equal(state().provider,'dsh');
+});
+
+test('A read-only variation excludes unrelated open coursework without changing normal help',async t=>{
+  const {first,open,selectDocument,call,backend,state,emit}=await tutorFixture(t,null,'codex');
+  const file='01_学生回答.md';
+  await fs.writeFile(path.join(first,file),'## 第一轮\n\n### 问题 1\n\n**我的回答**\n\n不相关的原答');
+  await open(first);
+  await selectDocument(file);
+  await call('dsh-connect');
+  const target={root:first,sessionId:'s1'};
+  const sent=[];
+  backend.send=async options=>{sent.push(options);return {sessionId:'s1',requestId:'x'};};
+  const text='换一道考察变量交换的新题。';
+  await call('dsh-prepare',{root:first,text,intent:'variation'});
+  assert.equal(state().write,false);
+  await call('dsh-send',{target,text,write:false});
+  assert.deepEqual(sent[0].context.documents,[]);
+  assert.equal(sent[0].text,text);
+  assert.equal(sent[0].write,false);
+  emit({type:'sync',cwd:first,sessionId:'s1',connected:true,busy:false});
+  const hint='请看当前题，给一个提示。';
+  await call('dsh-prepare',{root:first,text:hint,intent:'hint'});
+  await call('dsh-send',{target,text:hint,write:false});
+  assert.ok(sent[1].context.documents.some(d=>d.path===file&&d.content.includes('不相关的原答')));
 });
 
 test('Codex passes the start intent only for the intact course request, including a restored draft',async t=>{

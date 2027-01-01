@@ -4,6 +4,7 @@
 
 | 组件 | 来源 | 许可 | 用途 |
 | --- | --- | --- | --- |
+| DeepTutor v1.8.0 (HKUDS) | [scheduler.py](https://github.com/HKUDS/DeepTutor/blob/v1.8.0/deeptutor/services/practice/scheduler.py) | [Apache-2.0](licenses/DeepTutor-1.8.0-LICENSE) | 练习间隔调度。STG Desk 将 schedule 移植到 JavaScript，使用毫秒时间戳，单独记录提示后完成。 |
 | Electron | https://github.com/electron/electron | MIT 及随附 Chromium 声明 | Windows 桌面宿主 |
 | CodeMirror 6 | https://codemirror.net/ | MIT | Markdown 编辑 |
 | Tiptap（core、StarterKit、Markdown 与表格/图片/任务清单扩展） | https://github.com/ueberdosis/tiptap | MIT | 可视化编辑与 Markdown 序列化 |

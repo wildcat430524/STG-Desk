@@ -56,7 +56,7 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
       prefix=state.draft.slice(0,prepared.start);
       suffix=state.draft.slice(prepared.start+prepared.text.length);
     }
-    setDraft(prefix+text+suffix,{text,...(intent==='start'?{intent}:{}),start:prefix.length,document:intent==='assess'?currentPath:null},intent==='assess'||intent==='start');
+    setDraft(prefix+text+suffix,{text,...(intent==='start'||intent==='variation'?{intent}:{}),start:prefix.length,document:intent==='assess'?currentPath:null},intent==='assess'||intent==='start');
     broadcast();
     await save();
     checkTarget(target);
@@ -459,7 +459,10 @@ module.exports=function attachDsh({app,ipcMain,BrowserWindow,workspace,getWindow
     setDraft('');state.busy=true;state.status=tr('dsh.status.thinking');publish();
     try{
       const selected=currentPath;
-      const ctx=await context(state.turnWrite);checkTarget(target);
+      // A review problem may be from another course. Its prepared request
+      // already contains the question. Do not attach the open worksheet.
+      const variation=segment?.intent==='variation'&&segment.text===text&&!state.turnWrite;
+      const ctx=variation?{documents:[]}:await context(state.turnWrite);checkTarget(target);
       if(state.turnWrite){
         for(const doc of ctx.documents){
           if(!pending||pending.cancelled)break;

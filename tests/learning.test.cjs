@@ -16,6 +16,8 @@ const REAL_PROFILE = path.join(REAL, '我的学习', '00-学习档案.md');
 test('legacy active status supplies a round only when it is unambiguous and no round is set', async t => {
   for (const [progress, expected, round = ''] of [
     ['第一轮已发布，待作答', '第一轮'],
+    ['第二轮待作答', '第二轮', '—'],
+    ['Round 2 published, awaiting answer', 'Round 2', 'TBD'],
     ['第一轮已通过；第二轮独立变式已发布，待作答', '第二轮'],
     ['Round 2 published, awaiting answer', 'Round 2'],
     ['第二轮待作答', '第三轮', '第三轮'],

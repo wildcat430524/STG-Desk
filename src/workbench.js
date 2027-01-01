@@ -7,6 +7,7 @@ import {mountAnswerEditor} from './answer-editor';
 import {mountFocusMode} from './focus-mode';
 import {renderProgressSummary} from './progress-view';
 import {renderMentalModelsPage,openBlindRetellDialog} from './mental-models-view';
+import {mountReviewBook} from './review-book';
 import {tutorPrompt,roundNumber,createReadingPosition,mountQuoteActions} from './learning-flow.mjs';
 import {renderStudyMarkdown} from './teaching-visual-desk.js';
 import {recordInquiry} from './inquiry-map.js';
@@ -45,6 +46,17 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
   $('.doc-actions').insertAdjacentHTML('beforeend',`<button id="doc-history" data-i18n-title="study.docHistory" data-i18n-aria-label="study.docHistory" aria-label="${t('study.docHistory')}" title="${t('study.docHistory')}">${icon('<path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7M12 7v5l3 2"/>',16)}</button>`);
   $('#app').insertAdjacentHTML('afterend',`<div id="modal" class="modal-overlay hidden" role="dialog" aria-modal="true"><section class="modal-card"><header><div><span id="modal-eyebrow" class="eyebrow"></span><h2 id="modal-title"></h2></div><button id="modal-close" data-i18n-aria-label="modal.closeAria" aria-label="${escape(t('modal.closeAria'))}">×</button></header><div id="modal-body"></div><footer id="modal-actions"></footer></section></div>`);
   const modalFocus=mountModalFocus($('#modal'),()=>closeModal());
+  const reviews=!documentOnly&&api?.reviewList?mountReviewBook({
+    api,state,modal,closeModal,guarded,message,escape,renderMD,
+    stageVariation:async text=>{
+      if(homeView)await resumeWorkspace();
+      await stageRequest(text,{intent:'variation'});
+    },
+    openSource:async row=>{
+      if(homeView)await resumeWorkspace();
+      await selectFile(row.path,{line:row.line});
+    },
+  }):null;
   mountRovingGroup($('#tree'));
   mountRovingGroup($('.answer-tabs'));
   mountRovingGroup($('#answer-question-nav'));
@@ -213,7 +225,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     }
     const tree=$('#tree');
     const active=document.activeElement;
-    const focusKey=tree.contains(active)?active.dataset.file||active.dataset.progress||active.dataset.models:null;
+    const focusKey=tree.contains(active)?active.dataset.file||active.dataset.progress||active.dataset.models||active.dataset.recall:null;
     const selected=(yes)=>yes?'class="file selected" aria-current="page"':'class="file"';
     const tabs=state.documents.filter(d=>d===teaching||d.kind==='answer');
     const current=state.doc?.path;
@@ -225,7 +237,11 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
         ${icon(symbols[d.kind]||symbols.file,16)}<span>${escape(label)}</span>${detached?'<small>'+escape(t('doc.detachedBadge'))+'</small>':''}</button>`;
     }).join('')+['chapter','overall'].map(kind=>`<button ${selected(page===kind)} data-progress="${kind}">${icon(symbols[kind],16)}${kind==='chapter'?t('doc.progressChapter'):t('doc.progressOverall')}</button>`).join('')+
       (documentOnly?'':`<button ${selected(page==='models')} data-models="1">${icon(symbols.models,16)}<span>${escape(t('doc.models'))}</span>${models.length?'<small class="tab-count-pill">'+models.length+'</small>':''}</button>`);
-    if(focusKey)[...tree.children].find(b=>(b.dataset.file||b.dataset.progress||b.dataset.models)===focusKey)?.focus({preventScroll:true});
+    if(reviews){
+      tree.insertAdjacentHTML('beforeend',`<button class="file" data-recall="book" aria-haspopup="dialog">${icon('<path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4Zm0 14a2 2 0 0 1 2-2h13M9 8h6M9 12h3"/>',16)}<span>${t('recall.open')}</span><small class="tab-count-pill hidden"></small></button>`);
+      reviews.refreshHome();
+    }
+    if(focusKey)[...tree.children].find(b=>(b.dataset.file||b.dataset.progress||b.dataset.models||b.dataset.recall)===focusKey)?.focus({preventScroll:true});
     tree.querySelector('.selected')?.scrollIntoView({block:'nearest',inline:'nearest'});
     drawRoundSwitch();
   }
@@ -367,6 +383,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     $('#study-start')?.classList.add('hidden');
     $('#welcome').classList.remove('hidden');
     homeLabel();
+    reviews?.refreshHome();
     $('#welcome').scrollTop=0;
     $('#home-resume').focus({preventScroll:true});
   }
@@ -495,6 +512,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     activeSheet='';activeQuestionKey=null;renderedQuestions=null;storedRevision=-1;
     retellDrafts.clear();
     state.workspace=info;state.doc=null;state.answer=null;state.description=null;state.sharedRound=null;state.sharedRounds=[];state.answers={};loadEpoch++;
+    reviews?.invalidate();
     dirtyState();
     if(!documentOnly){
       try{localStorage.setItem(recentKey,JSON.stringify([info.root,...recentFolders()].slice(0,12)));}catch{/* Folder history is optional. */}
@@ -860,7 +878,8 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
       const viewedRound=activeRound();
       if(viewedRound)$('#answer-description').textContent=t('answer.roundHistory',{round:viewedRound});
       const blocks=(records?.blocks||[]).filter(r=>r.kind!=='preamble'&&(!review||roundNumber(r.title)===viewedRound));
-      $('#answer-records').innerHTML=`<p class="answer-record-note">${t(review?'study.historyOnly':'answer.recordNote')}</p>`+blocks.map((r,i)=>`<details class="answer-record" ${(viewedRound?roundNumber(r.title)===viewedRound:i===rounds.length-1)?'open':''}><summary>${escape(r.title)}</summary><div class="markdown-body"></div></details>`).join('');
+      $('#answer-records').innerHTML=(reviews?`<div class="review-tools"><button data-recall="round" data-i18n="recall.forRound">${t('recall.forRound')}</button></div>`:'')+
+        `<p class="answer-record-note">${t(review?'study.historyOnly':'answer.recordNote')}</p>`+blocks.map((r,i)=>`<details class="answer-record" ${(!review||!reviews)&&(viewedRound?roundNumber(r.title)===viewedRound:i===rounds.length-1)?'open':''}><summary>${escape(r.title)}</summary><div class="markdown-body"></div></details>`).join('');
       $('#answer-records').querySelectorAll('.answer-record .markdown-body').forEach((container,i)=>{
         studyMarkdown(container,blocks[i].content,answer.path);
         const heading=container.firstElementChild;
@@ -999,13 +1018,19 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
       await acceptAnswer(result,{savedSource:content});
       changed=true;
     }
-    dirtyState();await flushDraft();if(changed)$('#change-banner').classList.add('hidden');
+    dirtyState();await flushDraft();if(changed){
+      $('#change-banner').classList.add('hidden');
+      reviews?.invalidate();
+    }
     message(changed?t('toast.savedChanges'):t('toast.saved'));
   }
   async function saveDoc(){return saveAll();}
   async function submitAnswers(){return saveAll();}
   function modal(title,body,actions,eyebrow=t('modal.eyebrow'),{refresh=null}={}){$('#modal-body').onclick=null;$('#modal-body').oninput=null;$('#modal-title').textContent=title;$('#modal-eyebrow').textContent=eyebrow;$('#modal-body').innerHTML=body;$('#modal-actions').innerHTML='';for(const a of actions){const b=document.createElement('button');b.textContent=a.label;if(a.primary)b.className='primary';b.onclick=()=>guarded(a.action);$('#modal-actions').append(b);}modalRefresh=refresh;modalFocus.open();}
-  function closeModal(){modalFocus.close();modalRefresh=null;applyPreferences();}
+  function closeModal(){
+    if($('#review-sheet')){reviews?.cleanup(true);$('#modal-body').replaceChildren();$('#modal-actions').replaceChildren();}
+    modalFocus.close();modalRefresh=null;applyPreferences();
+  }
   function applyPreferences(p=state.preferences){
     document.documentElement.style.setProperty('--reading-font',p.fontSize+'px');
     document.documentElement.style.setProperty('--reading-line',p.lineHeight);
@@ -1094,6 +1119,10 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
       field.focus({preventScroll:true});return;
     }
     if(b.id==='doc-history'){guarded(()=>answerHistory(state.doc));return;}
+    if(b.dataset.recall){
+      guarded(()=>reviews.open(b.dataset.recall==='round'?{path:state.answer.path,round:activeRound()||currentRound()}:null));
+      return;
+    }
     if(b.id==='assess'){guarded(()=>askTutor('assess'));return;}
     if(b.dataset.hint!==undefined){
       const q=state.answer.questions.current[Number(b.dataset.hint)];
@@ -1168,12 +1197,13 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
   $('#editor').addEventListener('click',e=>{const link=e.target.closest('a');if(!link)return;e.preventDefault();if(!e.ctrlKey&&!e.metaKey)return;const href=link.getAttribute('href');if(!href)return;if(/^https?:\/\//i.test(href)){api?.external(href);return;}if(href.startsWith('#')){let title=href.slice(1);try{title=decodeURIComponent(title);}catch{}const target=[...$('#editor').querySelectorAll('h1,h2,h3,h4,h5,h6')].find(h=>h.id===title||h.textContent.toLowerCase().replace(/\s+/g,'-')===title);target?.scrollIntoView();return;}const p=resolveLink(state.doc.path,href);if(p)guarded(()=>selectFile(p));});
   let dragCounter=0;document.addEventListener('dragenter',e=>{e.preventDefault();if(e.dataTransfer?.types.includes('Files')){dragCounter++;$('#drop-overlay').classList.remove('hidden');}});document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('dragleave',e=>{e.preventDefault();if(--dragCounter<=0){dragCounter=0;$('#drop-overlay').classList.add('hidden');}});document.addEventListener('drop',e=>{e.preventDefault();dragCounter=0;$('#drop-overlay').classList.add('hidden');const file=e.dataTransfer.files[0];if(file&&api)guarded(()=>importFolder(api.droppedPath(file)));});
   api?.onShortcut(name=>guarded(()=>{
+    if($('#review-sheet'))return reviews.flush();
     if(name==='home')return showHome();
     if(name==='import')return state.documentWindow?Promise.resolve():importFolder();
     if(page!=='document'||homeView)return Promise.resolve();
     return saveAll();
   }));
-  api?.onPrepareClose(async()=>{try{await flushDraft();await api.closeReady(true);}catch(e){await api.closeReady(false);message(cleanError(e),true);}});
+  api?.onPrepareClose(async()=>{try{await reviews?.flush();await flushDraft();await api.closeReady(true);}catch(e){await api.closeReady(false);message(cleanError(e),true);}});
   let changeRunning=false,changePending=false;
   const handleExternalChange=async()=>{
     if(changeRunning||homeView){changePending=true;return;}
@@ -1206,7 +1236,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     }catch{message(t('toast.documentGone'),true);}
     finally{changeRunning=false;}
   };
-  api?.onChange(handleExternalChange);
+  api?.onChange(()=>{reviews?.invalidate();return handleExternalChange();});
   api?.onMentalModelsChange?.(()=>{void refreshModels();});
   api?.onWarning(text=>message(t('toast.warningPrefix',{message:text}),true));
   if(!documentOnly)api?.onDocumentWindowsChange(event=>{if(event.root!==state.workspace?.root)return;if(event.type==='closed')returningPaths.add(event.path);detachedWindows=event.windows||[];drawTree();document.body.classList.toggle('answer-detached',!!state.answer&&isDetached(state.answer.path));windowEvents.push(event);drainWindowEvents();});
@@ -1249,7 +1279,7 @@ export function mountWorkbench({api,renderer,renderMD,resolveLink,escape,icon,hi
     dirtyState();updateDocumentText();
     if(state.doc)refreshAnswerChrome();
     if(page!=='document')renderProgress();
-    if(homeView)homeLabel();
+    if(homeView){homeLabel();reviews?.refreshHome();}
   });
   applyChromeVariables();
 }

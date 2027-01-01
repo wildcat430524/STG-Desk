@@ -4,7 +4,7 @@
 
 **对照讲义做题，选中不懂的那句话提问，再回到原题看自己的答案和导师反馈。**
 
-[**下载 Windows x64 便携版 v0.4.4**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.4/STG-Desk-0.4.4-Windows.exe) · [选择导师](#选择导师) · [更新说明](docs/releases/v0.4.4.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.4/SHA256SUMS.txt) · [English](README.en.md)
+[**下载 Windows x64 便携版 v0.4.5**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.5/STG-Desk-0.4.5-Windows.exe) · [选择导师](#选择导师) · [更新说明](docs/releases/v0.4.5.md) · [校验文件](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.5/SHA256SUMS.txt) · [English](README.en.md)
 
 [![版本](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![构建状态](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
@@ -14,7 +14,7 @@
 
 STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本地 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 课程就能开始学习，也可以直接阅读、搜索和编辑 Markdown 笔记。**阅读、作答和保存都能离线完成。**
 
-- **v0.4.4** 沿着山海剖面追踪水的去向，对照月球受光面和地球上看到的月相。拖动背包容量，看看哪些物品会换掉。示例包内含 22 组可交互的前后对照。
+- **v0.4.5** 在「错题本」里先闭卷重做，再对照原答和导师的表格评语。自评后，首页的「今日复习」会提醒你哪些题到了复习时间。
 - **[选择导师](#选择导师)** 可以切换 Codex、Antigravity（反重力）、ZCode、豆包工作、Claude Code 和 DSH。豆包工作需要手动复制和粘贴。
 
 <picture>
@@ -26,7 +26,7 @@ STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本�
 
 ## 先试一节课
 
-1. 双击下载的 `STG-Desk-0.4.4-Windows.exe`。免安装，试读无需登录。
+1. 双击下载的 `STG-Desk-0.4.5-Windows.exe`。免安装，试读无需登录。
 2. 在首页点 **试读一节示例课**，打开内置的 Python 变量课。已有课程就点 **选择学习文件夹**，选中包含 `我的学习` 的那一层。
 3. 在右侧写下第一题的答案，切到下一题。按 `Ctrl+S` 或点 **保存本轮作答**，再打开 **学生回答**，就能看到刚写进 Markdown 的内容。
 4. 卡住时点 **给点提示**。想让导师看完本轮答案再点评，点 **请导师评估**。两种操作都会先生成草稿，检查后再发送。
@@ -127,6 +127,7 @@ STG Desk 把讲义、作答区和导师对话放在同一个窗口。打开本�
 | 调整阅读排版 | 在 **阅读设置** 里预览字号、行距和正文宽度。按 `Esc` 可以放弃这次调整。 |
 | 切换题目 | 在作答区按 `Alt+←` 或 `Alt+→`。想只看一道题，点 **专注作答**，按 `Esc` 返回。 |
 | 回看思路 | 在 **作答记录** 对照原答与反馈。用轮次菜单复习旧题，回到本轮继续写。 |
+| 闭卷重做 | 打开 **错题本**，选择到期题或薄弱题。自评只调整下次复习时间，保留原答和正式评估。 |
 | 复习图解 | 放大图解，逐步查看。收藏到 **思维模型** 后，可以合上讲义先复述。 |
 | 恢复旧版 | 在 **完整文档 → 历史版本** 预览答案再恢复。备份在 `.stg-desk/backups/`，每份文档默认保留 20 版，可调为 5–100 版。 |
 
@@ -144,7 +145,7 @@ StepsToGreat/
       └─ 01_学生回答.md
 ```
 
-参考 [内置示例课](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以解压 [EditorShowcase 示例包](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.4/STG-Desk-0.4.4-EditorShowcase.zip)，再选择解压后的文件夹。
+参考 [内置示例课](demo/StepsToGreat)。想试试长代码、表格和 LaTeX 公式，可以解压 [EditorShowcase 示例包](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.5/STG-Desk-0.4.5-EditorShowcase.zip)，再选择解压后的文件夹。
 
 还可以用 [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) 建课，在支持技能的客户端使用 [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill)，或在 DeepSeek Harness 中用 [dsh-stg](https://github.com/wildcat430524/dsh-stg) 继续学。换工具前先保存。
 
@@ -152,7 +153,7 @@ StepsToGreat/
 
 ## 在 Desk 里更新
 
-**从 v0.4.0 或更早的版本升级**　先手动下载并打开一次 v0.4.4 便携版。下次有新版时，就可以在 Desk 里更新了。
+**从 v0.4.0 或更早的版本升级**　先手动下载并打开一次 v0.4.5 便携版。下次有新版时，就可以在 Desk 里更新了。
 
 点击标题栏右侧的下载图标，查看版本和更新说明。Desk 打开后会定期检查 GitHub 正式版，发现新版时在图标旁显示「更新」。检查和下载不会向 GitHub 发送课程、作答或聊天记录。
 
@@ -160,10 +161,10 @@ StepsToGreat/
 
 ## 下载校验
 
-Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.4) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
+Windows 便携版未签名。请从 [GitHub 发布页](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.5) 获取程序和 `SHA256SUMS.txt`。在下载目录运行以下命令，核对同名文件的 SHA-256 值。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.4-Windows.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.5-Windows.exe
 ```
 
 ## 从源码运行

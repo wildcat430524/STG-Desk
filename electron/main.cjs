@@ -213,6 +213,9 @@ app.whenReady().then(async()=>{
   handle('document-window-list',()=>documentWindows.list());
   handle('submit',(p,a,v)=>workspace.submit(p,a,v));
   handle('learning',()=>require('../lib/learning.cjs').getLearningState(workspace));
+  const reviews=require('../lib/review-book.cjs').createReviewBook(workspace,path.join(app.getPath('userData'),'reviews'));
+  handle('review-list',root=>reviews.list(root));
+  handle('review-action',(root,request)=>reviews.action(root,request));
   handle('documents',options=>require('../lib/documents.cjs').relevantDocuments(workspace,options));
   handle('document-context',p=>dsh.onDocumentSelected(p));
   handle('describe',p=>require('../lib/learning.cjs').describeFile(p));
@@ -308,7 +311,8 @@ app.whenReady().then(async()=>{
   });
   const available=screen.getPrimaryDisplay().workAreaSize;
   const chrome=currentThemeChrome();
-  window=new BrowserWindow({width:Math.min(1460,available.width),height:Math.min(960,available.height),minWidth:Math.min(1050,available.width),minHeight:Math.min(720,available.height),icon:appIcon(app),title:tr('app.title'),titleBarStyle:'hidden',titleBarOverlay:{color:chrome.bg,symbolColor:chrome.symbolColor,height:34},autoHideMenuBar:true,backgroundColor:chrome.bg,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:!smokeTest}});
+  window=new BrowserWindow({show:!smokeTest||process.env.STG_SMOKE_HIDDEN!=='1',
+    width:Math.min(1460,available.width),height:Math.min(960,available.height),minWidth:Math.min(1050,available.width),minHeight:Math.min(720,available.height),icon:appIcon(app),title:tr('app.title'),titleBarStyle:'hidden',titleBarOverlay:{color:chrome.bg,symbolColor:chrome.symbolColor,height:34},autoHideMenuBar:true,backgroundColor:chrome.bg,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:!smokeTest}});
   Menu.setApplicationMenu(null);
   window.webContents.on('before-input-event',(event,input)=>{
     if(input.type!=='keyDown')return;

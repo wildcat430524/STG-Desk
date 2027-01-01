@@ -1,0 +1,65 @@
+#app:not(.at-home) #home-reviews {display:none}
+html[data-app-palette] body #app #welcome #home-reviews {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; margin:16px 0 0;
+  min-height:36px; padding:6px 0; background:transparent!important; color:var(--ink-heading)!important;
+  border:0!important; box-shadow:none!important; text-align:left; font-size:15px;
+}
+#home-reviews small,#modal #review-sheet small {font-size:13px; color:var(--ink-muted); font-weight:400}
+#home-reviews span:last-child {color:var(--accent-text); font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:4px}
+#home-reviews:hover span:last-child {text-decoration:underline; text-underline-offset:4px}
+#home-reviews.is-due small {color:var(--ink-heading)}
+#answer-records .review-tools {display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px}
+html[data-app-palette] body #app #answer-records .review-tools button {
+  min-height:32px; padding:5px 11px; font-size:13px; font-weight:550; background:var(--s2)!important;
+  border:1px solid var(--hair)!important; color:var(--ink-heading)!important; box-shadow:none!important
+}
+html[data-app-palette] body #app #answer-records .review-tools button:hover {background:var(--s3)!important}
+html[data-app-palette] body #modal:has(#review-sheet) {backdrop-filter:blur(12px); background:color-mix(in srgb,var(--s1) 84%,transparent)}
+html[data-app-palette] body #modal .modal-card:has(#review-sheet) {width:min(780px,calc(100vw - 56px))}
+#modal #review-sheet {font-size:15px; color:var(--ink); line-height:1.6; overflow-wrap:anywhere}
+#modal #review-sheet .review-tabs {display:flex; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--hair); gap:2px 16px}
+html[data-app-palette] body #modal #review-sheet button {
+  border:none!important; background:transparent!important; color:var(--ink-muted)!important; box-shadow:none!important;
+  padding:7px 10px; min-height:34px; border-radius:7px; font-size:14px; font-weight:500; text-align:left
+}
+html[data-app-palette] body #modal #review-sheet button:hover {background:var(--s2)!important;color:var(--ink-heading)!important}
+html[data-app-palette] body #modal #review-sheet button[data-filter] {border-radius:0; padding:5px 1px 10px}
+#review-sheet [data-filter] span {font-variant-numeric:tabular-nums; margin-left:3px; font-size:13px}
+html[data-app-palette] body #modal #review-sheet button[aria-pressed=true] {color:var(--ink-heading)!important; box-shadow:inset 0 -2px var(--act)!important; font-weight:650}
+#modal #review-sheet :is(#review-entry,#review-query) {width:100%; margin:10px 0 0; padding:10px 12px; border-radius:9px; font:inherit; line-height:1.6; color:var(--ink); background:var(--s1); border:1px solid var(--hair-strong)}
+#modal #review-sheet #review-entry {min-height:90px; resize:vertical; display:block}
+#modal #review-sheet #review-query {padding-block:6px; font-size:14px; margin-block:14px 6px}
+#review-list {max-height:min(44vh,438px); overflow:auto; overscroll-behavior:contain; padding:3px}
+#review-list .review-row {display:flex; gap:8px; align-items:center; padding:5px 0; border-bottom:1px solid var(--hair)}
+#review-list .review-row [data-practice] {flex:1; min-width:0; display:grid; gap:3px}
+#review-list .review-row [data-toggle] {flex:none; font-size:13px!important}
+#review-list .review-row strong {color:var(--ink-heading); font-size:16px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#review-list .review-row span {color:var(--ink-muted); font-size:13px; line-height:1.55}
+#review-list .review-row em {font-style:normal; margin-right:16px}
+#review-list .review-row em:empty {display:none}
+#review-list [data-result=independent] em {color:var(--study-green)}
+#review-list :is([data-result=incorrect],[data-result=partial],[data-result=assisted]) em {color:var(--accent-text)}
+#review-sheet :is(.review-help,.review-pending,.review-policy) {font-size:13px; color:var(--ink-muted); margin:14px 0 0}
+#review-sheet summary {cursor:pointer}
+#review-sheet .review-empty {text-align:center; margin:35px auto; color:var(--ink-muted)}
+#review-sheet .review-notice:not(:empty) {color:var(--study-green); margin:8px 0}
+#review-sheet h3 {color:var(--ink-heading); font-weight:600; font-size:18px; margin:4px 0 12px}
+#review-sheet #review-task {margin:0 0 18px; max-height:36vh; overflow:auto}
+#review-sheet #review-diff {display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--hair); margin:16px 0 0; padding:16px 0; gap:22px}
+#review-sheet #review-diff>div {min-width:0}
+#review-sheet #review-diff:has(#review-feedback table) {grid-template-columns:minmax(0,1fr); gap:14px}
+#review-sheet #review-feedback table {max-width:100%; font-size:14px; line-height:1.6; margin:12px 0; overflow-x:auto}
+#review-sheet #review-feedback :is(th,td) {vertical-align:top; padding:8px 10px; border-color:var(--hair)}
+#review-sheet #review-feedback th {background:var(--s2); color:var(--ink-heading)}
+#review-sheet #review-feedback :is(th,td):first-child {min-width:6em}
+#review-sheet #review-diff pre {white-space:pre-wrap; font:inherit; line-height:1.6; margin:0 0 8px}
+#review-sheet #review-diff h4,#review-sheet label {font-size:14px; font-weight:600; color:var(--ink-heading); margin:0 0 8px}
+#modal:has(#review-sheet) #modal-actions,#modal #review-ratings {display:flex; flex-wrap:wrap; gap:8px}
+#modal #review-ratings {margin-left:auto}
+html[data-app-palette] body #modal #modal-actions #review-ratings button {padding:6px 10px; min-width:0}
+html[data-app-palette] body #modal #modal-actions #review-ratings [data-rate=good] {color:var(--study-green)!important; font-weight:600}
+#modal #review-start[hidden] {display:none!important}
+@media(max-width:650px){
+  #review-sheet #review-diff {grid-template-columns:1fr}
+  #modal #review-ratings {margin:0}
+}

@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { withoutReviewMarkers } from '../lib/review-markers.mjs';
 import { i18n } from './i18n.js';
 import { validateSafeSvg } from './visual-svg.js';
 import { visualBookmarkPayload, extractVisualsFromText } from './teaching-visual.js';
@@ -167,6 +168,7 @@ let uid = 0;
 // Only replace whole paragraphs we generated. If a placeholder got absorbed by
 // a code or math block, leave the original document readable instead.
 export function renderStudyMarkdown(container, source, path, renderMD) {
+  source = withoutReviewMarkers(source);
   const marker = `STGDiagram${++uid}X`;
   const cards = [];
   let shown = [];

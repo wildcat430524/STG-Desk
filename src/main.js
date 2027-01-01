@@ -79,6 +79,9 @@ document.querySelector('#app').innerHTML=`
           <button id="home-resume"><span data-i18n="header.continue"></span><strong></strong><span aria-hidden="true">→</span></button>
           <button id="home-browse" data-i18n="home.browse" data-i18n-title="header.browse"></button>
         </div>
+        <button id="home-reviews" aria-haspopup="dialog">
+          <span data-i18n="recall.home"></span><small></small><span data-i18n="recall.open"></span>
+        </button>
         <p data-i18n="welcome.files"></p>
         <div class="welcome-actions">
           <button id="welcome-import" class="primary"><span data-i18n="welcome.chooseFolder"></span> <span aria-hidden="true">→</span></button>

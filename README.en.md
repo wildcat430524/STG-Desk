@@ -4,7 +4,7 @@
 
 **Read the lesson alongside your work. Ask about a line, then revisit your answer with the tutor’s feedback.**
 
-[**Download v0.4.4 for Windows x64**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.4/STG-Desk-0.4.4-Windows.exe) · [Choose a tutor](#choose-a-tutor) · [Release notes](docs/releases/v0.4.4.md) · [Checksums](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.4/SHA256SUMS.txt) · [简体中文](README.md)
+[**Download v0.4.5 for Windows x64**](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.5/STG-Desk-0.4.5-Windows.exe) · [Choose a tutor](#choose-a-tutor) · [Release notes](docs/releases/v0.4.5.md) · [Checksums](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.5/SHA256SUMS.txt) · [简体中文](README.md)
 
 [![Release](https://img.shields.io/github/v/release/wildcat430524/STG-Desk?style=flat-square&color=B75132)](https://github.com/wildcat430524/STG-Desk/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/wildcat430524/STG-Desk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/wildcat430524/STG-Desk/actions/workflows/ci.yml)
@@ -14,7 +14,7 @@
 
 STG Desk puts the lesson, your answers and a tutor chat in one window. Open a local [StepsToGreat](https://github.com/wildcat430524/StepsToGreat) course or use it to read, search and edit Markdown notes. **Reading, writing and saving work offline.**
 
-- **v0.4.4** Follow water from a snowy ridge to the sea, compare the Moon’s sunlit half with the phase seen from Earth, or change the capacity of a knapsack and watch the choice of items update. The example archive includes 22 interactive comparisons.
+- **v0.4.5** Try a question from memory in **Review book**, then compare your answer with the original and the tutor’s feedback tables. Rate your attempt and check **Review today** for what’s due.
 - **[Choose a tutor](#choose-a-tutor)** lets you switch between Codex, Antigravity, ZCode, Doubao Work, Claude Code and DSH. Doubao Work uses copy and paste.
 
 <picture>
@@ -26,7 +26,7 @@ STG Desk puts the lesson, your answers and a tutor chat in one window. Open a lo
 
 ## Try a lesson
 
-1. Double-click `STG-Desk-0.4.4-Windows.exe`. The portable app needs no installation or sign-in to try a lesson.
+1. Double-click `STG-Desk-0.4.5-Windows.exe`. The portable app needs no installation or sign-in to try a lesson.
 2. Select **Try a sample lesson** for the built-in Python exercise. If you have a course, select **Choose learning folder** and open the folder that contains `我的学习`. Switching the interface language keeps the original lesson text.
 3. Answer the first question on the right and move to the next one. Press `Ctrl+S` or select **Save this round**, then open **Student answers** to see what was written to Markdown.
 4. If you get stuck, select **Get a hint**. For comments on your work, select **Ask for feedback**. Both actions prepare a draft you can review before sending.
@@ -127,6 +127,7 @@ Open a lesson and select **Open Codex** in the top right. If prompted, select **
 | Adjust the layout | Preview font size, line spacing and text width in **Reading settings**. Press `Esc` to discard the changes. |
 | Switch questions | Press `Alt+←` or `Alt+→` in the answer pane. Choose **Focus answers** for a single question, then press `Esc` to return. |
 | Revisit an attempt | Compare your original work and feedback in **Answer history**. Review earlier rounds and return to the current one to keep writing. |
+| Practice from memory | Open **Review book** and choose a due question or a weak spot. Self-ratings adjust your next review date and leave your original answers and formal assessments intact. |
 | Review a diagram | Zoom in and step through the explanation. Save the diagram to **Mental models** and try explaining it from memory. |
 | Restore an answer | Preview a version under **Full document → History**. Desk keeps 20 versions per document in `.stg-desk/backups/` by default, adjustable from 5 to 100. |
 
@@ -144,7 +145,7 @@ StepsToGreat/
       └─ 01_学生回答.md
 ```
 
-See the [built-in sample](demo/StepsToGreat). To try longer code samples, tables and LaTeX, download [EditorShowcase](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.4/STG-Desk-0.4.4-EditorShowcase.zip), extract it and open the folder.
+See the [built-in sample](demo/StepsToGreat). To try longer code samples, tables and LaTeX, download [EditorShowcase](https://github.com/wildcat430524/STG-Desk/releases/download/v0.4.5/STG-Desk-0.4.5-EditorShowcase.zip), extract it and open the folder.
 
 You can create courses with [StepsToGreat](https://github.com/wildcat430524/StepsToGreat), use [Steps2Great-skill](https://github.com/wildcat430524/Steps2Great-skill) in a compatible client or continue in DeepSeek Harness with [dsh-stg](https://github.com/wildcat430524/dsh-stg). Save before switching apps.
 
@@ -152,7 +153,7 @@ You can create courses with [StepsToGreat](https://github.com/wildcat430524/Step
 
 ## Update in Desk
 
-**Coming from v0.4.0 or earlier?** Download and open the v0.4.4 portable app once. Future updates are available in Desk.
+**Coming from v0.4.0 or earlier?** Download and open the v0.4.5 portable app once. Future updates are available in Desk.
 
 Use the download icon on the right of the title bar to see versions and release notes. Desk periodically checks GitHub for stable releases and labels the icon **Update** when one is available. Checks and downloads send no lessons, answers or chat history to GitHub.
 
@@ -160,10 +161,10 @@ Choose **Download update** to keep studying during the download. You can install
 
 ## Verify the download
 
-The Windows executable is unsigned. Get it and `SHA256SUMS.txt` from the [GitHub release](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.4). In the download folder, compare the output below with the checksum for the same file.
+The Windows executable is unsigned. Get it and `SHA256SUMS.txt` from the [GitHub release](https://github.com/wildcat430524/STG-Desk/releases/tag/v0.4.5). In the download folder, compare the output below with the checksum for the same file.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.4-Windows.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\STG-Desk-0.4.5-Windows.exe
 ```
 
 ## Run from source

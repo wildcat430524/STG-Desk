@@ -1,16 +1,6 @@
+import { roundNumber } from '../lib/learning-core.mjs';
+export { roundNumber };
 export { tutorPrompt } from '../lib/tutor-prompt.mjs';
-
-export function roundNumber(value){
-  const english=String(value||'').match(/^\s*Round\s+(\d+)\b/i);
-  if(english)return Number(english[1]);
-  const token=String(value||'').replace(/\s+/g,'').match(/第([一二三四五六七八九十零\d]+)轮/)?.[1];
-  if(!token)return null;
-  if(/^\d+$/.test(token))return Number(token);
-  const digit=c=>'零一二三四五六七八九'.indexOf(c);
-  if(!token.includes('十'))return digit(token)||null;
-  const [tens,ones]=token.split('十');
-  return (tens?digit(tens):1)*10+(ones?digit(ones):0);
-}
 
 export function roundAnchor(headings,number){
   const rounds=headings.map(roundNumber);

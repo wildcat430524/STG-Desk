@@ -57,6 +57,9 @@ test('a saved single task starts in chat and uses a published first round', asyn
   assert.match(instructions,/casual chat, skip formal verdicts/);
   assert.match(instructions,/In text chat.*Never require an upload to start/);
   assert.match(instructions,/Do not combine unpublished introductory status/);
+  assert.match(instructions,/brings their own draft.*leave the revision to them.*finished version only if/);
+  assert.match(instructions,/transfer task.*Never preview its key step.*root cause returns.*⏳/);
+  assert.match(instructions,/00-课程路线\.md in the subject folder/);
 });
 
 test('skill practice drafts respect the task, evidence limits and read-only review',async()=>{

@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('stg',{
   companion:call('companion'),submit:call('submit'),saveCurrent:call('save-current'),composeAnswers:call('compose-answers'),lastRoot:call('last-root'),dirty:call('dirty'),confirmLeave:call('confirm-leave'),
   external:call('external'),reveal:call('reveal'),exportDraft:call('export-draft'),
   learning:call('learning'),describe:call('describe'),search:call('search'),
+  reviewList:call('review-list'),reviewAction:call('review-action'),
   documents:call('documents'),documentContext:call('document-context'),
   answerRecords:call('answer-records'),documentWindowOpen:call('document-window-open'),documentWindowInfo:call('document-window-info'),
   documentWindowList:call('document-window-list'),
