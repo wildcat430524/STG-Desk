@@ -181,7 +181,8 @@ test('Profile tasks require unique source links. Completed rows and unrelated ta
   assert.equal(cards[1].pending,undefined);
 });
 async function fixture(t,content=history+review){
-  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'desk-reviews-'));
+  // Workspace resolves real paths. TEMP may use different case or an 8.3 alias.
+  const dir=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'desk-reviews-')));
   t.after(()=>fs.rm(dir,{recursive:true,force:true}));
   const root=path.join(dir,'course'),store=path.join(dir,'store');
   const target=path.join(root,file);
